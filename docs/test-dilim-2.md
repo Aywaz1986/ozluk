@@ -14,6 +14,6 @@ Gerekli: boş bir veritabanı (tercihen Turkish_CI_AS) ve içinde db_owner yetki
 | 5 | **Şemayı kur / yükselt** tekrar | "yok (hepsi güncel)", hata yok |
 | 6 | Harmanlaması Turkish olmayan bir veritabanında kur | Engellenir, "zorla" kutusuyla geçilir |
 
-SSMS ile de elle denenebilir: `Sql/001_sema.sql` dosyasını boş veritabanında çalıştırın (GO satırlarını SSMS tanır). Önce şu iki tabloyu oluşturan blok gerekir; en kolayı yukarıdaki arayüz yoludur.
+Betikleri SSMS ile elle çalıştırmayın; yukarıdaki arayüz yolunu kullanın (sürüm kayıt tablosunu önce arayüz oluşturur).
 
 Hata olursa mesaj "001_sema, N. blok: ..." biçiminde gelir; mesajı aynen yazmanız yeterli.
