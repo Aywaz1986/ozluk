@@ -11,6 +11,6 @@ if errorlevel 1 (echo HATA: derleme basarisiz & exit /b 1)
 echo [2/2] Tamam.
 echo.
 echo Cikti klasoru: %~dp0publish
-echo   OzlukDemo.exe  +  wwwroot\
+echo   OzlukDemo.exe  (arayuz exe icine gomulu)
 echo Sabit surum WebView2 icin README.md "Adim 3" bolumune bakin.
 endlocal

@@ -19,11 +19,11 @@ jobs:
           dotnet-version: 10.0.x
 
       - name: Derle ve tek dosya yayınla
-        run: dotnet publish OzlukDemo.csproj -c Release -o publish
+        run: dotnet publish OzlukDemo.csproj -c Release -o publish -p:Version=0.1.${{ github.run_number }}
 
       - name: Çıktıyı yükle
         uses: actions/upload-artifact@v4
         with:
-          name: OzlukDemo-${{ github.sha }}
+          name: Ozluk-0.1.${{ github.run_number }}
           path: publish
           retention-days: 14
