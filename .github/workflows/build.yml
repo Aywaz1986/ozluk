@@ -18,6 +18,12 @@ jobs:
         with:
           dotnet-version: 10.0.x
 
+      - name: Arayüzü birleştir (ui-src → Ui/index.html)
+        working-directory: ui-src
+        run: |
+          python build.py ../Ui/index.html
+          python -c "import os;print('Ui/index.html', os.path.getsize('../Ui/index.html'), 'bayt')"
+
       - name: Derle ve tek dosya yayınla
         run: dotnet publish OzlukDemo.csproj -c Release -o publish -p:Version=0.1.${{ github.run_number }}
 

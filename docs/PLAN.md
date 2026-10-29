@@ -4,7 +4,7 @@ Durum işaretleri: [ ] bekliyor · [~] kodlandı, sınanmadı · [x] sınandı v
 
 ## Dış bağımlılıklar
 - [ ] IT: SQL Server (≥2019 önerilir), karma mod, TCP/IP+port, `Ozluk` boş DB (Turkish_CI_AS), `db_owner` giriş, sürüm/edition bilgisi
-- [ ] Kullanıcı: arayüz `src/` kaynak ağacı varsa depoya ekler (yoksa birleşik HTML'den kesitlerle çalışılır)
+- [x] Arayüz kaynağı `ui-src/` (app/*.js, head.txt, tail.txt, build.py: yalnızca birleştirme, Node gerekmez)
 - [ ] Kullanıcı: sınama için LocalDB veya IT sunucusu
 
 ## Kanıt çalışması (Dilim 0)
@@ -17,7 +17,8 @@ SQL gerektirmeyen dilimler sunucudan bağımsız yazılır. Tahmin haftadır, te
 
 | # | Dilim | SQL gerekir | Hafta | Durum |
 |---|---|---|---|---|
-| 1 | İskelet: klasör yapısı, arayüzün exe'ye gömülmesi, köprü komut tablosu, sürüm numarası, Actions yayın dosyası | hayır | 1 | [~] dal dilim-1-iskelet |
+| 1 | İskelet: klasör yapısı, arayüzün exe'ye gömülmesi, köprü komut tablosu, sürüm numarası, Actions yayın dosyası | hayır | 1 | [x] |
+| 1b | Gerçek arayüz (ui-src, build.py) Actions'ta birleştirilip exe'ye gömülür; eski veri katmanıyla çalışır. SQL sınama sayfası: `--sqltest` | hayır | 0,5 | [~] dal dilim-1b-gercek-arayuz |
 | 2 | Şema: T-SQL betikleri (001_sema), migrator, "kur/yükselt" yönetici ekranı | yazım hayır, sınama evet | 1-2 | [ ] |
 | 3 | Kimlik: giriş, roller, kapsam (RLS), sunucu kimlikli log, asgari sürüm kontrolü | evet | 2 | [ ] |
 | 4 | İlk gerçek ekran: `database.js` yerine eşzamansız adaptör, personel liste ve kart (okuma) | evet | 2 | [ ] |
@@ -37,4 +38,4 @@ Toplam ≈ 17-21 hafta. Dilim 1-2 şimdi yapılabilir, dilim 3 ve sonrası sunuc
 - Her dilimde kısa bir "sınama listesi" (`docs/test-dilim-N.md`) bırakılır; kullanıcı yalnızca geçti/kaldı yazar.
 
 ## Kayıt
-- 2026-10-29: Plan yazıldı. Dilim 0 yeşil. IT yanıtı bekleniyor.
+- 2026-10-29: Dilim 1 sınandı (1-6 geçti; açılışta "yine de çalıştır" uyarısı = imzasız exe, beklenen). Plan yazıldı. Dilim 0 yeşil. IT yanıtı bekleniyor.
