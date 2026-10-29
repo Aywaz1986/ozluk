@@ -60,6 +60,14 @@
 </section>
 
 <section>
+  <h2>3b · Gerçek şema (Dilim 2)</h2>
+  <p style="margin:0;color:var(--mute)">Veritabanı sahibi (db_owner) yetkisi gerekir. Önce <b>Bağlan</b>. Betikler sırayla ve ayrı işlemlerde uygulanır; hata olursa o betik geri alınır.</p>
+  <div class="chk"><input type="checkbox" id="zorla"><label for="zorla" style="margin:0;color:inherit">Harmanlama uygun değilse de devam et (önerilmez)</label></div>
+  <button id="bSD">Şema durumu</button><button id="bSU">Şemayı kur / yükselt</button>
+  <div class="kv" id="semaOut"></div>
+</section>
+
+<section>
   <h2>4 · Çoklu kullanıcı sınamaları</h2>
   <p style="margin:0;color:var(--mute)">Çakışma testi: aynı kaydı eski sürüm bilgisiyle ikinci kez güncellemeyi dener; ikincisi reddedilmelidir. Gerçek sınama için aynı .exe'yi iki bilgisayarda açıp aynı kaydı düzenleyin.</p>
   <button id="bConflict">Çakışma testi (ilk kayıt)</button>
@@ -126,6 +134,13 @@ $("bAdd").onclick = () => run("Kayıt ekle", async () => { const r = await call(
 $("bList").onclick = () => run("Listele", list);
 async function list() { const r = await call("listPeople");
   $("rows").innerHTML = r.data.map(p => `<tr><td>${p.id}</td><td>${esc(p.sicil)}</td><td>${esc(p.ad)}</td><td>${esc(p.bolum)}</td></tr>`).join(""); window.__people = r.data; return r; }
+
+// ---- 3b Gerçek şema
+function showSema(d){ kv("semaOut", { "Harmanlama": d.harmanlama + (d.harmanUygun ? "" : "  (UYGUN DEĞİL)"), "SQL Server ana sürüm": d.sunucuAnaSurum,
+  "Uygulanan": d.uygulanan.join(", ") || "yok", "Bekleyen": d.bekleyen.map(b => b.surum + "_" + b.ad).join(", ") || "yok", "Hedef sürüm": d.hedefSurum }); }
+$("bSD").onclick = () => run("Şema durumu", async () => { const r = await call("semaDurum"); showSema(r.data); return r; });
+$("bSU").onclick = () => run("Şema kurulumu", async () => { const r = await call("semaUygula", { zorla: $("zorla").checked });
+  log("Uygulanan betikler: " + (r.data.uygulananlar.join(", ") || "yok (hepsi güncel)"), "ok"); showSema((await call("semaDurum")).data); return r; });
 
 // ---- 4 Çakışma + büyük dosya
 $("bConflict").onclick = () => run("Çakışma testi", async () => {

@@ -26,7 +26,7 @@ public class SqlService
         _cs = b.ConnectionString;
     }
 
-    private async Task<SqlConnection> OpenAsync()
+    public async Task<SqlConnection> OpenAsync()
     {
         var cn = new SqlConnection(_cs);
         await cn.OpenAsync();
