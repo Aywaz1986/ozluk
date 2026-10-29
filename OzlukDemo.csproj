@@ -33,7 +33,7 @@
 
   <!-- Ui\index.html derleme sırasında üretilir; yoksa açık bir hata ver -->
   <Target Name="UiVarMi" BeforeTargets="BeforeBuild">
-    <Error Condition="!Exists('Ui\index.html')" Text="Ui\index.html yok. Önce çalıştırın: python ui-src\build.py Ui\index.html" />
+    <Error Condition="!Exists('Ui\index.html')" Text="Ui\index.html yok. Önce ui-src klasöründe çalıştırın: python build.py ..\Ui\index.html" />
   </Target>
 
 </Project>

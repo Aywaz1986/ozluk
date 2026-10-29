@@ -5,8 +5,11 @@ setlocal
 cd /d "%~dp0"
 
 echo [0/2] Arayuz birlestiriliyor (Python gerekir)...
-python ui-src\build.py Ui\index.html
-if errorlevel 1 (echo HATA: arayuz birlestirilemedi & exit /b 1)
+pushd ui-src
+python build.py ..\Ui\index.html
+set RC=%errorlevel%
+popd
+if not "%RC%"=="0" (echo HATA: arayuz birlestirilemedi & exit /b 1)
 
 echo [1/2] Yayinlaniyor (tek dosya, kurulum gerektirmez)...
 dotnet publish OzlukDemo.csproj -c Release -o publish
