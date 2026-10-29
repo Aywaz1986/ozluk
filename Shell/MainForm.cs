@@ -75,7 +75,10 @@ public class MainForm : Form
                 await _bridge.HandleAsync(e.WebMessageAsJson);
             };
 
-            core.Navigate($"https://{Host}/index.html");
+            // Normalde gerçek arayüz; "OzlukDemo.exe --sqltest" ile SQL sınama sayfası
+            var sayfa = Environment.GetCommandLineArgs().Any(x => x.Equals("--sqltest", StringComparison.OrdinalIgnoreCase))
+                ? "sqltest.html" : "index.html";
+            core.Navigate($"https://{Host}/{sayfa}");
             _lbl.Visible = false;
         }
         catch (Exception ex)

@@ -27,3 +27,6 @@ conn.dat
 *.key
 appsettings.*.json
 secrets*
+
+# Derleme sırasında ui-src/build.py ile üretilir
+Ui/index.html
