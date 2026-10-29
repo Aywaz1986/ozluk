@@ -1,0 +1,84 @@
+using Microsoft.Web.WebView2.Core;
+using Microsoft.Web.WebView2.WinForms;
+
+namespace OzlukDemo;
+
+public class MainForm : Form
+{
+    private const string Host = "app.local";
+    private readonly WebView2 _wv = new() { Dock = DockStyle.Fill };
+    private readonly Label _lbl = new()
+    {
+        Dock = DockStyle.Fill, TextAlign = ContentAlignment.MiddleCenter,
+        Font = new Font("Segoe UI", 12f), Text = "Başlatılıyor...", BackColor = Color.White,
+    };
+    private Bridge? _bridge;
+
+    public MainForm()
+    {
+        Text = "Özlük – SQL Server Kanıt Çalışması";
+        Width = 1280;
+        Height = 820;
+        StartPosition = FormStartPosition.CenterScreen;
+        Controls.Add(_wv);
+        Controls.Add(_lbl);
+        _lbl.BringToFront();
+        Load += async (_, _) => await InitAsync();
+    }
+
+    private async Task InitAsync()
+    {
+        try
+        {
+            var loc = await Task.Run(() =>
+                WebViewLocator.Locate(m => BeginInvoke((Action)(() => _lbl.Text = m))));
+            if (loc.Source == "Yok")
+            {
+                MessageBox.Show(
+                    "WebView2 çalışma zamanı bulunamadı.\n\n" +
+                    "Sistemde kurulu değil ve uygulama klasöründe 'WebView2Runtime' (sabit sürüm) klasörü yok.\n" +
+                    "README.md içindeki 'Sabit sürüm ekleme' adımına bakın.",
+                    Text, MessageBoxButtons.OK, MessageBoxIcon.Error);
+                Close();
+                return;
+            }
+
+            // Kullanıcı verisi yazılabilir bir yerde olmalı (sabit sürüm klasörü salt okunur olabilir)
+            var userData = Path.Combine(
+                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "OzlukDemo", "WebView2");
+            Directory.CreateDirectory(userData);
+
+            var env = await CoreWebView2Environment.CreateAsync(loc.Folder, userData);
+            await _wv.EnsureCoreWebView2Async(env);
+
+            var core = _wv.CoreWebView2;
+            var www = Path.Combine(WebViewLocator.ExeDir, "wwwroot");
+            core.SetVirtualHostNameToFolderMapping(Host, www, CoreWebView2HostResourceAccessKind.Allow);
+
+            // Güvenlik: yalnızca kendi sayfamıza gidilebilir
+            core.NavigationStarting += (_, e) =>
+            {
+                if (!e.Uri.StartsWith($"https://{Host}/", StringComparison.OrdinalIgnoreCase)) e.Cancel = true;
+            };
+            core.NewWindowRequested += (_, e) => e.Handled = true;
+            core.Settings.AreDevToolsEnabled = true;   // demo için açık; üretimde kapatılır
+            core.Settings.AreDefaultContextMenusEnabled = false;
+
+            _bridge = new Bridge(core, loc);
+            core.WebMessageReceived += async (_, e) =>
+            {
+                // Yalnızca kendi sayfamızdan gelen mesajlar işlenir
+                if (!e.Source.StartsWith($"https://{Host}/", StringComparison.OrdinalIgnoreCase)) return;
+                await _bridge.HandleAsync(e.WebMessageAsJson);
+            };
+
+            core.Navigate($"https://{Host}/index.html");
+            _lbl.Visible = false;
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show("Başlatma hatası:\n\n" + ex, Text, MessageBoxButtons.OK, MessageBoxIcon.Error);
+            Close();
+        }
+    }
+}

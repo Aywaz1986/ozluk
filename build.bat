@@ -1,0 +1,16 @@
+@echo off
+REM Özlük demo - derleme ve paketleme (geliştirme bilgisayarında bir kez çalıştırılır)
+REM Gereken: .NET 10 SDK  (https://dotnet.microsoft.com/download)
+setlocal
+cd /d "%~dp0"
+
+echo [1/2] Yayinlaniyor (tek dosya, kurulum gerektirmez)...
+dotnet publish OzlukDemo.csproj -c Release -o publish
+if errorlevel 1 (echo HATA: derleme basarisiz & exit /b 1)
+
+echo [2/2] Tamam.
+echo.
+echo Cikti klasoru: %~dp0publish
+echo   OzlukDemo.exe  +  wwwroot\
+echo Sabit surum WebView2 icin README.md "Adim 3" bolumune bakin.
+endlocal

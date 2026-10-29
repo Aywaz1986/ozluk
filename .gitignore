@@ -1,0 +1,29 @@
+# Derleme çıktıları
+bin/
+obj/
+publish/
+*.user
+.vs/
+
+# WebView2 sabit sürüm paketi (626 MB, depoya konmaz)
+WebView2Runtime/
+Microsoft.WebView2.FixedVersionRuntime*/
+*.cab
+
+# VERİ VE GİZLİ BİLGİ: hiçbir koşulda depoya girmez
+*.db
+*.sqlite
+*.sqlite3
+*.bak
+*.xlsx
+*.xlsb
+*.xls
+*.csv
+*.jpg
+*.jpeg
+*.png
+conn.dat
+*.pfx
+*.key
+appsettings.*.json
+secrets*

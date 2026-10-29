@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Özlük – SQL Server Kanıt Çalışması</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+  :root{--bg:#f4f6f9;--card:#fff;--ink:#1c2430;--mute:#5d6b7c;--line:#d9e0e8;--ok:#0a7d3c;--bad:#b3261e;--acc:#1f5fbf}
+  *{box-sizing:border-box} body{margin:0;font:14px/1.45 "Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+  header{padding:14px 20px;background:#102a4c;color:#fff} header h1{margin:0;font-size:17px}
+  header p{margin:2px 0 0;color:#b8c7de;font-size:12px}
+  main{display:grid;grid-template-columns:1fr 1fr;gap:14px;padding:14px 20px;max-width:1300px;margin:auto}
+  @media(max-width:900px){main{grid-template-columns:1fr}}
+  section{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px}
+  section h2{margin:0 0 8px;font-size:14px}
+  label{display:block;font-size:12px;color:var(--mute);margin:8px 0 2px}
+  input[type=text],input[type=password],input[type=number]{width:100%;padding:6px 8px;border:1px solid var(--line);border-radius:5px;font:inherit}
+  .row{display:flex;gap:8px;align-items:end} .row>*{flex:1}
+  .chk{display:flex;gap:6px;align-items:center;margin-top:8px;font-size:13px;color:var(--ink)}
+  button{padding:7px 12px;border:1px solid var(--acc);background:var(--acc);color:#fff;border-radius:5px;font:inherit;cursor:pointer;margin:8px 6px 0 0}
+  button.sec{background:#fff;color:var(--acc)} button:disabled{opacity:.5;cursor:default}
+  table{width:100%;border-collapse:collapse;margin-top:8px;font-size:13px} th,td{border-bottom:1px solid var(--line);padding:5px 6px;text-align:left}
+  th{color:var(--mute);font-weight:600} .full{grid-column:1/-1}
+  pre#log{margin:0;background:#0f1723;color:#cfe3ff;padding:10px;border-radius:6px;height:230px;overflow:auto;font:12px/1.5 Consolas,monospace;white-space:pre-wrap}
+  .ok{color:#7be0a3} .bad{color:#ff9b94} .kv{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;font-size:13px;margin-top:6px} .kv b{color:var(--mute);font-weight:600}
+</style>
+</head>
+<body>
+<header>
+  <h1>Özlük – SQL Server Kanıt Çalışması</h1>
+  <p>Amaç: tek .exe + WebView2 + doğrudan SQL Server. Bu ekran gerçek uygulamanın değil, altyapı sınamasıdır.</p>
+</header>
+<main>
+
+<section>
+  <h2>1 · Ortam</h2>
+  <button id="bRuntime">Ortamı göster</button><button id="bPing" class="sec">Köprü gecikmesi (20 çağrı)</button>
+  <div class="kv" id="envOut"></div>
+</section>
+
+<section>
+  <h2>2 · SQL Server bağlantısı</h2>
+  <label>Sunucu (örn. SUNUCU\SQLEXPRESS veya 10.0.0.5,1433)</label><input type="text" id="server">
+  <label>Veritabanı</label><input type="text" id="database">
+  <div class="chk"><input type="checkbox" id="winauth"><label for="winauth" style="margin:0;color:inherit">Windows kimliği (entegre)</label></div>
+  <div class="row"><div><label>Kullanıcı</label><input type="text" id="user"></div><div><label>Parola</label><input type="password" id="password"></div></div>
+  <div class="chk"><input type="checkbox" id="encrypt" checked><label for="encrypt" style="margin:0;color:inherit">Şifreli bağlantı iste</label>
+    <input type="checkbox" id="trust" style="margin-left:14px"><label for="trust" style="margin:0;color:inherit">Sertifikaya güven</label></div>
+  <div class="chk"><input type="checkbox" id="remember"><label for="remember" style="margin:0;color:inherit">Bu bilgisayarda hatırla (Windows DPAPI ile şifreli)</label></div>
+  <button id="bConnect">Bağlan</button><button id="bForget" class="sec">Kayıtlı bilgiyi sil</button>
+  <div class="kv" id="srvOut"></div>
+</section>
+
+<section>
+  <h2>3 · Şema ve kayıt işlemleri</h2>
+  <button id="bInit">Demo tablolarını oluştur</button><button id="bDrop" class="sec">Demo tablolarını sil</button>
+  <div class="row"><div><label>Sicil</label><input type="text" id="sicil"></div><div><label>Ad soyad</label><input type="text" id="ad"></div><div><label>Bölüm</label><input type="text" id="bolum"></div></div>
+  <button id="bAdd">Kayıt ekle</button><button id="bList" class="sec">Listele</button>
+  <table><thead><tr><th>Id</th><th>Sicil</th><th>Ad soyad</th><th>Bölüm</th></tr></thead><tbody id="rows"></tbody></table>
+</section>
+
+<section>
+  <h2>4 · Çoklu kullanıcı sınamaları</h2>
+  <p style="margin:0;color:var(--mute)">Çakışma testi: aynı kaydı eski sürüm bilgisiyle ikinci kez güncellemeyi dener; ikincisi reddedilmelidir. Gerçek sınama için aynı .exe'yi iki bilgisayarda açıp aynı kaydı düzenleyin.</p>
+  <button id="bConflict">Çakışma testi (ilk kayıt)</button>
+  <hr style="border:0;border-top:1px solid var(--line);margin:14px 0 4px">
+  <div class="row"><div><label>Büyük dosya boyutu (KB)</label><input type="number" id="blobkb" value="1024" min="1" max="50000"></div><div></div></div>
+  <button id="bBlob">Dosya yaz / oku / doğrula</button>
+</section>
+
+<section class="full">
+  <h2>Günlük</h2>
+  <pre id="log"></pre>
+</section>
+
+</main>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+// ---- C# köprüsü: her çağrı bir Promise döndürür (gerçek uygulamada database.js bunun üstüne kurulacak)
+const pending = new Map(); let nextId = 1;
+if (!window.chrome?.webview) document.body.insertAdjacentHTML("afterbegin",
+  '<p style="padding:10px;background:#fdecea;color:#8a1c14">Bu sayfa yalnızca OzlukDemo.exe içinde çalışır.</p>');
+else window.chrome.webview.addEventListener("message", e => {
+  const m = e.data, p = pending.get(m.id); if (!p) return; pending.delete(m.id);
+  m.ok ? p.res(m) : p.rej(new Error(m.error));
+});
+const call = (cmd, args = {}) => new Promise((res, rej) => {
+  const id = nextId++; pending.set(id, {res, rej}); window.chrome.webview.postMessage({id, cmd, args});
+});
+
+function log(msg, cls = "") { const t = new Date().toLocaleTimeString("tr-TR");
+  $("log").insertAdjacentHTML("beforeend", `<span class="${cls}">[${t}] ${esc(msg)}</span>\n`); $("log").scrollTop = 1e9; }
+async function run(label, fn) { try { const r = await fn(); log(`${label}: tamam` + (r?.ms != null ? ` (${r.ms} ms)` : ""), "ok"); return r; }
+  catch (e) { log(`${label}: HATA – ${e.message}`, "bad"); } }
+const kv = (el, o) => $(el).innerHTML = Object.entries(o).map(([k, v]) => `<b>${esc(k)}</b><span>${esc(v)}</span>`).join("");
+
+// ---- 1 Ortam
+$("bRuntime").onclick = () => run("Ortam", async () => { const r = await call("runtime"); kv("envOut", r.data); return r; });
+$("bPing").onclick = () => run("Köprü", async () => {
+  const t0 = performance.now(); for (let i = 0; i < 20; i++) await call("ping");
+  const ort = ((performance.now() - t0) / 20).toFixed(2); log(`Köprü ortalama gecikme: ${ort} ms / çağrı`, "ok"); return {ms: null}; });
+
+// ---- 2 Bağlantı
+const connArgs = (extra = {}) => ({ server: $("server").value.trim(), database: $("database").value.trim(),
+  windowsAuth: $("winauth").checked, user: $("user").value.trim(), password: $("password").value,
+  encrypt: $("encrypt").checked, trust: $("trust").checked, remember: $("remember").checked, ...extra });
+$("bConnect").onclick = () => run("Bağlantı", async () => {
+  const r = await call("connect", connArgs({ useSaved: $("password").value === "" && !$("winauth").checked }));
+  const d = r.data; kv("srvOut", { "Sürüm": d.version, "Sürüm türü": d.edition, "Sunucu": d.server, "Veritabanı": d.db, "Giriş": d.login,
+    "Şifreli bağlantı": d.encrypted == null ? "bilinmiyor" : d.encrypted ? "evet" : "HAYIR" });
+  if (d.express) log("UYARI: SQL Server Express – veritabanı başına 10 GB sınır var.", "bad");
+  if (d.encrypted === false) log("UYARI: Bağlantı şifrelenmemiş.", "bad"); return r; });
+$("bForget").onclick = () => run("Kayıtlı bilgi", () => call("clearConn"));
+(async () => { try { const r = await call("loadConn"); const c = r.data; if (!c) return;
+  $("server").value = c.Server; $("database").value = c.Database; $("winauth").checked = c.WindowsAuth; $("user").value = c.User;
+  $("encrypt").checked = c.Encrypt; $("trust").checked = c.Trust; $("remember").checked = true;
+  log("Kayıtlı bağlantı bilgisi yüklendi" + (c.hasPassword ? " (parola kayıtlı)" : "")); } catch {} })();
+
+// ---- 3 Şema + kayıt
+$("bInit").onclick = () => run("Şema", () => call("initSchema"));
+$("bDrop").onclick = () => confirm("Yalnızca demo_* tabloları silinir. Devam?") && run("Şema silme", async () => { const r = await call("dropSchema"); $("rows").innerHTML = ""; return r; });
+$("bAdd").onclick = () => run("Kayıt ekle", async () => { const r = await call("addPerson", { sicil: $("sicil").value.trim(), ad: $("ad").value.trim(), bolum: $("bolum").value.trim() }); await list(); return r; });
+$("bList").onclick = () => run("Listele", list);
+async function list() { const r = await call("listPeople");
+  $("rows").innerHTML = r.data.map(p => `<tr><td>${p.id}</td><td>${esc(p.sicil)}</td><td>${esc(p.ad)}</td><td>${esc(p.bolum)}</td></tr>`).join(""); window.__people = r.data; return r; }
+
+// ---- 4 Çakışma + büyük dosya
+$("bConflict").onclick = () => run("Çakışma testi", async () => {
+  await list(); const p = window.__people?.[0]; if (!p) throw new Error("Önce bir kayıt ekleyin.");
+  const eskiRv = p.rv;
+  await call("updateBolum", { id: p.id, bolum: "Test-A " + Date.now(), rv: eskiRv });
+  log("1. güncelleme başarılı (beklenen).", "ok");
+  try { await call("updateBolum", { id: p.id, bolum: "Test-B", rv: eskiRv }); log("2. güncelleme BAŞARILI OLDU – iyimser kilit çalışmıyor!", "bad"); }
+  catch (e) { log("2. güncelleme reddedildi (beklenen): " + e.message, "ok"); }
+  await list(); return {}; });
+$("bBlob").onclick = () => run("Dosya testi", async () => { const r = await call("blobTest", { sizeKb: +$("blobkb").value || 1024 });
+  const d = r.data; log(`${d.sizeKb} KB → yazma ${d.writeMs} ms, okuma ${d.readMs} ms, bütünlük: ${d.intact ? "TAMAM" : "BOZUK"}`, d.intact ? "ok" : "bad"); return r; });
+
+log("Hazır. Sırayla: 1 Ortam → 2 Bağlantı → 3 Şema → 4 Sınamalar.");
+</script>
+</body>
+</html>
