@@ -16,7 +16,7 @@ public class MainForm : Form
 
     public MainForm()
     {
-        Text = "Özlük – SQL Server Kanıt Çalışması";
+        Text = $"Özlük – SQL Server Kanıt Çalışması · {AppInfo.Version}";
         Width = 1280;
         Height = 820;
         StartPosition = FormStartPosition.CenterScreen;
@@ -52,7 +52,7 @@ public class MainForm : Form
             await _wv.EnsureCoreWebView2Async(env);
 
             var core = _wv.CoreWebView2;
-            var www = Path.Combine(WebViewLocator.ExeDir, "wwwroot");
+            var www = UiHost.EnsureExtracted();   // arayüz exe içinden açılır
             core.SetVirtualHostNameToFolderMapping(Host, www, CoreWebView2HostResourceAccessKind.Allow);
 
             // Güvenlik: yalnızca kendi sayfamıza gidilebilir
@@ -64,7 +64,10 @@ public class MainForm : Form
             core.Settings.AreDevToolsEnabled = true;   // demo için açık; üretimde kapatılır
             core.Settings.AreDefaultContextMenusEnabled = false;
 
-            _bridge = new Bridge(core, loc);
+            var reg = new CommandRegistry();
+            SystemCommands.Register(reg);
+            DemoSqlCommands.Register(reg);
+            _bridge = new Bridge(core, new AppState(loc), reg);
             core.WebMessageReceived += async (_, e) =>
             {
                 // Yalnızca kendi sayfamızdan gelen mesajlar işlenir

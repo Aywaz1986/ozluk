@@ -17,7 +17,7 @@ SQL gerektirmeyen dilimler sunucudan bağımsız yazılır. Tahmin haftadır, te
 
 | # | Dilim | SQL gerekir | Hafta | Durum |
 |---|---|---|---|---|
-| 1 | İskelet: klasör yapısı, arayüzün exe'ye gömülmesi, köprü komut tablosu, sürüm numarası, Actions yayın dosyası | hayır | 1 | [ ] |
+| 1 | İskelet: klasör yapısı, arayüzün exe'ye gömülmesi, köprü komut tablosu, sürüm numarası, Actions yayın dosyası | hayır | 1 | [~] dal dilim-1-iskelet |
 | 2 | Şema: T-SQL betikleri (001_sema), migrator, "kur/yükselt" yönetici ekranı | yazım hayır, sınama evet | 1-2 | [ ] |
 | 3 | Kimlik: giriş, roller, kapsam (RLS), sunucu kimlikli log, asgari sürüm kontrolü | evet | 2 | [ ] |
 | 4 | İlk gerçek ekran: `database.js` yerine eşzamansız adaptör, personel liste ve kart (okuma) | evet | 2 | [ ] |

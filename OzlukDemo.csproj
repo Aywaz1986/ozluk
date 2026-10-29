@@ -7,6 +7,8 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <AssemblyName>OzlukDemo</AssemblyName>
+    <Version>0.1.0</Version>
+    <DebugType>none</DebugType>
     <ApplicationManifest>app.manifest</ApplicationManifest>
 
     <!-- Kurulum gerektirmeyen tek .exe: .NET çalışma zamanı içine gömülür -->
@@ -25,8 +27,8 @@
   </ItemGroup>
 
   <ItemGroup>
-    <!-- Arayüz dosyaları .exe'nin yanına kopyalanır -->
-    <None Update="wwwroot\**" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <!-- Arayüz dosyaları exe içine gömülür (Ui klasörü); açılışta UiHost yerel klasöre açar -->
+    <EmbeddedResource Include="Ui\**\*" LogicalName="Ui/%(RecursiveDir)%(Filename)%(Extension)" />
   </ItemGroup>
 
 </Project>
