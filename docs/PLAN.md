@@ -1,0 +1,40 @@
+# Özlük SQL Server sürümü – plan ve durum
+
+Durum işaretleri: [ ] bekliyor · [~] kodlandı, sınanmadı · [x] sınandı ve birleştirildi · [!] engelli
+
+## Dış bağımlılıklar
+- [ ] IT: SQL Server (≥2019 önerilir), karma mod, TCP/IP+port, `Ozluk` boş DB (Turkish_CI_AS), `db_owner` giriş, sürüm/edition bilgisi
+- [ ] Kullanıcı: arayüz `src/` kaynak ağacı varsa depoya ekler (yoksa birleşik HTML'den kesitlerle çalışılır)
+- [ ] Kullanıcı: sınama için LocalDB veya IT sunucusu
+
+## Kanıt çalışması (Dilim 0)
+- [x] Tek exe, yönetici istemez, WebView2 sistem/sabit sürüm/ağ yolu → yerel kopya
+- [x] GitHub Actions derlemesi yeşil
+- [ ] SQL bağlantı, şema, çakışma, büyük dosya, çoklu kullanıcı sınamaları (sunucu bekleniyor)
+
+## Dilimler (her biri tek başına derlenir ve sınanabilir)
+SQL gerektirmeyen dilimler sunucudan bağımsız yazılır. Tahmin haftadır, tek geliştirici + Claude.
+
+| # | Dilim | SQL gerekir | Hafta | Durum |
+|---|---|---|---|---|
+| 1 | İskelet: klasör yapısı, arayüzün exe'ye gömülmesi, köprü komut tablosu, sürüm numarası, Actions yayın dosyası | hayır | 1 | [ ] |
+| 2 | Şema: T-SQL betikleri (001_sema), migrator, "kur/yükselt" yönetici ekranı | yazım hayır, sınama evet | 1-2 | [ ] |
+| 3 | Kimlik: giriş, roller, kapsam (RLS), sunucu kimlikli log, asgari sürüm kontrolü | evet | 2 | [ ] |
+| 4 | İlk gerçek ekran: `database.js` yerine eşzamansız adaptör, personel liste ve kart (okuma) | evet | 2 | [ ] |
+| 5 | Personel yazma: ekleme, düzenleme, silme, çakışma uyarısı, değişiklik geçmişi | evet | 2 | [ ] |
+| 6 | Organizasyon şeması, özel alanlar, durum grupları, belge kontrol listesi, kurallar | evet | 2-3 | [ ] |
+| 7 | Belge ve fotoğraf, albüm, kart ve toplu çıktılar | evet | 2 | [ ] |
+| 8 | İçe/dışa aktarma, bilgi talepleri, toplu düzenleme, mükerrer, veri sağlığı, imza föyü, takvim | evet | 3 | [ ] |
+| 9 | Yönetici ekranları (kullanıcı, log, denetim), kalan modüller | evet | 2 | [ ] |
+| 10 | `ozluk.db` → SQL taşıma aracı, doğrulama (sayı + hash), pilot, geri dönüş planı | evet | 2-3 | [ ] |
+
+Toplam ≈ 17-21 hafta. Dilim 1-2 şimdi yapılabilir, dilim 3 ve sonrası sunucu gerektirir.
+
+## Dilim kuralları (token ve hata riskini azaltmak için)
+- Bir dilim = tek dal, tek teslim. Bitiş ölçütü yazılı; karşılanmadan sonrakine geçilmez.
+- SQL çevirisi (SQLite → T-SQL): ilgili modülün SQL ifadeleri `grep` ile çıkarılır, bütün dosya okunmaz.
+- Çağrı noktalarının `await` dönüşümü mümkün olduğunca betikle (regex) yapılır, elle satır satır değil.
+- Her dilimde kısa bir "sınama listesi" (`docs/test-dilim-N.md`) bırakılır; kullanıcı yalnızca geçti/kaldı yazar.
+
+## Kayıt
+- 2026-10-29: Plan yazıldı. Dilim 0 yeşil. IT yanıtı bekleniyor.
