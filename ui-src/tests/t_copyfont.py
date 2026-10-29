@@ -1,0 +1,15 @@
+from playwright.sync_api import sync_playwright
+with sync_playwright() as p:
+    b=p.chromium.launch();pg=b.new_page(viewport={'width':1300,'height':800})
+    errs=[];pg.on('pageerror',lambda e:errs.append(str(e)[:200]))
+    pg.goto('file:///tmp/user_ctx.html');pg.wait_for_function('window.__ctx');pg.wait_for_timeout(600)
+    print('btn:',pg.evaluate('()=>{const e=document.getElementById("b_settings");return [getComputedStyle(e).display,e.textContent]}'))
+    pg.evaluate('document.getElementById("connectGate")?.remove();document.querySelectorAll("[inert]").forEach(n=>n.removeAttribute("inert"))');pg.click('#b_settings');pg.wait_for_timeout(400)
+    print(pg.evaluate('''()=>{const m=document.querySelector(".modal");return {title:m.querySelector("h2,h3,.mt")?.textContent,logo:!!m.querySelector("#logoIn"),name:!!m.querySelector("#myName"),tabs:m.querySelectorAll(".stabbtn").length,rows:m.querySelectorAll("[data-size]").length,txt:m.innerText.slice(0,120)}}'''))
+    pg.fill('[data-size=genel]','16');pg.dispatch_event('[data-size=genel]','change')
+    print('live fs:',pg.evaluate('getComputedStyle(document.documentElement).getPropertyValue("--fs-genel")'))
+    pg.click('[data-a=save]');pg.wait_for_timeout(300)
+    print('saved:',pg.evaluate('localStorage.getItem("ozluk_font_settings_v1")'),'modal:',pg.evaluate('!!document.querySelector(".modal")'))
+    pg.evaluate('__ctx.store.set({copyAuth:true})');pg.wait_for_timeout(300)
+    print('auth:',pg.evaluate('document.querySelector("#copyAuth h2")?.textContent'))
+    print(errs);b.close()
