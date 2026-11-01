@@ -6,6 +6,7 @@ Biçim: dilim bazlı, en yeni üstte. Sürüm numarası `0.1.<Actions çalışma
 ### Dilim 2b — Depo düzeni
 - Kod `src/Ozluk.App/` altına taşındı, `Ozluk.sln` eklendi. Proje adı Ozluk.App (çıktı hâlâ `OzlukDemo.exe`).
 - C# birim testleri (`tests/Ozluk.Tests`): Args, komut tablosu, Migrator. Actions'ta derlemeden önce çalışır.
+- Testin bulduğu hata düzeltildi: `Args.I` sayı olmayan değerde özel durum atıyordu, artık varsayılanı döndürür.
 - README, MIMARI, ARAYUZ, SQL, GITHUB belgeleri.
 ### Dilim 2 — Şema (SQL'de sınanmadı)
 - `Sql/001_sema.sql`: 8 tablo, sunucu kimlikli log sütunları, satır sürümü (rowversion).
