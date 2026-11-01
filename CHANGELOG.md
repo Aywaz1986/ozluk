@@ -1,0 +1,22 @@
+# Değişiklik geçmişi
+
+Biçim: dilim bazlı, en yeni üstte. Sürüm numarası `0.1.<Actions çalışma no>`.
+
+## [Yayınlanmadı]
+### Dilim 2b — Depo düzeni
+- Kod `src/Ozluk.App/` altına taşındı, `Ozluk.sln` eklendi. Proje adı Ozluk.App (çıktı hâlâ `OzlukDemo.exe`).
+- C# birim testleri (`tests/Ozluk.Tests`): Args, komut tablosu, Migrator. Actions'ta derlemeden önce çalışır.
+- README, MIMARI, ARAYUZ, SQL, GITHUB belgeleri.
+### Dilim 2 — Şema (SQL'de sınanmadı)
+- `Sql/001_sema.sql`: 8 tablo, sunucu kimlikli log sütunları, satır sürümü (rowversion).
+- Migrator: gömülü betikler sırayla, her biri ayrı işlemde; uygulama kilidi; harmanlama ve sürüm denetimi.
+- `--sqltest` sayfasında şema durumu / kur-yükselt.
+
+## Dilim 1b — Gerçek arayüz
+- `ui-src/build.py` Actions'ta çalışır, çıkan arayüz exe'ye gömülür. `--sqltest` ile SQL sınama sayfası.
+
+## Dilim 1 — İskelet
+- Gömülü arayüz, komut tablosu (köprü), sürüm numarası, kodlu hatalar.
+
+## Dilim 0 — Kanıt çalışması
+- Tek exe, yönetici istemez; WebView2 sistemden veya sabit sürümden (ağ yolundaysa yerel kopya); SQL bağlantı sınama sayfası.

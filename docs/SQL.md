@@ -1,0 +1,26 @@
+# SQL
+
+## Betik kuralları
+- Dosya adı `NNN_ad.sql` (`Sql/`), exe'ye gömülür. Numara benzersiz ve artan.
+- `GO` satırı bloğu böler. Her betik **tek işlemde** uygulanır; hata olursa tamamı geri alınır.
+- Uygulanan betikler `dbo.sema_surumleri` tablosunda (sürüm, uygulayan, zaman, uygulama sürümü).
+- **Uygulanmış bir betik asla değiştirilmez**; düzeltme yeni numaralı betikle yapılır.
+- Eşzamanlı kurulum `sp_getapplock` ile sıraya alınır.
+- Asgari SQL Server: 2016 (ana sürüm 13). Hedef: 2019/2022. Harmanlama: `Turkish_CI_AS`.
+
+## Tablolar (001_sema)
+personeller, organizasyon, ayarlar, alan_tanimlari, belgeler, islem_log, personel_degisiklik, bilgi_talepleri.
+SQLite'tan farklar: TC için süzgeçli benzersiz dizin (çoklu NULL), `rowversion` çakışma sütunu, log kullanıcı sütunu sunucu varsayılanı.
+
+## IT gereksinim listesi
+1. SQL Server sürümü: en az 2019 (2016 SP2 asgari), Standard veya üstü; Express ise 10 GB sınırı ve SQL Agent yokluğu.
+2. Sunucu adı, örnek adı, port (varsayılan 1433).
+3. Karma kimlik doğrulama (SQL girişi) açık.
+4. TCP/IP etkin; istemcilerden port erişimi.
+5. `Ozluk` adlı boş veritabanı, `Turkish_CI_AS`.
+6. Veritabanında `db_owner` yetkili SQL girişi.
+7. Geçerli TLS sertifikası (yoksa "sertifikaya güven" ile çalışılır).
+8. Günlük tam yedek, saklama süresi, geri yükleme testi.
+9. Bakım penceresi ve yama takvimi.
+10. Başlangıç disk alanı ve büyüme öngörüsü.
+11. İstemci IP aralığı / ağ bölümü.

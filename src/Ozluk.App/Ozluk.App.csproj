@@ -27,6 +27,10 @@
   </ItemGroup>
 
   <ItemGroup>
+    <InternalsVisibleTo Include="Ozluk.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
     <!-- Arayüz dosyaları exe içine gömülür (Ui klasörü); açılışta UiHost yerel klasöre açar -->
     <EmbeddedResource Include="Sql\*.sql" LogicalName="Sql/%(Filename)%(Extension)" />
     <EmbeddedResource Include="Ui\**\*" LogicalName="Ui/%(RecursiveDir)%(Filename)%(Extension)" />
@@ -34,7 +38,7 @@
 
   <!-- Ui\index.html derleme sırasında üretilir; yoksa açık bir hata ver -->
   <Target Name="UiVarMi" BeforeTargets="BeforeBuild">
-    <Error Condition="!Exists('Ui\index.html')" Text="Ui\index.html yok. Önce ui-src klasöründe çalıştırın: python build.py ..\Ui\index.html" />
+    <Error Condition="!Exists('Ui\index.html')" Text="Ui\index.html yok. Önce ui-src klasöründe çalıştırın: python build.py ..\src\Ozluk.App\Ui\index.html" />
   </Target>
 
 </Project>
