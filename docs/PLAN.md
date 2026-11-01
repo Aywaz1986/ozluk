@@ -18,6 +18,7 @@ SQL gerektirmeyen dilimler sunucudan bağımsız yazılır. Tahmin haftadır, te
 | # | Dilim | SQL gerekir | Hafta | Durum |
 |---|---|---|---|---|
 | 1 | İskelet: klasör yapısı, arayüzün exe'ye gömülmesi, köprü komut tablosu, sürüm numarası, Actions yayın dosyası | hayır | 1 | [x] |
+| 2b | Depo düzeni: `src/`, `tests/`, belgeler (README, MIMARI, ARAYUZ, SQL, GITHUB), C# birim testleri | hayır | 0,5 | [~] dal depo-duzeni |
 | 1b | Gerçek arayüz (ui-src, build.py) Actions'ta birleştirilip exe'ye gömülür; eski veri katmanıyla çalışır. SQL sınama sayfası: `--sqltest` | hayır | 0,5 | [~] dal dilim-1b-gercek-arayuz |
 | 2 | Şema: T-SQL betikleri (001_sema), migrator, "kur/yükselt" (şimdilik `--sqltest` sayfasında; gerçek yönetici ekranı Dilim 3-9) | yazım hayır, sınama evet | 1-2 | [~] dal dilim-2-sema, SINANMADI |
 | 3 | Kimlik: giriş, roller, kapsam (RLS), sunucu kimlikli log, asgari sürüm kontrolü | evet | 2 | [ ] |

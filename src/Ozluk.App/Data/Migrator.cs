@@ -37,6 +37,10 @@ CREATE TABLE dbo.uygulama_ayar (
     private readonly SqlService _sql;
     public Migrator(SqlService sql) { _sql = sql; }
 
+    /// <summary>Betik metnini GO satırlarından bloklara ayırır; boş blokları atar.</summary>
+    public static IEnumerable<string> Split(string metin) =>
+        GoRegex.Split(metin).Select(x => x.Trim()).Where(x => x.Length > 0);
+
     public static List<Script> Scripts()
     {
         var asm = typeof(Migrator).Assembly;
@@ -143,10 +147,8 @@ CREATE TABLE dbo.uygulama_ayar (
                 if (var0 > 0) { await tx.RollbackAsync(); continue; }
 
                 var n = 0;
-                foreach (var batch in GoRegex.Split(sc.Metin))
+                foreach (var b in Split(sc.Metin))
                 {
-                    var b = batch.Trim();
-                    if (b.Length == 0) continue;
                     n++;
                     try { await ExecAsync(cn, tx, b); }
                     catch (SqlException ex)

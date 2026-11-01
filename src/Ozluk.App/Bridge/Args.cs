@@ -10,7 +10,8 @@ public static class Args
             ? v.GetString() ?? d : d;
 
     public static int I(JsonElement a, string k, int d = 0) =>
-        a.ValueKind == JsonValueKind.Object && a.TryGetProperty(k, out var v) && v.TryGetInt32(out var n) ? n : d;
+        a.ValueKind == JsonValueKind.Object && a.TryGetProperty(k, out var v)
+            && v.ValueKind == JsonValueKind.Number && v.TryGetInt32(out var n) ? n : d;
 
     public static bool B(JsonElement a, string k, bool d = false) =>
         a.ValueKind == JsonValueKind.Object && a.TryGetProperty(k, out var v)

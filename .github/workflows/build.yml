@@ -21,11 +21,20 @@ jobs:
       - name: Arayüzü birleştir (ui-src → Ui/index.html)
         working-directory: ui-src
         run: |
-          python build.py ../Ui/index.html
-          python -c "import os;print('Ui/index.html', os.path.getsize('../Ui/index.html'), 'bayt')"
+          python build.py ../src/Ozluk.App/Ui/index.html
+          python -c "import os;print('index.html', os.path.getsize('../src/Ozluk.App/Ui/index.html'), 'bayt')"
+
+      - name: C# testleri (SQL gerektirmeyenler)
+        shell: bash
+        run: |
+          set -o pipefail
+          dotnet test tests/Ozluk.Tests/Ozluk.Tests.csproj -c Release 2>&1 | tee test.log || {
+            grep -E "error|Failed|Assert|Exception" test.log | sort -u | head -12 | while IFS= read -r l; do echo "::error::${l:0:400}"; done
+            exit 1
+          }
 
       - name: Derle ve tek dosya yayınla
-        run: dotnet publish OzlukDemo.csproj -c Release -o publish -p:Version=0.1.${{ github.run_number }}
+        run: dotnet publish src/Ozluk.App/Ozluk.App.csproj -c Release -o publish -p:Version=0.1.${{ github.run_number }}
 
       - name: Çıktıyı yükle
         uses: actions/upload-artifact@v4

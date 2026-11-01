@@ -1,14 +1,14 @@
 # Özlük – çalışma kuralları (Claude için)
 
 Proje: Özlük personel uygulamasının SQL Server'a doğrudan bağlanan tek dosyalık Windows sürümü (.NET 10 + WinForms + WebView2).
-Plan ve durum: `docs/PLAN.md` (her oturum başında yalnızca bunu oku). Mimari: kullanıcının mimari taslağı sohbetten özetlendi, aşağıda.
+Önce `README.md` (kurallar, durum), sonra `docs/PLAN.md` oku; başka dosyayı gerektikçe aç. Mimari: `docs/MIMARI.md`; köprü komutları: `docs/ARAYUZ.md`.
 
 ## Token tasarrufu (kullanıcı ücretsiz planda)
 - Büyük dosyaları baştan sona OKUMA. Önce `grep -n`, `sed -n`, kesit.
 - Sohbette kısa yaz. Uzun açıklama `docs/` içine gider.
 - Her dilimi tek seferde bitir: yaz → dalda commit → `gh run watch` → yalnızca hata satırlarını oku.
 - Derleme loglarını tamamını okuma: `gh run view --log-failed | tail -40`.
-- Dilim bitince `docs/PLAN.md` içindeki durumu güncelle (işaretle, bir satır not).
+- Dilim bitince güncelle: `docs/PLAN.md` durumu, `CHANGELOG.md`, `README.md` durum tablosu, yeni komutlar `docs/ARAYUZ.md`, mimari değişirse `docs/MIMARI.md`.
 - Word/artifact/rapor yalnızca istenirse.
 
 ## Kararlar (değişmez, kullanıcı onayladı)
@@ -26,3 +26,6 @@ Plan ve durum: `docs/PLAN.md` (her oturum başında yalnızca bunu oku). Mimari:
 - Depoya veri, parola, fotoğraf, Excel, bağlantı bilgisi KONMAZ (`.gitignore`). Sınama verisi uydurmadır.
 - Kullanıcı Türkçe konuşur; yazışma ve arayüz metinleri Türkçe.
 - Ortamda .NET SDK yok: derleme GitHub Actions'ta. T-SQL betiklerini sunucu gelmeden sınayamazsın; "sınanmadı" diye işaretle.
+- Yol: uygulama `src/Ozluk.App/`, testler `tests/Ozluk.Tests/` (SQL gerektirmeyen xUnit), arayüz kaynağı `ui-src/`. Arayüz `index.html` derlemede üretilir, depoda yok.
+- Yeni mantık için mümkün olduğunca SQL'siz birim testi ekle; SQL'e bağlı olanı `docs/test-dilim-N.md` listesine yaz.
+- Bu depo `ozluk_html` (SQLite) projesinden ayrıdır; karıştırma.

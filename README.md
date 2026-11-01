@@ -1,9 +1,53 @@
-# Özlük
+# Özlük (SQL Server sürümü)
 
-SQL Server'a doğrudan bağlanan tek dosyalık Windows uygulaması (.NET 10 + WebView2).
+Personel özlük bilgileri uygulamasının SQL Server'a doğrudan bağlanan, kurulum gerektirmeyen tek dosyalık Windows sürümü.
+Teknoloji: .NET 10 + WinForms kabuğu + WebView2 (mevcut Özlük arayüzü) + Microsoft.Data.SqlClient.
 
-- Bu depoda **veri yoktur**: veritabanı, Excel, fotoğraf, parola ve bağlantı bilgisi asla yüklenmez (`.gitignore`).
-- Her gönderimde GitHub Actions uygulamayı Windows'ta derler. Çıktı: Actions → ilgili çalıştırma → Artifacts.
-- Arayüz (`Ui/`) exe içine gömülüdür; ayrı klasör taşımaya gerek yoktur.
-- WebView2 sabit sürüm klasörü depoda değildir, dağıtım sırasında elle eklenir.
-- Yerel derleme: `build.bat` (.NET 10 SDK gerekir).
+> Bu depo, `ozluk_html` (SQLite, tek dosya HTML) projesinden **ayrı bir projedir**. İkisi birbirinden bağımsız ilerler;
+> `ui-src/` arayüz kaynağı HTML projesinden alınmıştır ve bu depoda kendi yoluna gider.
+
+## Çalışma kuralları (önce bunları okuyun)
+1. **Dallı akış.** `main`'e doğrudan yazılmaz. Her dilim `dilim-N-ad` dalında gelir, GitHub Actions derler, **exe indirilip denenir**, onaylanırsa birleştirme isteği (PR) birleştirilir.
+2. **Bir dilim bitmiş sayılması için:** kod derleniyor + C# testleri geçiyor + `docs/test-dilim-N.md` yazılmış + `CHANGELOG.md` ve `docs/PLAN.md` güncel + (varsa) yeni köprü komutları `docs/ARAYUZ.md`'ye işlenmiş.
+3. **Sınanmayan şey "bitti" değildir.** SQL Server gerektiren dilimler sunucuda denenmeden `[~]` (sınanmadı) kalır.
+4. **Depoya veri girmez:** personel verisi, fotoğraf, Excel, `.db`, parola, bağlantı bilgisi, anahtar. Sınama verisi uydurmadır.
+5. **Kararlar `CLAUDE.md` içinde ve değişmezdir**; değişecekse önce yazılı onay.
+
+## Süreç durumu
+Ayrıntı: [`docs/PLAN.md`](docs/PLAN.md). Değişiklik geçmişi: [`CHANGELOG.md`](CHANGELOG.md).
+
+| Dilim | Konu | Durum |
+|---|---|---|
+| 0 | Kanıt çalışması (exe, WebView2, ağ yolu) | sınandı (SQL kısmı sunucu bekliyor) |
+| 1 / 1b | İskelet, gömülü gerçek arayüz | sınandı, birleşti |
+| 2 | Şema betikleri ve migrator | yazıldı, **SQL'de sınanmadı** |
+| 2b | Depo düzeni, C# testleri, belgeler | bu dal |
+| 3-10 | Giriş/roller, personel ekranları, belge, aktarım, taşıma | bekliyor (IT sunucusu gerekir) |
+
+Dış bağımlılık: IT'den SQL Server (≥2019 önerilir), karma mod, port, boş `Ozluk` veritabanı (`Turkish_CI_AS`), `db_owner` giriş.
+
+## Depo yapısı
+```
+ozluk/
+├── README.md  CHANGELOG.md  CLAUDE.md  Ozluk.sln  build.bat
+├── src/Ozluk.App/        C# uygulaması (Shell, Bridge, Data, Sql, Ui; ileride Security, Services)
+├── ui-src/               arayüz kaynağı: app/*.js + head.txt + tail.txt, build.py birleştirir, tests/ (Playwright)
+├── tests/Ozluk.Tests/    C# birim testleri (SQL gerektirmeyen)
+├── docs/                 PLAN, MIMARI, ARAYUZ, SQL, GITHUB, test-dilim-N
+└── .github/workflows/    derleme + testler
+```
+
+## Derleme
+- **Normal yol:** GitHub → Actions → son yeşil çalışma → Artifacts → `Ozluk-0.1.N` (içinde `OzlukDemo.exe`).
+- **Yerel:** `.NET 10 SDK` + Python kurulu bilgisayarda `build.bat`.
+- **Çalıştırma:** `OzlukDemo.exe` gerçek arayüz; `OzlukDemo.exe --sqltest` SQL sınama sayfası. Sistemde WebView2 yoksa yanına sabit sürüm klasörü konur (bkz. `docs/MIMARI.md`).
+
+## Belgeler
+| Dosya | İçerik |
+|---|---|
+| `docs/MIMARI.md` | Katmanlar, veri akışı, yetki ve log modeli, sürüm kontrolü, dağıtım |
+| `docs/ARAYUZ.md` | Arayüz ↔ C# köprü komutları (sözleşme) |
+| `docs/SQL.md` | Şema, betik kuralları, IT gereksinim listesi |
+| `docs/GITHUB.md` | Git/GitHub kullanım rehberi (dal, PR, birleştirme, sık sorunlar) |
+| `docs/PLAN.md` | Dilimler, bitiş ölçütleri, durum |
+| `docs/test-dilim-N.md` | Dilim başına elle sınama listesi |

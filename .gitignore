@@ -29,4 +29,4 @@ appsettings.*.json
 secrets*
 
 # Derleme sırasında ui-src/build.py ile üretilir
-Ui/index.html
+src/Ozluk.App/Ui/index.html

@@ -1,0 +1,34 @@
+# Mimari
+
+## Katmanlar (kullanıcı bilgisayarında tek exe)
+| # | Katman | Klasör | Görev |
+|---|---|---|---|
+| 1 | Arayüz | `ui-src/` → `Ui/index.html` (exe'ye gömülü) | Mevcut Özlük ekranları, WebView2 içinde |
+| 2 | Köprü | `Bridge/` | JSON mesaj {id, cmd, args} ↔ {id, ok, data / code, error}; adlandırılmış komutlar, ham SQL yok |
+| 3 | Servisler | `Services/` (Dilim 4+) | İş mantığı: personel, belge, organizasyon, talepler |
+| 4 | Güvenlik | `Security/` (Dilim 3) | Giriş, rol, kapsam, sürüm kontrolü |
+| 5 | Veri erişimi | `Data/` | SqlClient, parametreli sorgu, işlem, Migrator |
+| — | Kabuk | `Shell/` | Pencere, WebView2 bulma, arayüzü yerel klasöre açma |
+
+Sunucu (IT): SQL Server, `Ozluk` veritabanı, `Turkish_CI_AS`. Bağlantı TLS ile; kullanıcı başına SQL girişi.
+
+## Karar kayıtları
+Değişmez kararlar `CLAUDE.md` içinde. Gerekçeleri:
+- **Kullanıcı başına SQL girişi:** yetki ve kapsam sunucuda uygulanır (satır düzeyi güvenlik), uygulama kurcalansa aşılamaz.
+- **Log sunucu kimlikli:** `SUSER_SNAME()` ve `SYSDATETIME()` sütun varsayılanı; kullanıcıya yalnızca INSERT. Kullanıcı başkasının adıyla yazamaz.
+- **Belge/fotoğraf veritabanında:** tek yedek, tek yetki. Express sürümde 10 GB sınır riski.
+- **Şifreleme:** TLS + yetki. Sunucu yöneticisi ve yedek dosyasına erişenler hassas alanı düz görür; bilgi güvenliği birimiyle teyit edilir. Alan şifreleme sonradan eklenebilir.
+- **Sürüm kontrolü:** veritabanında asgari uygulama sürümü ve şema sürümü. Kaza önleme amaçlıdır, güvenlik önlemi değildir. Kontrol ilk girişli sürümden itibaren vardır.
+- **Arayüz exe içinde:** sürüm ile arayüz her zaman eşleşir. Açılışta `%LocalAppData%\OzlukDemo\ui\<derleme kimliği>` klasörüne açılır.
+
+## WebView2
+1. Sistemde kurulu çalışma zamanı varsa o kullanılır.
+2. Yoksa exe yanındaki `WebView2Runtime` veya `Microsoft.WebView2.FixedVersionRuntime.*` klasörü.
+3. Sabit sürüm ağ yolundaysa sandbox başlamaz: `%LocalAppData%\OzlukDemo\Runtime\` altına bir kez kopyalanır.
+Kullanıcı verisi (WebView2 profili, ayarlar) hep `%LocalAppData%\OzlukDemo\` altındadır; yönetici yetkisi gerekmez.
+
+## Veri akışı (örnek: kayıt güncelleme)
+arayüz `await call("personelGuncelle", {...})` → Bridge komut tablosunda bulur → servis yetkiyi denetler → SqlClient parametreli `UPDATE ... WHERE id=@id AND rv=@rv` → 0 satır etkilendiyse `cakisma` kodlu hata → arayüz "kayıt başkası tarafından değiştirilmiş" gösterir.
+
+## Dağıtım
+Tek `OzlukDemo.exe` kurum sunucusuna konur. Güncelleme: yeni sürüm yeni klasöre konur, kısayol yönlendirilir (açık exe kilitlenir); ardından asgari sürüm yükseltilerek eski kopyalar devre dışı bırakılır. SmartScreen uyarısı imzasız exe'de beklenir (yönetici gerekmez); kalıcı çözüm kod imzası veya intranet bölgesi.
