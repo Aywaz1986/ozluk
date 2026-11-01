@@ -13,6 +13,7 @@ Durum işaretleri: [ ] bekliyor · [~] kodlandı, sınanmadı · [x] sınandı v
 - [ ] SQL bağlantı, şema, çakışma, büyük dosya, çoklu kullanıcı sınamaları (sunucu bekleniyor)
 
 ## Dilimler (her biri tek başına derlenir ve sınanabilir)
+Ayrıntı, modül eşleşmesi ve bitiş ölçütleri: `docs/DILIMLER.md`.
 SQL gerektirmeyen dilimler sunucudan bağımsız yazılır. Tahmin haftadır, tek geliştirici + Claude.
 
 | # | Dilim | SQL gerekir | Hafta | Durum |

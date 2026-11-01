@@ -3,6 +3,9 @@
 Biçim: dilim bazlı, en yeni üstte. Sürüm numarası `0.1.<Actions çalışma no>`.
 
 ## [Yayınlanmadı]
+### Plan — Dilim 3-10 ayrıntısı
+- `docs/DILIMLER.md`: her dilimin içeriği, modül eşleşmesi, bitiş ölçütü, bağımlılık sırası; sunucuda kalkan 9 modül listelendi.
+
 ### Dilim 2b — Depo düzeni
 - Kod `src/Ozluk.App/` altına taşındı, `Ozluk.sln` eklendi. Proje adı Ozluk.App (çıktı hâlâ `OzlukDemo.exe`).
 - C# birim testleri (`tests/Ozluk.Tests`): Args, komut tablosu, Migrator. Actions'ta derlemeden önce çalışır.

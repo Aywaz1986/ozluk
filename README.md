@@ -20,9 +20,18 @@ Ayrıntı: [`docs/PLAN.md`](docs/PLAN.md). Değişiklik geçmişi: [`CHANGELOG.m
 |---|---|---|
 | 0 | Kanıt çalışması (exe, WebView2, ağ yolu) | sınandı (SQL kısmı sunucu bekliyor) |
 | 1 / 1b | İskelet, gömülü gerçek arayüz | sınandı, birleşti |
-| 2 | Şema betikleri ve migrator | yazıldı, **SQL'de sınanmadı** |
-| 2b | Depo düzeni, C# testleri, belgeler | bu dal |
-| 3-10 | Giriş/roller, personel ekranları, belge, aktarım, taşıma | bekliyor (IT sunucusu gerekir) |
+| 2 | Şema betikleri ve migrator | birleşti, **SQL'de sınanmadı** |
+| 2b | Depo düzeni, C# testleri, belgeler | birleşti |
+| 3 | Kimlik, roller, kapsam, sunucu kimlikli log, sürüm kontrolü | bekliyor (SQL gerekir) |
+| 4 | Okuma: personel listesi ve kartı (eşzamansız adaptör) | bekliyor |
+| 5 | Yazma: ekleme, düzenleme, silme, çakışma, geçmiş | bekliyor |
+| 6 | Organizasyon, özel alanlar, durum grupları, ayarlar | bekliyor |
+| 7 | Belge, fotoğraf, albüm, çıktılar | bekliyor |
+| 8 | İçe/dışa aktarma, bilgi talepleri, toplu işlemler | bekliyor |
+| 9 | Yönetici ekranları, kalan modüller | bekliyor |
+| 10 | `ozluk.db` taşıma, pilot, canlıya geçiş | bekliyor |
+
+Dilim içerikleri, bitiş ölçütleri ve modül eşleşmesi: [`docs/DILIMLER.md`](docs/DILIMLER.md).
 
 Dış bağımlılık: IT'den SQL Server (≥2019 önerilir), karma mod, port, boş `Ozluk` veritabanı (`Turkish_CI_AS`), `db_owner` giriş.
 
@@ -49,5 +58,6 @@ ozluk/
 | `docs/ARAYUZ.md` | Arayüz ↔ C# köprü komutları (sözleşme) |
 | `docs/SQL.md` | Şema, betik kuralları, IT gereksinim listesi |
 | `docs/GITHUB.md` | Git/GitHub kullanım rehberi (dal, PR, birleştirme, sık sorunlar) |
-| `docs/PLAN.md` | Dilimler, bitiş ölçütleri, durum |
+| `docs/PLAN.md` | Dilim özeti ve durum |
+| `docs/DILIMLER.md` | 3-10. dilimlerin içeriği, modül eşleşmesi, bitiş ölçütleri |
 | `docs/test-dilim-N.md` | Dilim başına elle sınama listesi |
