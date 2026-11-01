@@ -19,7 +19,7 @@ SQL gerektirmeyen dilimler sunucudan bağımsız yazılır. Tahmin haftadır, te
 |---|---|---|---|---|
 | 1 | İskelet: klasör yapısı, arayüzün exe'ye gömülmesi, köprü komut tablosu, sürüm numarası, Actions yayın dosyası | hayır | 1 | [x] |
 | 1b | Gerçek arayüz (ui-src, build.py) Actions'ta birleştirilip exe'ye gömülür; eski veri katmanıyla çalışır. SQL sınama sayfası: `--sqltest` | hayır | 0,5 | [~] dal dilim-1b-gercek-arayuz |
-| 2 | Şema: T-SQL betikleri (001_sema), migrator, "kur/yükselt" yönetici ekranı | yazım hayır, sınama evet | 1-2 | [ ] |
+| 2 | Şema: T-SQL betikleri (001_sema), migrator, "kur/yükselt" (şimdilik `--sqltest` sayfasında; gerçek yönetici ekranı Dilim 3-9) | yazım hayır, sınama evet | 1-2 | [~] dal dilim-2-sema, SINANMADI |
 | 3 | Kimlik: giriş, roller, kapsam (RLS), sunucu kimlikli log, asgari sürüm kontrolü | evet | 2 | [ ] |
 | 4 | İlk gerçek ekran: `database.js` yerine eşzamansız adaptör, personel liste ve kart (okuma) | evet | 2 | [ ] |
 | 5 | Personel yazma: ekleme, düzenleme, silme, çakışma uyarısı, değişiklik geçmişi | evet | 2 | [ ] |

@@ -28,6 +28,7 @@
 
   <ItemGroup>
     <!-- Arayüz dosyaları exe içine gömülür (Ui klasörü); açılışta UiHost yerel klasöre açar -->
+    <EmbeddedResource Include="Sql\*.sql" LogicalName="Sql/%(Filename)%(Extension)" />
     <EmbeddedResource Include="Ui\**\*" LogicalName="Ui/%(RecursiveDir)%(Filename)%(Extension)" />
   </ItemGroup>
 
