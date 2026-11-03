@@ -24,3 +24,14 @@ SQLite'tan farklar: TC için süzgeçli benzersiz dizin (çoklu NULL), `rowversi
 9. Bakım penceresi ve yama takvimi.
 10. Başlangıç disk alanı ve büyüme öngörüsü.
 11. İstemci IP aralığı / ağ bölümü.
+
+## Dilim 3 — erişim kurulumu
+**IT (sunucu düzeyi, bir kez):** `CREATE LOGIN [ASELSAN\SST-KYD-ABRM] FROM WINDOWS;` (grup *Security* türünde olmalı; dağıtım listesi olamaz).
+**Veritabanı sahibi (şema kurulduktan sonra, `SST_Ozluk` içinde):**
+```sql
+CREATE USER [ASELSAN\SST-KYD-ABRM] FOR LOGIN [ASELSAN\SST-KYD-ABRM];
+ALTER ROLE ozluk_kullanici ADD MEMBER [ASELSAN\SST-KYD-ABRM];
+```
+Rol ve kapsam uygulamadan (kullanıcı yönetimi) verilir; grup üyesi olup `dbo.kullanicilar`'da olmayan kişi hiçbir satır görmez.
+Log kişi hesabıyla yazılır (`ORIGINAL_LOGIN()`); grup üzerinden bağlansa bile.
+Roller: `yonetici` (her şey, kullanıcı yönetimi), `ik` (kapsamında okur/yazar), `goruntuleyici` (kapsamında okur). Kapsam = birim ve alt birimleri; boş = tüm kurum. Durum grubu kapsamı sonraki dilimde.

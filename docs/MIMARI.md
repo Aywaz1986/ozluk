@@ -14,7 +14,7 @@ Sunucu (IT): SQL Server, `Ozluk` veritabanı, `Turkish_CI_AS`. Bağlantı TLS il
 
 ## Karar kayıtları
 Değişmez kararlar `CLAUDE.md` içinde. Gerekçeleri:
-- **Kullanıcı başına SQL girişi:** yetki ve kapsam sunucuda uygulanır (satır düzeyi güvenlik), uygulama kurcalansa aşılamaz.
+- **Windows kimliği + AD grubu:** bağlantı izni gruptan; rol/kapsam `dbo.kullanicilar` tablosunda `ORIGINAL_LOGIN()` ile eşlenir ve satır düzeyi güvenlikle (`fn_kapsam`, `pol_personeller`) sunucuda uygulanır. Kayıtsız/pasif kullanıcı satır görmez. Yönetim işlemleri yalnızca yordamlarla (`sp_*`), yönetici denetimi yordam içinde. Sürüm: `connect` sonrası `Surum.Denetle` (eski exe ve yeni şema engellenir; kaza önleme, güvenlik değil).
 - **Log sunucu kimlikli:** `SUSER_SNAME()` ve `SYSDATETIME()` sütun varsayılanı; kullanıcıya yalnızca INSERT. Kullanıcı başkasının adıyla yazamaz.
 - **Belge/fotoğraf veritabanında:** tek yedek, tek yetki. Express sürümde 10 GB sınır riski.
 - **Şifreleme:** TLS + yetki. Sunucu yöneticisi ve yedek dosyasına erişenler hassas alanı düz görür; bilgi güvenliği birimiyle teyit edilir. Alan şifreleme sonradan eklenebilir.
