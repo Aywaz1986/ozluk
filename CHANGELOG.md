@@ -3,6 +3,9 @@
 Biçim: dilim bazlı, en yeni üstte. Sürüm numarası `0.1.<Actions çalışma no>`.
 
 ## [Yayınlanmadı]
+### Düzeltme — çakışma testi
+- Gerçek sunucuda bulundu: satır sürümü karşılaştırması nvarchar→varbinary hatası veriyordu; ikili parametreyle gönderilir. Birim testi eklendi.
+
 ### Plan — Dilim 3-10 ayrıntısı
 - `docs/DILIMLER.md`: her dilimin içeriği, modül eşleşmesi, bitiş ölçütü, bağımlılık sırası; sunucuda kalkan 9 modül listelendi.
 

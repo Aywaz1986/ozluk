@@ -124,6 +124,16 @@ FROM dbo.demo_personel ORDER BY id DESC", cn);
         return list;
     }
 
+    /// <summary>"0x00000000000007D1" biçimindeki satır sürümünü 8 baytlık diziye çevirir.</summary>
+    public static byte[] RvBytes(string rvHex)
+    {
+        var h = (rvHex ?? "").Trim();
+        if (h.StartsWith("0x", StringComparison.OrdinalIgnoreCase)) h = h.Substring(2);
+        if (h.Length != 16 || !h.All(Uri.IsHexDigit))
+            throw new OzlukException("dogrulama", "Geçersiz satır sürümü.");
+        return Convert.FromHexString(h);
+    }
+
     /// <summary>İyimser kilit: satır sürümü (rowversion) değişmişse güncelleme reddedilir.</summary>
     public async Task<string> UpdateBolumAsync(int id, string bolum, string rvHex)
     {
@@ -131,10 +141,11 @@ FROM dbo.demo_personel ORDER BY id DESC", cn);
         await using var cmd = new SqlCommand(@"
 UPDATE dbo.demo_personel SET bolum=@b
 OUTPUT CONVERT(varchar(20), INSERTED.rv, 1)
-WHERE id=@id AND rv = CONVERT(binary(8), @rv, 1)", cn);
+WHERE id=@id AND rv = @rv", cn);
         cmd.Parameters.AddWithValue("@b", bolum);
         cmd.Parameters.AddWithValue("@id", id);
-        cmd.Parameters.AddWithValue("@rv", rvHex);
+        // Satır sürümü ikili olarak gönderilir (nvarchar → varbinary dönüşümü hata verir)
+        cmd.Parameters.Add("@rv", System.Data.SqlDbType.Binary, 8).Value = RvBytes(rvHex);
         var v = await cmd.ExecuteScalarAsync();
         if (v is null)
             throw new InvalidOperationException(
