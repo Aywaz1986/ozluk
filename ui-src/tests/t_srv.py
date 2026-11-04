@@ -30,9 +30,10 @@ with sync_playwright() as p:
     print('bar:',pg.inner_text('#srvBar'))
     print('overlay kapandi:',pg.evaluate('!document.getElementById("srvOv")'))
     print(pg.evaluate('''()=>{const c=__ozlukApp.ctx;return JSON.stringify({n:c.database.count(),role:c.access.role,ro:c.store.get("readOnly"),
-      canEdit:c.access.can("edit"),canDel:c.access.can("delete"),org:c.database.all("SELECT COUNT(*) c FROM organizasyon")[0].c,
+      canEdit:c.access.can("edit"),canDel:c.access.can("delete"),reveal:c.access.can("reveal"),exp:c.access.can("export"),org:c.database.all("SELECT COUNT(*) c FROM organizasyon")[0].c,
       p:c.database.all("SELECT sicil_no,dogum_tarihi FROM personeller WHERE id=2500")[0]})}'''))
     pg.click('[data-nav=liste]');pg.wait_for_timeout(800)
     print('satir:',pg.evaluate('document.querySelectorAll("#twrap tbody tr").length'))
+    print('gizli:',pg.evaluate('["#banner","#b_connect","#b_backups","#pill"].map(s=>getComputedStyle(document.querySelector(s)).display)'))
     pg.screenshot(path='/tmp/srv.png')
     print('errs',errs)

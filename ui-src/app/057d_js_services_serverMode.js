@@ -24,6 +24,12 @@
       });
     }
   };
+  // Dilim 4: yalnızca okuma yetkileri (yazma, silme, içe aktarma, yedek, organizasyon, yönetim kapalı)
+  var SRV_PERMS = {
+    yonetici: /* @__PURE__ */ new Set(["reveal", "exportSensitive", "export", "bulkout", "album", "log"]),
+    duzenleyici: /* @__PURE__ */ new Set(["reveal", "export", "bulkout", "album", "log"]),
+    goruntuleyici: /* @__PURE__ */ new Set(["export", "bulkout", "album", "log"])
+  };
   var SRV_ROLE = { yonetici: "yonetici", ik: "duzenleyici", goruntuleyici: "goruntuleyici" };
   var ServerMode = class {
     static available() {
@@ -51,6 +57,7 @@
 #srvBar{position:fixed;left:10px;bottom:10px;z-index:9000;background:#0f172a;color:#e2e8f0;border-radius:999px;padding:5px 12px;font-size:12px;display:flex;gap:10px;align-items:center;box-shadow:0 4px 14px rgba(0,0,0,.3)}
 #srvBar b{color:#5eead4}#srvBar button{background:#334155;color:#fff;border:0;border-radius:999px;padding:2px 10px;cursor:pointer;font-size:12px}
 #srvBar.yeni button{background:#f59e0b;color:#111}
+body.srv #banner,body.srv #b_connect,body.srv #b_backups,body.srv #pill{display:none!important}
 </style>`);
     }
     async open(mesaj = "") {
@@ -133,7 +140,13 @@
       }
       bus.emit("db:replaced");
       access.role = SRV_ROLE[this.me.rol] || "goruntuleyici";
-      store.set({ readOnly: true, folderName: this._host() });
+      // Klasör/dosya kavramı yok: dosya kilidi (readOnly) kullanılmaz; yazma yetkileri aşağıda kapatılır (Dilim 5'e kadar)
+      if (!access._ozCan) {
+        access._ozCan = true;
+        access.can = (perm) => !!access.role && (SRV_PERMS[access.role] || SRV_PERMS.goruntuleyici).has(perm);
+      }
+      document.body.classList.add("srv");
+      store.set({ readOnly: false, folderName: this._host() });
       access.apply();
       this.fp = await this.b.call("personelSurum");
       this.n = rows.length;
