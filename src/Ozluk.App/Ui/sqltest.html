@@ -68,6 +68,16 @@
 </section>
 
 <section>
+  <h2>3c · Kimlik, rol, sürüm (Dilim 3)</h2>
+  <button id="bBen">Ben kimim</button><button id="bSurum" class="sec">Sürüm denetimi</button><button id="bGor" class="sec">Görebildiğim personel sayısı</button>
+  <div class="kv" id="kimOut"></div>
+  <div class="row"><div><label>Hesap (ALAN\kullanici)</label><input type="text" id="khesap"></div><div><label>Ad</label><input type="text" id="kad"></div><div><label>Rol</label><input type="text" id="krol" value="goruntuleyici"></div></div>
+  <div class="row"><div><label>Kapsam birim id (boş = tüm kurum)</label><input type="text" id="korg"></div><div><label>Asgari uygulama sürümü</label><input type="text" id="kasg"></div><div></div></div>
+  <button id="bKK">Kullanıcıyı kaydet</button><button id="bKL" class="sec">Kullanıcıları listele</button><button id="bAS" class="sec">Asgari sürümü ayarla</button>
+  <pre id="kullOut" style="max-height:160px;overflow:auto"></pre>
+</section>
+
+<section>
   <h2>4 · Çoklu kullanıcı sınamaları</h2>
   <p style="margin:0;color:var(--mute)">Çakışma testi: aynı kaydı eski sürüm bilgisiyle ikinci kez güncellemeyi dener; ikincisi reddedilmelidir. Gerçek sınama için aynı .exe'yi iki bilgisayarda açıp aynı kaydı düzenleyin.</p>
   <button id="bConflict">Çakışma testi (ilk kayıt)</button>
@@ -126,6 +136,17 @@ $("bForget").onclick = () => run("Kayıtlı bilgi", () => call("clearConn"));
   $("server").value = c.Server; $("database").value = c.Database; $("winauth").checked = c.WindowsAuth; $("user").value = c.User;
   $("encrypt").checked = c.Encrypt; $("trust").checked = c.Trust; $("remember").checked = true;
   log("Kayıtlı bağlantı bilgisi yüklendi" + (c.hasPassword ? " (parola kayıtlı)" : "")); } catch {} })();
+
+// ---- 3c Kimlik
+$("bBen").onclick = () => run("Ben", async () => { const r = await call("ben"); const d = r.data;
+  kv("kimOut", { "Hesap": d.hesap, "Kayıtlı": d.kayitli ? "evet" : "HAYIR (yönetici sizi eklemeli)", "Rol": d.rol ?? "-", "Ad": d.ad ?? "-", "Kapsam birimi": d.kapsam_org_id ?? "tüm kurum", "Etkin": d.aktif ? "evet" : "hayır" }); return r; });
+$("bSurum").onclick = () => run("Sürüm", async () => { const r = await call("surumKontrol"); log(`Uygulama ${r.data.durum}: ${r.data.mesaj}`, r.data.engelle ? "bad" : "ok"); return r; });
+$("bGor").onclick = () => run("Görünen personel", async () => { const r = await call("gorunenPersonel"); log(`Görebildiğiniz personel sayısı: ${r.data.sayi}`, "ok"); return r; });
+$("bKK").onclick = () => run("Kullanıcı kaydet", () => call("kullaniciKaydet", { hesap: $("khesap").value.trim(), ad: $("kad").value.trim(), rol: $("krol").value.trim(),
+  kapsamOrgId: $("korg").value.trim() === "" ? null : Number($("korg").value), aktif: true }));
+$("bKL").onclick = () => run("Kullanıcı listesi", async () => { const r = await call("kullaniciListe");
+  $("kullOut").textContent = r.data.map(k => `${k.hesap}  [${k.rol}]  kapsam=${k.kapsam_org_id ?? "tümü"}  ${k.aktif ? "" : "(pasif)"}`).join("\n"); return r; });
+$("bAS").onclick = () => run("Asgari sürüm", () => call("asgariSurumAyarla", { surum: $("kasg").value.trim() }));
 
 // ---- 3 Şema + kayıt
 $("bInit").onclick = () => run("Şema", () => call("initSchema"));

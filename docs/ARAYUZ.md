@@ -13,3 +13,11 @@ Her yeni komut bu tabloya eklenir (dilim bitiş şartı).
 | `initSchema`, `dropSchema`, `addPerson`, `listPeople`, `updateBolum`, `blobTest` | — | kanıt çalışması komutları (demo tabloları) | db_owner | 0 |
 | `semaDurum` | — | harmanlama, uygulanan/bekleyen betikler | db_owner | 2 |
 | `semaUygula` | zorla | uygulanan betik adları | db_owner | 2 |
+| `ben` | — | hesap, ad, rol, kapsam_org_id, aktif, kayitli | grup üyesi | 3 |
+| `surumKontrol` | — | durum (tamam/semaYok/semaEski/semaYeni/uygulamaEski), mesaj, engelle, uygulama | grup üyesi | 3 |
+| `gorunenPersonel` | — | sayi (satır düzeyi güvenlikle süzülmüş) | grup üyesi | 3 |
+| `kullaniciListe` | — | kullanıcı listesi | yönetici | 3 |
+| `kullaniciKaydet` | hesap, ad, rol, kapsamOrgId, aktif | true (ekler veya günceller; son etkin yönetici kaldırılamaz) | yönetici | 3 |
+| `asgariSurumAyarla` | surum | true (çalışan sürümden büyük olamaz) | yönetici | 3 |
+
+`connect` artık sürüm denetimi yapar: eski exe veya exe'nin bilmediği yeni şemada `surum` hatası verir, bağlantı kurulmaz.
