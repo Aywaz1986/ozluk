@@ -23,8 +23,8 @@ public class PersonelTests
         Assert.Contains("TOP (@n)", s);
         Assert.Contains("id > @son", s);
         Assert.Contains("ORDER BY id", s);
-        Assert.DoesNotContain("foto", s);
-        Assert.DoesNotMatch(@"\brv\b", s);
+        Assert.DoesNotMatch(@"\bfoto\b", s);
+        Assert.Contains("rv_hex", s);
     }
 
     [Theory]

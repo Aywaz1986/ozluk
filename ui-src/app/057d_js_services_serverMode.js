@@ -24,10 +24,10 @@
       });
     }
   };
-  // Dilim 4: yalnızca okuma yetkileri (yazma, silme, içe aktarma, yedek, organizasyon, yönetim kapalı)
+  // Dilim 5: personel yazma (ekle/düzenle/sil/toplu) açık; içe aktarma, yedek, organizasyon, yönetim, belge, talep henüz kapalı
   var SRV_PERMS = {
-    yonetici: /* @__PURE__ */ new Set(["reveal", "exportSensitive", "export", "bulkout", "album", "log"]),
-    duzenleyici: /* @__PURE__ */ new Set(["reveal", "export", "bulkout", "album", "log"]),
+    yonetici: /* @__PURE__ */ new Set(["reveal", "exportSensitive", "export", "bulkout", "album", "log", "edit", "delete", "bulk"]),
+    duzenleyici: /* @__PURE__ */ new Set(["reveal", "export", "bulkout", "album", "log", "edit", "bulk"]),
     goruntuleyici: /* @__PURE__ */ new Set(["export", "bulkout", "album", "log"])
   };
   var SRV_ROLE = { yonetici: "yonetici", ik: "duzenleyici", goruntuleyici: "goruntuleyici" };
@@ -41,6 +41,108 @@
       this.me = null;
       this.fp = null;
       this.timer = 0;
+      this.rv = new Map();
+      this.q = [];
+      this.sending = null;
+      this.cols = [];
+    }
+    // ---- yazma: yerel kopya anında güncellenir, değişiklik sunucuya sıralı gönderilir; hata olursa sunucudaki hâl geri yüklenir
+    _wire() {
+      if (this._wired) return;
+      this._wired = true;
+      const { repo, docs, requests, infoForm } = this.ctx;
+      repo.srv = this;
+      repo.onUpdated = (id, old, islem, sebep, photo) => this._touched(id, old, islem, sebep, photo);
+      repo.onRemoved = (id) => this._removed(id);
+      const yok = (ad, dilim) => () => { throw new Error(`${ad} sunucu modunda henüz kullanılamıyor (${dilim})`); };
+      for (const [o, m, ad, d] of [[docs, "add", "Belge ekleme", "Dilim 7"], [docs, "remove", "Belge silme", "Dilim 7"],
+        [repo, "mergeRecords", "Kayıt birleştirme", "Dilim 9"], [repo, "dupIgnore", "Mükerrer işaretleme", "Dilim 9"],
+        [requests, "create", "Bilgi talebi", "Dilim 8"], [requests, "remind", "Bilgi talebi", "Dilim 8"], [requests, "resend", "Bilgi talebi", "Dilim 8"],
+        [requests, "cancel", "Bilgi talebi", "Dilim 8"], [requests, "saveReply", "Bilgi talebi", "Dilim 8"], [infoForm, "apply", "Bilgi talebi", "Dilim 8"]]) {
+        if (o && typeof o[m] === "function") o[m] = yok(ad, d);
+      }
+    }
+    static b64(bytes) {
+      let s = "";
+      for (let i = 0; i < bytes.length; i += 32768) s += String.fromCharCode.apply(null, bytes.subarray(i, i + 32768));
+      return btoa(s);
+    }
+    _touched(id, old, islem, sebep, photo) {
+      const nw = this.ctx.repo.get(id);
+      if (!nw) return;
+      const alanlar = {};
+      for (const k of this.cols) {
+        if (k === "id") continue;
+        if (String(old[k] ?? "") !== String(nw[k] ?? "")) alanlar[k] = { v: nw[k] ?? null, l: FIELD_MAP[k]?.l || k };
+      }
+      const op = { t: "u", id, alanlar, islem, sebep };
+      if (photo !== void 0) {
+        op.fotoDegis = true;
+        op.foto = photo ? ServerMode.b64(photo) : null;
+      }
+      if (!Object.keys(alanlar).length && !op.fotoDegis) return;
+      this._enqueue(op);
+    }
+    _removed(id) {
+      this.q = this.q.filter((o) => o.id !== id);
+      this._enqueue({ t: "d", id });
+    }
+    _enqueue(op) {
+      const i = this.q.findIndex((o) => o.id === op.id && o.t === "u");
+      if (i >= 0 && op.t === "u") {
+        const o = this.q[i];
+        Object.assign(o.alanlar, op.alanlar);
+        if (op.fotoDegis) { o.fotoDegis = true; o.foto = op.foto; }
+      } else this.q.push(op);
+      this._status();
+      clearTimeout(this._t);
+      this._t = setTimeout(() => this.flush(), 300);
+    }
+    _status() {
+      const el = document.getElementById("srvBar");
+      if (!el) return;
+      el.classList.toggle("bekle", !!(this.q.length || this.sending));
+      const n = document.getElementById("srvPend");
+      if (n) n.textContent = this.q.length || this.sending ? " · kaydediliyor…" : "";
+    }
+    flush() {
+      if (this.sending) return this.sending;
+      if (!this.q.length) return Promise.resolve();
+      this.sending = (async () => {
+        while (this.q.length) {
+          const batch = this.q.splice(0, this.q.length);
+          const ops = batch.map((o) => ({ ...o, rv: this.rv.get(o.id) || "" }));
+          try {
+            const r = await this.b.call("personelYaz", { ops, etiket: ops.length > 1 ? "Toplu işlem" : "" });
+            for (const x of r.sonuc) this.rv.set(x.id, x.rv);
+            for (const o of batch) if (o.t === "d") this.rv.delete(o.id);
+          } catch (e) {
+            this.q.length = 0;
+            toast(e.code === "cakisma" ? e.message : "Sunucuya kaydedilemedi, yerel değişiklik geri alındı: " + (e.message || e), e.code === "cakisma" ? "warn" : "err");
+            try { await this._load(); } catch (e2) { toast("Yenileme başarısız: " + (e2.message || e2), "err"); }
+            break;
+          }
+        }
+      })().finally(() => { this.sending = null; this._status(); });
+      return this.sending;
+    }
+    // Yeni kayıt: sunucu kimliği alınmadan yerelde oluşturulmaz
+    async create(repo, norm2, photo, org) {
+      await this.flush();
+      if (org != null) Object.assign(norm2, repo._codeLock(org));
+      const sent = { ...norm2 };
+      if (org != null) sent.org_id = org;
+      const alanlar = {};
+      for (const [k, v] of Object.entries(sent)) if (this.cols.includes(k) && k !== "id") alanlar[k] = { v: v ?? null, l: FIELD_MAP[k]?.l || k };
+      const r = await this.b.call("personelEkle", { alanlar, foto: photo ? ServerMode.b64(photo) : "" });
+      this.rv.set(r.id, r.rv);
+      const id = repo.d.tx(() => {
+        const nid = repo._insert(norm2, photo, "ekleme", org, r.id);
+        repo.audit.log("Personel ekleme", `${norm2.sicil_no} ${norm2.adi_soyadi}`, nid);
+        return nid;
+      });
+      this._touched(id, { ...sent, id }, "ekleme", null);
+      return id;
     }
     _css() {
       if (document.getElementById("srvCss")) return;
@@ -57,7 +159,8 @@
 #srvBar{position:fixed;left:10px;bottom:10px;z-index:9000;background:#0f172a;color:#e2e8f0;border-radius:999px;padding:5px 12px;font-size:12px;display:flex;gap:10px;align-items:center;box-shadow:0 4px 14px rgba(0,0,0,.3)}
 #srvBar b{color:#5eead4}#srvBar button{background:#334155;color:#fff;border:0;border-radius:999px;padding:2px 10px;cursor:pointer;font-size:12px}
 #srvBar.yeni button{background:#f59e0b;color:#111}
-body.srv #banner,body.srv #b_connect,body.srv #b_backups,body.srv #pill,body.srv [data-act=new],body.srv [data-act=import],body.srv [data-act=edit],body.srv [data-act=rmphoto],body.srv [data-act=del],body.srv [data-act=depart]{display:none!important}
+#srvBar.bekle{background:#92400e}
+body.srv #banner,body.srv #b_connect,body.srv #b_backups,body.srv #pill,body.srv [data-act=infoReq],body.srv [data-act=reqProcess],body.srv [data-act=reqRemind]{display:none!important}
 </style>`);
     }
     async open(mesaj = "") {
@@ -108,8 +211,14 @@ body.srv #banner,body.srv #b_connect,body.srv #b_backups,body.srv #pill,body.srv
       }
     }
     // Sunucudaki (yetkiniz dahilindeki) veriyi bellek tablosuna yükler
-    async reload(info = (t) => { const i = document.getElementById("srvI"); if (i) i.textContent = t; }) {
+    async reload(info) {
+      await this.flush();
+      return this._load(info);
+    }
+    async _load(info = (t) => { const i = document.getElementById("srvI"); if (i) i.textContent = t; }) {
       const { database, bus, store, access } = this.ctx;
+      this.q.length = 0;
+      this.rv = new Map();
       info("Birimler okunuyor…");
       const orgs = await this.b.call("organizasyonYukle");
       const rows = [];
@@ -117,10 +226,21 @@ body.srv #banner,body.srv #b_connect,body.srv #b_backups,body.srv #pill,body.srv
       for (;;) {
         const r = await this.b.call("personelYukle", { sonId: son, adet: 1000 });
         cols = r.kolonlar;
+        r.satirlar.forEach((row, i) => this.rv.set(row[0], r.rvler[i]));
         rows.push(...r.satirlar);
         son = r.son;
         info(`Personel okunuyor… ${rows.length}`);
         if (r.bitti) break;
+      }
+      this.cols = cols;
+      info("Değişiklik geçmişi okunuyor…");
+      const gec = [];
+      let gson = 0;
+      for (let k = 0; k < 50; k++) {
+        const g = await this.b.call("personelGecmis", { sonId: gson, adet: 2000 });
+        gec.push(...g.satirlar);
+        gson = g.son;
+        if (g.bitti) break;
       }
       info("Arayüze yükleniyor…");
       database.begin();
@@ -133,6 +253,10 @@ body.srv #banner,body.srv #b_connect,body.srv #b_backups,body.srv #pill,body.srv
         const sp = database.db.prepare(`INSERT INTO personeller (${cols.join(",")}) VALUES (${cols.map(() => "?").join(",")})`);
         for (const r of rows) sp.run(r);
         sp.free();
+        database.db.run("DELETE FROM personel_degisiklik");
+        const sg = database.db.prepare("INSERT INTO personel_degisiklik (id,tarih_saat,personel_id,sicil_no,adi_soyadi,islem,alan,eski_deger,yeni_deger,sebep,kullanici) VALUES (?,?,?,?,?,?,?,?,?,?,?)");
+        for (const g of gec) sg.run(g);
+        sg.free();
         database.commit();
       } catch (e) {
         database.rollback();
@@ -146,6 +270,7 @@ body.srv #banner,body.srv #b_connect,body.srv #b_backups,body.srv #pill,body.srv
         access.can = (perm) => !!access.role && (SRV_PERMS[access.role] || SRV_PERMS.goruntuleyici).has(perm);
       }
       document.body.classList.add("srv");
+      this._wire();
       store.set({ readOnly: false, folderName: this._host() });
       access.apply();
       this.fp = await this.b.call("personelSurum");
@@ -158,7 +283,7 @@ body.srv #banner,body.srv #b_connect,body.srv #b_backups,body.srv #pill,body.srv
     _bar() {
       document.getElementById("srvBar")?.remove();
       const rolAd = ROLES[SRV_ROLE[this.me.rol]] || this.me.rol;
-      document.body.insertAdjacentHTML("beforeend", `<div id="srvBar"><span>● <b>SQL Server</b> · ${esc(this._host())} · ${esc(this.me.hesap)} · ${esc(rolAd)} · salt okunur · <span id="srvN">${this.n}</span> kayıt</span><button id="srvRf">Yenile</button></div>`);
+      document.body.insertAdjacentHTML("beforeend", `<div id="srvBar"><span>● <b>SQL Server</b> · ${esc(this._host())} · ${esc(this.me.hesap)} · ${esc(rolAd)} · <span id="srvN">${this.n}</span> kayıt<span id="srvPend"></span></span><button id="srvRf">Yenile</button></div>`);
       document.getElementById("srvRf").onclick = async () => {
         const bt = document.getElementById("srvRf");
         bt.disabled = true;

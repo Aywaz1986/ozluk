@@ -11,7 +11,11 @@ MOCK='''
  if(m.cmd==="organizasyonYukle")return R([[1,"Test Birimi",null,0,null,null]]);
  if(m.cmd==="personelYukle"){const cols=["id","sicil_no","adi_soyadi","bolum","tc_kimlik_no","dogum_tarihi","org_id"];
    const all=[];for(let i=1;i<=2500;i++)all.push([i,"S"+i,"Kişi "+i,"Test Birimi","1"+String(i).padStart(10,"0"),"1990-01-02",1]);
-   const s=all.filter(r=>r[0]>m.args.sonId).slice(0,m.args.adet);return R({kolonlar:cols,satirlar:s,son:s.length?s[s.length-1][0]:m.args.sonId,bitti:s.length<m.args.adet});}
+   const s=all.filter(r=>r[0]>m.args.sonId).slice(0,m.args.adet);return R({kolonlar:cols,satirlar:s,rvler:s.map(r=>'00000000000'+String(r[0]).padStart(5,'0')),son:s.length?s[s.length-1][0]:m.args.sonId,bitti:s.length<m.args.adet});}
+ window.__posted=(window.__posted||[]).concat([m]);
+ if(m.cmd==="personelGecmis")return R({satirlar:[[1,"2024-01-01 10:00:00",5,"S5","Kişi 5","güncelleme","Bölüm","a","b",null,"ASELSAN-x"]],son:1,bitti:true});
+ if(m.cmd==="personelEkle")return R({id:9999,rv:"00000000000000FF"});
+ if(m.cmd==="personelYaz"){if(window.__fail)return E("cakisma","Kayıt başka biri tarafından değiştirilmiş");return R({sonuc:m.args.ops.filter(o=>o.t==="u").map(o=>({id:o.id,rv:"0000000000000AAA"})),guncellenen:1,silinen:0});}
  if(m.cmd==="personelSurum")return R({sayi:2500,enYuksekRv:5});
  E("komut","bilinmiyor "+m.cmd)}}};})();
 '''
@@ -36,4 +40,20 @@ with sync_playwright() as p:
     print('satir:',pg.evaluate('document.querySelectorAll("#twrap tbody tr").length'))
     print('gizli:',pg.evaluate('["#banner","#b_connect","#b_backups","#pill"].map(s=>getComputedStyle(document.querySelector(s)).display)'))
     pg.screenshot(path='/tmp/srv.png')
+    # --- yazma (Dilim 5)
+    pg.evaluate('window.__posted=[]')
+    pg.evaluate('__ozlukApp.ctx.repo.update(5,{adi_soyadi:"Yeni Ad",bolum:"X Birimi"})');pg.wait_for_timeout(900)
+    print('yaz:',pg.evaluate('JSON.stringify(window.__posted.filter(m=>m.cmd==="personelYaz").map(m=>m.args.ops.map(o=>({t:o.t,id:o.id,rv:o.rv,k:Object.keys(o.alanlar)}))))'))
+    pg.evaluate('window.__posted=[]')
+    pg.evaluate('__ozlukApp.ctx.repo.bulkUpdate([6,7,8],{bolum:"Toplu"},{sebep:"s"})');pg.wait_for_timeout(900)
+    print('toplu:',pg.evaluate('JSON.stringify(window.__posted.filter(m=>m.cmd==="personelYaz").map(m=>m.args.ops.map(o=>o.id)))'))
+    r=pg.evaluate('''async()=>{const c=__ozlukApp.ctx;const id=await c.repo.create({sicil_no:"N1",adi_soyadi:"Yeni Kişi"},{org:null});
+      return JSON.stringify({id,var:!!c.repo.get(9999),n:c.database.count(),posted:window.__posted.filter(m=>m.cmd==="personelEkle").length})}''')
+    print('ekle:',r)
+    pg.evaluate('window.__posted=[]')
+    pg.evaluate('__ozlukApp.ctx.access.role="yonetici"');pg.evaluate('__ozlukApp.ctx.repo.remove(9999)');pg.wait_for_timeout(900)
+    print('sil:',pg.evaluate('JSON.stringify(window.__posted.filter(m=>m.cmd==="personelYaz").map(m=>m.args.ops.map(o=>[o.t,o.id,o.rv])))'))
+    pg.evaluate('window.__fail=true')
+    pg.evaluate('__ozlukApp.ctx.repo.update(10,{adi_soyadi:"Çakışma"})');pg.wait_for_timeout(1500)
+    print('cakisma sonrasi ad:',pg.evaluate('__ozlukApp.ctx.repo.get(10).adi_soyadi'),'| gecmis:',pg.evaluate('__ozlukApp.ctx.database.all("SELECT COUNT(*) c FROM personel_degisiklik")[0].c'))
     print('errs',errs)

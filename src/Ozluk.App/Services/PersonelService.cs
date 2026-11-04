@@ -24,7 +24,7 @@ public class PersonelService
     public static int Sinirla(int adet) => adet < 1 ? 1000 : Math.Min(adet, EnFazlaSayfa);
 
     public static string SayfaSql() =>
-        "SELECT TOP (@n) " + string.Join(", ", Kolonlar) + " FROM dbo.personeller WHERE id > @son ORDER BY id";
+        "SELECT TOP (@n) " + string.Join(", ", Kolonlar) + ", CONVERT(varchar(16), rv, 2) AS rv_hex FROM dbo.personeller WHERE id > @son ORDER BY id";
 
     /// <summary>SQL değerini arayüzün (SQLite) beklediği biçime çevirir: tarih yyyy-MM-dd metni, bit 0/1, NULL null.</summary>
     public static object? Deger(object? v) => v switch
@@ -47,15 +47,17 @@ public class PersonelService
             cmd.Parameters.AddWithValue("@son", sonId);
             await using var r = await cmd.ExecuteReaderAsync();
             var satirlar = new List<object?[]>();
+            var rvler = new List<string>();
             var son = sonId;
             while (await r.ReadAsync())
             {
                 var s = new object?[Kolonlar.Length];
                 for (var i = 0; i < s.Length; i++) s[i] = Deger(r.GetValue(i));
                 satirlar.Add(s);
+                rvler.Add(r.GetString(Kolonlar.Length));
                 son = Convert.ToInt32(s[0]);
             }
-            return new { kolonlar = Kolonlar, satirlar, son, bitti = satirlar.Count < n };
+            return new { kolonlar = Kolonlar, satirlar, rvler, son, bitti = satirlar.Count < n };
         }
         catch (SqlException e) when (KimlikService.Cevir(e) is { } oe) { throw oe; }
     }
@@ -109,3 +111,4 @@ public class PersonelService
         catch (SqlException e) when (KimlikService.Cevir(e) is { } oe) { throw oe; }
     }
 }
+
