@@ -68,6 +68,7 @@
       return btoa(s);
     }
     _touched(id, old, islem, sebep, photo) {
+      id = Number(id);
       const nw = this.ctx.repo.get(id);
       if (!nw) return;
       const alanlar = {};
@@ -84,6 +85,7 @@
       this._enqueue(op);
     }
     _removed(id) {
+      id = Number(id);
       this.q = this.q.filter((o) => o.id !== id);
       this._enqueue({ t: "d", id });
     }
@@ -111,7 +113,7 @@
       this.sending = (async () => {
         while (this.q.length) {
           const batch = this.q.splice(0, this.q.length);
-          const ops = batch.map((o) => ({ ...o, rv: this.rv.get(o.id) || "" }));
+          const ops = batch.map((o) => ({ ...o, id: Number(o.id), rv: this.rv.get(Number(o.id)) || "" }));
           try {
             const r = await this.b.call("personelYaz", { ops, etiket: ops.length > 1 ? "Toplu işlem" : "" });
             for (const x of r.sonuc) this.rv.set(x.id, x.rv);

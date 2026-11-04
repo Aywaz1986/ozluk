@@ -8,6 +8,7 @@ Biçim: dilim bazlı, en yeni üstte. Sürüm numarası `0.1.<Actions çalışma
 - C# `YazmaService`: `personelEkle`, `personelYaz` (tek işlemde güncelleme/silme, satır sürümü çakışma kontrolü, sunucuda alan bazlı geçmiş ve günlük, fotoğraf), `personelGecmis`. `personelYukle` artık satır sürümlerini (`rvler`) döndürür.
 - Arayüz: güncelleme/toplu/silme yerel kopyaya anında uygulanır, sunucuya sıralı kuyrukla (300 ms birleştirme) gönderilir; çakışma veya hata olursa yerel değişiklik geri alınıp sunucudaki hâl yüklenir. Yeni kayıt sunucu kimliği alındıktan sonra oluşur (`repo.create` bu modda async; çağıranlar `await` eder). Açılışta değişiklik geçmişi (en çok 100 bin satır) yerel tabloya yüklenir.
 - Roller: yönetici ekler/düzenler/siler/toplu; düzenleyici (ik) ekler/düzenler/toplu; görüntüleyici yazamaz. Belge, bilgi talebi, birleştirme, mükerrer işaretleme, içe aktarma, yedek, organizasyon sunucu modunda kapalı (ilgili dilimlerde açılır).
+- Düzeltme (gerçek sunucuda bulundu): kart kimliği metin olduğunda satır sürümü eşleşmiyordu ("Geçersiz satır sürümü"); kimlikler sayıya çevrilir, testi eklendi.
 - Sahte köprü testi (güncelleme, toplu, ekleme, silme, çakışma geri alma) ve C# birim testleri.
 ### Dilim 4 — Okuma, bellek kopyası (sunucuda sınanmadı)
 - Karar: eşzamansız adaptör yerine bellek kopyası (kullanıcı onayladı). Arayüz değişmeden çalışır; veri sunucudan yetki dahilinde 1000'erli sayfalarla bellekteki sql.js tablosuna yüklenir. Ölçek sorunu çıkarsa ağır ekranlar sonradan adaptöre alınır.

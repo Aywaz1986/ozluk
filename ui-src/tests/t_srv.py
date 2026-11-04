@@ -45,6 +45,9 @@ with sync_playwright() as p:
     pg.evaluate('__ozlukApp.ctx.repo.update(5,{adi_soyadi:"Yeni Ad",bolum:"X Birimi"})');pg.wait_for_timeout(900)
     print('yaz:',pg.evaluate('JSON.stringify(window.__posted.filter(m=>m.cmd==="personelYaz").map(m=>m.args.ops.map(o=>({t:o.t,id:o.id,rv:o.rv,k:Object.keys(o.alanlar)}))))'))
     pg.evaluate('window.__posted=[]')
+    pg.evaluate('__ozlukApp.ctx.repo.update("11",{adi_soyadi:"Metin Kimlik"})');pg.wait_for_timeout(900)
+    print('metin id:',pg.evaluate('JSON.stringify(window.__posted.filter(m=>m.cmd==="personelYaz").map(m=>m.args.ops.map(o=>[typeof o.id,o.rv])))'))
+    pg.evaluate('window.__posted=[]')
     pg.evaluate('__ozlukApp.ctx.repo.bulkUpdate([6,7,8],{bolum:"Toplu"},{sebep:"s"})');pg.wait_for_timeout(900)
     print('toplu:',pg.evaluate('JSON.stringify(window.__posted.filter(m=>m.cmd==="personelYaz").map(m=>m.args.ops.map(o=>o.id)))'))
     r=pg.evaluate('''async()=>{const c=__ozlukApp.ctx;const id=await c.repo.create({sicil_no:"N1",adi_soyadi:"Yeni Kişi"},{org:null});
