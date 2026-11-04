@@ -3,6 +3,11 @@
 Biçim: dilim bazlı, en yeni üstte. Sürüm numarası `0.1.<Actions çalışma no>`.
 
 ## [Yayınlanmadı]
+### Dilim 4 — Okuma, bellek kopyası (sunucuda sınanmadı)
+- Karar: eşzamansız adaptör yerine bellek kopyası (kullanıcı onayladı). Arayüz değişmeden çalışır; veri sunucudan yetki dahilinde 1000'erli sayfalarla bellekteki sql.js tablosuna yüklenir. Ölçek sorunu çıkarsa ağır ekranlar sonradan adaptöre alınır.
+- Arayüz: `057d_js_services_serverMode.js` (WebView2 içinde bağlantı ekranı, yükleme, rol eşleme, salt okunur, durum çubuğu, Yenile, 60 sn değişiklik denetimi). Tarayıcıda eski dosya akışı aynı.
+- C#: `PersonelService`, komutlar `personelYukle`, `organizasyonYukle`, `personelSurum`, `personelFoto`. Fotoğraflar bu dilimde yüklenmez (Dilim 7).
+- Sahte köprülü tarayıcı testi (`ui-src/tests/t_srv.py`, 2500 kayıt, sayfalama, rol, salt okunur) ve C# birim testleri geçti.
 ### Dilim 3 — Kimlik, rol, kapsam, sürüm (sunucuda sınandı 4.11.2026)
 - Karar değişti: kişi başı SQL girişi yerine Windows kimliği + AD grubu; rol/kapsam `dbo.kullanicilar`'da.
 - `Sql/002_guvenlik.sql`: kullanıcılar, satır düzeyi güvenlik (birim alt ağacı, yazma için yonetici/ik), log varsayılanı `ORIGINAL_LOGIN()`, rol `ozluk_kullanici`, yönetim yordamları. Şemayı kuran kişi ilk yönetici olur.

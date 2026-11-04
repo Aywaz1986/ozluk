@@ -14,7 +14,7 @@ Karşılığı: sunucu işlemleri, IT yedeği, SQL girişleri/roller, TLS. (014 
 - **Bitiş ölçütü:** iki farklı kullanıcı farklı roller ve kapsamla bağlanır; kapsam dışı kayıt sunucudan gelmez; log'a başkası adına yazılamaz; asgari sürümün altındaki exe açılmaz.
 - **Testler:** sürüm karşılaştırma ve yetki matrisi birim testleri (SQL'siz); kapsam/log sunucuda elle.
 
-## Dilim 4 — Okuma: personel listesi ve kartı (2 hafta) — **teknik olarak en riskli dilim**
+## Dilim 4 — Okuma: personel listesi ve kartı — **bellek kopyası yoluyla yapıldı (bkz. MIMARI); aşağıdaki adaptör planı yedekte**
 - **Neden riskli:** arayüz bugün veriyi eşzamanlı (sql.js) okuyor; köprü eşzamansız. `006 database` yerine aynı yöntem adlarıyla eşzamansız adaptör yazılır, çağrı noktaları `await`'e çevrilir (mümkün olduğunca betikle, ~175 SQL ifadesi).
 - **C#:** `Services/PersonelService` (liste, filtre, sayfalama, sıralama, tek kayıt, fotoğraf), SQLite→T-SQL çevirisi (sayfalama `OFFSET/FETCH`, tarih, metin birleştirme).
 - **Arayüz:** 005 schema, 023 personelTable, 029 personelModal (salt okunur), 020 advancedFilter, 021 savedFilters, 030 dashboard, 045 topbar, 058 app (klasör seçimi yerine bağlantı ekranı).

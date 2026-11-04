@@ -23,7 +23,7 @@ Ayrıntı: [`docs/PLAN.md`](docs/PLAN.md). Değişiklik geçmişi: [`CHANGELOG.m
 | 2 | Şema betikleri ve migrator | birleşti, **SQL'de sınanmadı** |
 | 2b | Depo düzeni, C# testleri, belgeler | birleşti |
 | 3 | Kimlik (Windows + AD grubu), roller, kapsam, sunucu kimlikli log, sürüm kontrolü | sınandı (4.11.2026), birleşmeyi bekliyor |
-| 4 | Okuma: personel listesi ve kartı (eşzamansız adaptör) | bekliyor |
+| 4 | Okuma: bellek kopyası ile personel listesi ve kartı | yazıldı, **SQL'de sınanmadı** |
 | 5 | Yazma: ekleme, düzenleme, silme, çakışma, geçmiş | bekliyor |
 | 6 | Organizasyon, özel alanlar, durum grupları, ayarlar | bekliyor |
 | 7 | Belge, fotoğraf, albüm, çıktılar | bekliyor |

@@ -120,6 +120,10 @@
       this.orgEditor = new OrgEditor(ctx);
       new Topbar(ctx);
       new LockScreen(ctx);
+      if (ServerMode.available()) {
+        ctx.server = new ServerMode(ctx);
+        setTimeout(() => ctx.server.open(), 0);
+      }
       bus.on("db:replaced", () => access.reload());
       const guard = (fn) => async (...a) => {
         try {

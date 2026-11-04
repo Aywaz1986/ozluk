@@ -1,0 +1,111 @@
+using Microsoft.Data.SqlClient;
+
+namespace OzlukDemo;
+
+/// <summary>Personel okuma. Satır düzeyi güvenlik sunucuda uygulanır: kullanıcı yalnızca kapsamındaki satırları alır.</summary>
+public class PersonelService
+{
+    /// <summary>Arayüzdeki bellek tablosunun sütunları (foto ve satır sürümü hariç). İlk sütun id olmalıdır.</summary>
+    public static readonly string[] Kolonlar =
+    {
+        "id", "sicil_no", "adi_soyadi", "bolum", "unvan", "dahili", "gsm_no", "tc_kimlik_no", "dogum_tarihi",
+        "kan_grubu", "kronik_rahatsizlik", "pasaport_no", "pasaport_gs", "aktif_vize_drm", "medeni_durum",
+        "cocuk_sayisi", "ev_adresi", "acil_durumda", "e_mail_int", "e_mail", "masraf_yeri", "ana_hesap",
+        "msb_no", "msb_st", "nato_klerans", "lise", "lisans", "yuksek_lisans", "ise_baslama_tarihi",
+        "bolume_baslama_tarihi", "asel_deneyimi", "kullanici_adi", "sap_ka", "internet_pc", "intranet_pc",
+        "ayrilis_tarihi", "ayrilis_nedeni", "org_id",
+    };
+
+    public const int EnFazlaSayfa = 2000;
+
+    private readonly SqlService _sql;
+    public PersonelService(SqlService sql) { _sql = sql; }
+
+    public static int Sinirla(int adet) => adet < 1 ? 1000 : Math.Min(adet, EnFazlaSayfa);
+
+    public static string SayfaSql() =>
+        "SELECT TOP (@n) " + string.Join(", ", Kolonlar) + " FROM dbo.personeller WHERE id > @son ORDER BY id";
+
+    /// <summary>SQL değerini arayüzün (SQLite) beklediği biçime çevirir: tarih yyyy-MM-dd metni, bit 0/1, NULL null.</summary>
+    public static object? Deger(object? v) => v switch
+    {
+        null or DBNull => null,
+        DateTime d => d.ToString("yyyy-MM-dd"),
+        DateOnly d => d.ToString("yyyy-MM-dd"),
+        bool b => b ? 1 : 0,
+        _ => v,
+    };
+
+    public async Task<object> YukleAsync(int sonId, int adet)
+    {
+        var n = Sinirla(adet);
+        try
+        {
+            await using var cn = await _sql.OpenAsync();
+            await using var cmd = new SqlCommand(SayfaSql(), cn);
+            cmd.Parameters.AddWithValue("@n", n);
+            cmd.Parameters.AddWithValue("@son", sonId);
+            await using var r = await cmd.ExecuteReaderAsync();
+            var satirlar = new List<object?[]>();
+            var son = sonId;
+            while (await r.ReadAsync())
+            {
+                var s = new object?[Kolonlar.Length];
+                for (var i = 0; i < s.Length; i++) s[i] = Deger(r.GetValue(i));
+                satirlar.Add(s);
+                son = Convert.ToInt32(s[0]);
+            }
+            return new { kolonlar = Kolonlar, satirlar, son, bitti = satirlar.Count < n };
+        }
+        catch (SqlException e) when (KimlikService.Cevir(e) is { } oe) { throw oe; }
+    }
+
+    public async Task<List<object?[]>> OrganizasyonAsync()
+    {
+        try
+        {
+            await using var cn = await _sql.OpenAsync();
+            await using var cmd = new SqlCommand(
+                "SELECT id, ad, ust_id, sira, ana_hesap, masraf_yeri FROM dbo.organizasyon ORDER BY id", cn);
+            await using var r = await cmd.ExecuteReaderAsync();
+            var l = new List<object?[]>();
+            while (await r.ReadAsync())
+            {
+                var s = new object?[6];
+                for (var i = 0; i < 6; i++) s[i] = Deger(r.GetValue(i));
+                l.Add(s);
+            }
+            return l;
+        }
+        catch (SqlException e) when (KimlikService.Cevir(e) is { } oe) { throw oe; }
+    }
+
+    /// <summary>Değişiklik parmak izi: görünen satır sayısı ve en yüksek satır sürümü (yenileme denetimi için).</summary>
+    public async Task<object> SurumAsync()
+    {
+        try
+        {
+            await using var cn = await _sql.OpenAsync();
+            await using var cmd = new SqlCommand(
+                "SELECT COUNT(*), ISNULL(MAX(CAST(rv AS bigint)), 0) FROM dbo.personeller", cn);
+            await using var r = await cmd.ExecuteReaderAsync();
+            await r.ReadAsync();
+            return new { sayi = r.GetInt32(0), enYuksekRv = r.GetInt64(1) };
+        }
+        catch (SqlException e) when (KimlikService.Cevir(e) is { } oe) { throw oe; }
+    }
+
+    /// <summary>Tek fotoğraf (base64); satır kapsam dışıysa veya foto yoksa null.</summary>
+    public async Task<string?> FotoAsync(int id)
+    {
+        try
+        {
+            await using var cn = await _sql.OpenAsync();
+            await using var cmd = new SqlCommand("SELECT foto FROM dbo.personeller WHERE id = @id", cn);
+            cmd.Parameters.AddWithValue("@id", id);
+            var v = await cmd.ExecuteScalarAsync();
+            return v is byte[] b && b.Length > 0 ? Convert.ToBase64String(b) : null;
+        }
+        catch (SqlException e) when (KimlikService.Cevir(e) is { } oe) { throw oe; }
+    }
+}

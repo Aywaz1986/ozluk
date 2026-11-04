@@ -14,6 +14,7 @@ Sunucu (IT): SQL Server, `Ozluk` veritabanı, `Turkish_CI_AS`. Bağlantı TLS il
 
 ## Karar kayıtları
 Değişmez kararlar `CLAUDE.md` içinde. Gerekçeleri:
+- **Okuma = bellek kopyası (Dilim 4):** WebView2 içinde arayüz açılışta bağlantı ekranı gösterir; C# yetkili satırları (RLS) 1000'lik sayfalarla okur, JS bunları bellekteki sql.js `personeller`/`organizasyon` tablolarına yazar. Tüm liste/filtre/kart kodu değişmeden çalışır. Rol sunucudan gelir (`ik`→düzenleyici), `readOnly` açıktır (yazma Dilim 5). Taze tutma: Yenile düğmesi + 60 sn'de bir `personelSurum` parmak izi. Fotoğraf yüklenmez. Sınır: çok büyük veride (≈20 bin+) ağır ekranlar adaptöre alınır.
 - **Windows kimliği + AD grubu:** bağlantı izni gruptan; rol/kapsam `dbo.kullanicilar` tablosunda `ORIGINAL_LOGIN()` ile eşlenir ve satır düzeyi güvenlikle (`fn_kapsam`, `pol_personeller`) sunucuda uygulanır. Kayıtsız/pasif kullanıcı satır görmez. Yönetim işlemleri yalnızca yordamlarla (`sp_*`), yönetici denetimi yordam içinde. Sürüm: `connect` sonrası `Surum.Denetle` (eski exe ve yeni şema engellenir; kaza önleme, güvenlik değil).
 - **Log sunucu kimlikli:** `SUSER_SNAME()` ve `SYSDATETIME()` sütun varsayılanı; kullanıcıya yalnızca INSERT. Kullanıcı başkasının adıyla yazamaz.
 - **Belge/fotoğraf veritabanında:** tek yedek, tek yetki. Express sürümde 10 GB sınır riski.
