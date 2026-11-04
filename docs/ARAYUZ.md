@@ -21,3 +21,7 @@ Her yeni komut bu tabloya eklenir (dilim bitiş şartı).
 | `asgariSurumAyarla` | surum | true (çalışan sürümden büyük olamaz) | yönetici | 3 |
 
 `connect` artık sürüm denetimi yapar: eski exe veya exe'nin bilmediği yeni şemada `surum` hatası verir, bağlantı kurulmaz.
+| `personelYukle` | sonId, adet (varsayılan 1000, en çok 2000) | kolonlar, satirlar (diziler), son, bitti — yalnızca yetkili satırlar | grup üyesi (RLS) | 4 |
+| `organizasyonYukle` | — | [id, ad, ust_id, sira, ana_hesap, masraf_yeri] | grup üyesi | 4 |
+| `personelSurum` | — | sayi, enYuksekRv (yenileme denetimi) | grup üyesi | 4 |
+| `personelFoto` | id | foto (base64 veya null) | grup üyesi (RLS) | 4 (arayüze Dilim 7'de bağlanır) |

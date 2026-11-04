@@ -69,6 +69,7 @@ public class MainForm : Form
             DemoSqlCommands.Register(reg);
             SchemaCommands.Register(reg);
             KimlikCommands.Register(reg);
+            PersonelCommands.Register(reg);
             _bridge = new Bridge(core, new AppState(loc), reg);
             core.WebMessageReceived += async (_, e) =>
             {
