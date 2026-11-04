@@ -57,7 +57,7 @@
 #srvBar{position:fixed;left:10px;bottom:10px;z-index:9000;background:#0f172a;color:#e2e8f0;border-radius:999px;padding:5px 12px;font-size:12px;display:flex;gap:10px;align-items:center;box-shadow:0 4px 14px rgba(0,0,0,.3)}
 #srvBar b{color:#5eead4}#srvBar button{background:#334155;color:#fff;border:0;border-radius:999px;padding:2px 10px;cursor:pointer;font-size:12px}
 #srvBar.yeni button{background:#f59e0b;color:#111}
-body.srv #banner,body.srv #b_connect,body.srv #b_backups,body.srv #pill{display:none!important}
+body.srv #banner,body.srv #b_connect,body.srv #b_backups,body.srv #pill,body.srv [data-act=new],body.srv [data-act=import],body.srv [data-act=edit],body.srv [data-act=rmphoto],body.srv [data-act=del],body.srv [data-act=depart]{display:none!important}
 </style>`);
     }
     async open(mesaj = "") {

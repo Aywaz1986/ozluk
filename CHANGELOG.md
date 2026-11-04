@@ -8,6 +8,7 @@ Biçim: dilim bazlı, en yeni üstte. Sürüm numarası `0.1.<Actions çalışma
 - Arayüz: `057d_js_services_serverMode.js` (WebView2 içinde bağlantı ekranı, yükleme, rol eşleme, salt okunur, durum çubuğu, Yenile, 60 sn değişiklik denetimi). Tarayıcıda eski dosya akışı aynı.
 - C#: `PersonelService`, komutlar `personelYukle`, `organizasyonYukle`, `personelSurum`, `personelFoto`. Fotoğraflar bu dilimde yüklenmez (Dilim 7).
 - Sunucu modunda klasör kavramı yok: "klasöre bağlı değil" uyarısı, "Klasöre bağlan", "Yedekler" ve kaydetme göstergesi gizlenir; dosya kilidi (readOnly) kullanılmaz. Okuma yetkileri açık (hassas alanı görme: yönetici/düzenleyici, dışa aktarma, toplu çıktı, albüm, günlük), yazma yetkileri Dilim 5'e kadar kapalı.
+- Yazma düğmeleri (Yeni personel, İçe aktar, Düzenle, Sil, Ayrılış, Fotoğrafı kaldır) sunucu modunda gizlenir; boş liste ekranındaki düğmelere yetki işareti eklendi.
 - Sahte köprülü tarayıcı testi (`ui-src/tests/t_srv.py`, 2500 kayıt, sayfalama, rol, salt okunur) ve C# birim testleri geçti.
 ### Dilim 3 — Kimlik, rol, kapsam, sürüm (sunucuda sınandı 4.11.2026)
 - Karar değişti: kişi başı SQL girişi yerine Windows kimliği + AD grubu; rol/kapsam `dbo.kullanicilar`'da.
