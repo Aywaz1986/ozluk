@@ -3,7 +3,7 @@
 Biçim: dilim bazlı, en yeni üstte. Sürüm numarası `0.1.<Actions çalışma no>`.
 
 ## [Yayınlanmadı]
-### Dilim 3 — Kimlik, rol, kapsam, sürüm (SQL'de sınanmadı)
+### Dilim 3 — Kimlik, rol, kapsam, sürüm (sunucuda sınandı 4.11.2026)
 - Karar değişti: kişi başı SQL girişi yerine Windows kimliği + AD grubu; rol/kapsam `dbo.kullanicilar`'da.
 - `Sql/002_guvenlik.sql`: kullanıcılar, satır düzeyi güvenlik (birim alt ağacı, yazma için yonetici/ik), log varsayılanı `ORIGINAL_LOGIN()`, rol `ozluk_kullanici`, yönetim yordamları. Şemayı kuran kişi ilk yönetici olur.
 - C#: `Surum`, `Yetki`, `KimlikService`, komutlar `ben`, `surumKontrol`, `kullaniciListe`, `kullaniciKaydet`, `asgariSurumAyarla`, `gorunenPersonel`; `connect` eski exe / yeni şemada bağlantıyı reddeder (`surum`).
