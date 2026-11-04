@@ -12,7 +12,7 @@ Proje: Özlük personel uygulamasının SQL Server'a doğrudan bağlanan tek dos
 - Word/artifact/rapor yalnızca istenirse.
 
 ## Kararlar (değişmez, kullanıcı onayladı)
-- Kimlik: Windows kimliği; bağlantı izni AD güvenlik grubundan (`ASELSAN\SST-KYD-ABRM`, IT açar). Kişi başı rol ve kapsam uygulama tablosunda (`dbo.kullanicilar`, anahtar `ORIGINAL_LOGIN()`), satır düzeyi güvenlik sunucuda. (Önceki "kullanıcı başına SQL girişi" kararı bununla değişti.)
+- Kimlik: Windows kimliği; bağlantı izni AD güvenlik grubundan (`ASELSAN\SST-KYD-ABRM`, IT açar). Kişi başı rol ve kapsam uygulama tablosunda (`dbo.kullanicilar`, anahtar `ORIGINAL_LOGIN()`), satır düzeyi güvenlik sunucuda. Grup alınamazsa Plan B: sunucuda var olan `NT AUTHORITY\Authenticated Users` girişi (başka kullanıcıyla 4.11.2026'da sınandı, çalışıyor); kod değişmez, yalnızca `CREATE USER` adındaki ilke değişir. (Önceki "kullanıcı başına SQL girişi" kararı bununla değişti.)
 - Log: işlemi yapan kişiyi sunucu yazar (`SUSER_SNAME()`), kullanıcıda yalnızca INSERT yetkisi.
 - Belge ve fotoğraf veritabanında (varbinary). Şifreleme: TLS + yetki.
 - Güncelleme: veritabanında asgari uygulama sürümü ve şema sürümü; kontrol ilk sürümden itibaren vardır.
