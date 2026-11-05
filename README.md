@@ -27,7 +27,8 @@ Ayrıntı: [`docs/PLAN.md`](docs/PLAN.md). Değişiklik geçmişi: [`CHANGELOG.m
 | 5 | Yazma: ekleme, düzenleme, silme, toplu, çakışma, geçmiş | sınandı, birleşti |
 | 6a | Ayarlar (ortak + kişisel) sunucuda | sınandı, birleşti |
 | 6b | Organizasyon ağacı düzenleme (ekle, adlandır, taşı, sırala, sil, kodlar) | yazıldı, **SQL'de sınanmadı** |
-| 6c | Özel alanlar (gerçek sütun) | bekliyor |
+| 6b | (yukarıda) | sınandı, birleşti |
+| 6c | Özel alanlar (gerçek sütun `ek_N`) | yazıldı, **SQL'de sınanmadı** |
 | 7 | Belge, fotoğraf, albüm, çıktılar | bekliyor |
 | 8 | İçe/dışa aktarma, bilgi talepleri, toplu işlemler | bekliyor |
 | 9 | Yönetici ekranları, kalan modüller | bekliyor |

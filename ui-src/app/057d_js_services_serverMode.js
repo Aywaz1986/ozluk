@@ -57,6 +57,7 @@
       const { repo, docs, requests, infoForm } = this.ctx;
       repo.srv = this;
       if (this.ctx.org) this.ctx.org.srv = this;
+      if (this.ctx.cfields) this._alanBagla(this.ctx.cfields);
       repo.onUpdated = (id, old, islem, sebep, photo) => this._touched(id, old, islem, sebep, photo);
       repo.onRemoved = (id) => this._removed(id);
       const yok = (ad, dilim) => () => { throw new Error(`${ad} sunucu modunda henüz kullanılamıyor (${dilim})`); };
@@ -104,6 +105,47 @@
       this._status();
       clearTimeout(this._t);
       this._t = setTimeout(() => this.flush(), 300);
+    }
+    // ---- Özel alanlar: ekleme sunucu-önce (kimlik/sütun adı sunucudan gelir), diğer değişiklikler yerel + kuyruk
+    _alanBagla(cf) {
+      const srv = this, d = this.ctx.database, audit = this.ctx.audit;
+      const ALAN = ["etiket", "tur", "secenekler", "sekme", "hassas", "zorunlu", "genis", "aktif", "sira"];
+      const snap = () => new Map(d.all("SELECT * FROM alan_tanimlari").map((r) => [r.id, r]));
+      const sar = (orj) => function (...a) {
+        const b = snap(), logs = [], oLog = audit.log;
+        audit.log = (tur, ac, ...r2) => { if (tur === "Ayarlar") logs.push(ac); return oLog.call(audit, tur, ac, ...r2); };
+        let r;
+        try { r = orj.apply(this, a); } finally { audit.log = oLog; }
+        const ops = [];
+        for (const [id, row] of snap()) {
+          const o = b.get(id);
+          if (o && ALAN.some((k) => String(o[k] ?? "") !== String(row[k] ?? ""))) ops.push({ t: "u", id, ...Object.fromEntries(ALAN.map((k) => [k, row[k]])) });
+        }
+        if (ops.length) { for (const m of logs) ops.push({ t: "l", metin: m }); srv._enqueue({ t: "f", ops }); }
+        return r;
+      };
+      cf.update = sar(cf.update);
+      cf.setActive = sar(cf.setActive);
+      cf.move = sar(cf.move);
+      cf.add = async function (p) {
+        this.access.require("admin");
+        if (this.list().length >= MAX_CUSTOM) throw new Error(`En fazla ${MAX_CUSTOM} özel alan tanımlanabilir`);
+        const c = this._clean(p);
+        const sira = Math.max(0, ...this.list().map((x) => x.sira || 0)) + 1;
+        await srv.flush();
+        const r = await srv.b.call("alanYaz", { ops: [
+          { t: "a", etiket: c.etiket, tur: c.tur, secenekler: c.secenekler, sekme: c.sekme, hassas: c.hassas, zorunlu: c.zorunlu, genis: c.genis, aktif: 1, sira },
+          { t: "l", metin: `Özel alan eklendi: ${c.etiket} (${this.typeLabel(c.tur)})` }
+        ] });
+        const id = r.harita[0][1], col = "ek_" + id;
+        d.tx(() => {
+          d.run("INSERT INTO alan_tanimlari (id,etiket,tur,secenekler,sekme,hassas,zorunlu,genis,aktif,sira) VALUES (?,?,?,?,?,?,?,?,1,?)", [id, c.etiket, c.tur, c.secenekler, c.sekme, c.hassas, c.zorunlu, c.genis, sira]);
+          if (!d.all("PRAGMA table_info(personeller)").some((x) => x.name === col)) d.run(`ALTER TABLE personeller ADD COLUMN ${col} TEXT`);
+        });
+        if (srv.cols && !srv.cols.includes(col)) srv.cols.push(col);
+        d.reloadFields();
+        return col;
+      };
     }
     // ---- Organizasyon: yerel değişiklik farkı -> sunucu işlemleri
     orgSnap() {
@@ -238,7 +280,7 @@
             break;
           }
         }
-      })().finally(() => { this.asending = null; this._status(); });
+      })().finally(() => { this.asending = null; this._status(); if (!this.aq.size) this._tazeIz(); });
       return this.asending;
     }
     _status() {
@@ -253,23 +295,24 @@
       if (!this.q.length) return Promise.resolve();
       this.sending = (async () => {
         while (this.q.length) {
-          if (this.q[0].t === "o") {
+          if (this.q[0].t === "o" || this.q[0].t === "f") {
+            const tur = this.q[0].t;
             let n = 0;
-            while (n < this.q.length && this.q[n].t === "o") n++;
+            while (n < this.q.length && this.q[n].t === tur) n++;
             const ob = this.q.splice(0, n);
             try {
-              const r = await this.b.call("orgYaz", { ops: ob.flatMap((o) => o.ops) });
-              this._orgHarita(r.harita);
+              const r = await this.b.call(tur === "o" ? "orgYaz" : "alanYaz", { ops: ob.flatMap((o) => o.ops) });
+              if (tur === "o") this._orgHarita(r.harita);
               continue;
             } catch (e) {
               this.q.length = 0;
-              toast("Organizasyon sunucuya kaydedilemedi, yerel değişiklik geri alındı: " + (e.message || e), "err");
+              toast((tur === "o" ? "Organizasyon" : "Özel alan") + " sunucuya kaydedilemedi, yerel değişiklik geri alındı: " + (e.message || e), "err");
               try { await this._load(); } catch (e2) { toast("Yenileme başarısız: " + (e2.message || e2), "err"); }
               break;
             }
           }
           let pn = 0;
-          while (pn < this.q.length && this.q[pn].t !== "o") pn++;
+          while (pn < this.q.length && this.q[pn].t !== "o" && this.q[pn].t !== "f") pn++;
           const batch = this.q.splice(0, pn);
           const ops = batch.map((o) => ({ ...o, id: Number(o.id), rv: this.rv.get(Number(o.id)) || "" }));
           const eksik = ops.filter((o) => !/^[0-9A-Fa-f]{16}$/.test(o.rv)).map((o) => o.id);
@@ -292,7 +335,7 @@
             break;
           }
         }
-      })().finally(() => { this.sending = null; this._status(); });
+      })().finally(() => { this.sending = null; this._status(); if (!this.q.length) this._tazeIz(); });
       return this.sending;
     }
     // Yeni kayıt: sunucu kimliği alınmadan yerelde oluşturulmaz
@@ -329,7 +372,7 @@
 #srvBar b{color:#5eead4}#srvBar button{background:#334155;color:#fff;border:0;border-radius:999px;padding:2px 10px;cursor:pointer;font-size:12px}
 #srvBar.yeni button{background:#f59e0b;color:#111}
 #srvBar.bekle{background:#92400e}
-body.srv #banner,body.srv #b_connect,body.srv #b_backups,body.srv #pill,body.srv [data-act=infoReq],body.srv [data-act=reqProcess],body.srv [data-act=reqRemind],body.srv .stabbtn[data-st=guv],body.srv .stabbtn[data-st=alan],body.srv .stabbtn[data-st=talep],body.srv .stabbtn[data-st=veri]{display:none!important}
+body.srv #banner,body.srv #b_connect,body.srv #b_backups,body.srv #pill,body.srv [data-act=infoReq],body.srv [data-act=reqProcess],body.srv [data-act=reqRemind],body.srv .stabbtn[data-st=guv],body.srv .stabbtn[data-st=talep],body.srv .stabbtn[data-st=veri]{display:none!important}
 </style>`);
     }
     async open(mesaj = "") {
@@ -416,9 +459,17 @@ body.srv #banner,body.srv #b_connect,body.srv #b_backups,body.srv #pill,body.srv
       }
       info("Ayarlar okunuyor…");
       const ay = await this.b.call("ayarYukle");
+      info("Özel alanlar okunuyor…");
+      const alanlar = await this.b.call("alanYukle");
       info("Arayüze yükleniyor…");
       database.begin();
       try {
+        database.db.run("DELETE FROM alan_tanimlari");
+        const sf = database.db.prepare("INSERT INTO alan_tanimlari (id,etiket,tur,secenekler,sekme,hassas,zorunlu,genis,aktif,sira) VALUES (?,?,?,?,?,?,?,?,?,?)");
+        for (const a of alanlar) sf.run(a);
+        sf.free();
+        const var_ = new Set(database.all("PRAGMA table_info(personeller)").map((x) => x.name));
+        for (const k of [...cols, ...alanlar.map((a) => "ek_" + a[0])]) if (!var_.has(k)) database.db.run(`ALTER TABLE personeller ADD COLUMN ${k} TEXT`);
         database.db.run("DELETE FROM personeller");
         database.db.run("DELETE FROM organizasyon");
         const so = database.db.prepare("INSERT INTO organizasyon (id,ad,ust_id,sira,ana_hesap,masraf_yeri) VALUES (?,?,?,?,?,?)");
@@ -440,6 +491,7 @@ body.srv #banner,body.srv #b_connect,body.srv #b_backups,body.srv #pill,body.srv
         database.rollback();
         throw e;
       }
+      database.reloadFields();
       bus.emit("db:replaced");
       access.role = SRV_ROLE[this.me.rol] || "goruntuleyici";
       // Klasör/dosya kavramı yok: dosya kilidi (readOnly) kullanılmaz; yazma yetkileri aşağıda kapatılır (Dilim 5'e kadar)
@@ -452,6 +504,7 @@ body.srv #banner,body.srv #b_connect,body.srv #b_backups,body.srv #pill,body.srv
       store.set({ readOnly: false, folderName: this._host() });
       access.apply();
       this.fp = await this.b.call("personelSurum");
+      this.ayIz = JSON.stringify(ay);
       this.n = rows.length;
       bus.emit("db:changed", {});
     }
@@ -476,15 +529,41 @@ body.srv #banner,body.srv #b_connect,body.srv #b_backups,body.srv #pill,body.srv
         bt.disabled = false;
       };
     }
+    // Başkasının değişikliği: 20 sn'de bir sunucu parmak izine bakılır; kuyruk boş ve pencere açık değilse kendiliğinden yenilenir
+    _imza(f, ay) { return JSON.stringify([f.sayi, f.enYuksekRv, f.orgSayi, f.orgHash, f.alanHash, ay]); }
+    async _tazeIz() {
+      try {
+        this.fp = await this.b.call("personelSurum");
+        this.ayIz = JSON.stringify(await this.b.call("ayarYukle"));
+      } catch { }
+    }
+    _bosta() {
+      return !this.q.length && !this.sending && !this.aq.size && !this.asending && !this.oto &&
+        !document.querySelector(".modal-wrap") && !document.getElementById("srvOv") &&
+        !/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName || "");
+    }
     _poll() {
       clearInterval(this.timer);
       this.timer = setInterval(async () => {
+        if (this.oto || this.sending || this.asending) return;
         try {
           const f = await this.b.call("personelSurum");
-          if (this.fp && (f.sayi !== this.fp.sayi || f.enYuksekRv !== this.fp.enYuksekRv)) {
-            document.getElementById("srvBar")?.classList.add("yeni");
-          }
-        } catch { }
-      }, 60000);
+          const ay = JSON.stringify(await this.b.call("ayarYukle"));
+          if (!this.fp) return;
+          if (this.ayIz === void 0) this.ayIz = ay;
+          if (this._imza(f, ay) === this._imza(this.fp, this.ayIz)) return;
+          const bar = document.getElementById("srvBar");
+          bar?.classList.add("yeni");
+          if (!this._bosta()) return;   // açık pencere/yazma varsa bekle, sonraki turda dene
+          this.oto = true;
+          try {
+            await this._load(() => { });
+            document.getElementById("srvN") && (document.getElementById("srvN").textContent = this.n);
+            this.ayIz = ay;
+            bar?.classList.remove("yeni");
+            toast("Başkasının değişikliği yüklendi", "ok");
+          } finally { this.oto = false; }
+        } catch { this.oto = false; }
+      }, 20000);
     }
   };

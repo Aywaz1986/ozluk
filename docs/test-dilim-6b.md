@@ -15,3 +15,6 @@
 | 9 | yönetici | Düğüm silin (personeli "Tanımsız"a) | Düğüm yok; personelin `org_id` NULL; günlükte "Silindi" |
 | 10 | arkadaş (düzenleyici) | Ayarlar'a girin | Organizasyon sekmesi yok / düzenleme yapamaz; arkadaşın kapsamındaki ağaç değişikliğinizi yenileyince görür |
 | 11 | siz | SSMS'te: `EXEC dbo.sp_org_yaz N'[{"t":"a","tmp":1,"ad":"X","ust":null,"sira":1}]'` (görüntüleyici hesabıyla çalışamazsınız; yalnızca yönetici hesabıyla) | Yönetici: satır eklenir; sonra silin |
+
+## Otomatik yenileme (6b'ye eklendi)
+Programı iki bilgisayarda açın; A'da birim/ayar/personel değiştirin; B'ye dokunmadan en çok ~40 sn bekleyin. B'de "Başkasının değişikliği yüklendi" çıkar. B'de pencere veya yazı alanı açıksa yenileme bekler, kapatınca yapılır.

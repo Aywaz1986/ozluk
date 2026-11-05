@@ -3,10 +3,17 @@
 Biçim: dilim bazlı, en yeni üstte. Sürüm numarası `0.1.<Actions çalışma no>`.
 
 ## [Yayınlanmadı]
+### Dilim 6c — Özel alanlar (sunucuda sınanmadı)
+- `Sql/006_ozel_alanlar.sql`: `sp_alan_yaz` (EXECUTE AS OWNER; yalnızca `ek_<sayı>` adıyla `NVARCHAR(MAX)` sütun ekler; tanım güncelleme/pasife alma; en çok 60 alan; yalnızca tüm kurum kapsamlı yönetici). Kullanıcıya ALTER izni verilmez.
+- C# `AlanService`, komutlar `alanYukle`/`alanYaz`; personel okuma/yazma `ek_N` sütunlarını sunucudan dinamik okur (ad deseni `^ek_\d+$`, yalnızca var olan sütunlar).
+- Arayüz: alan ekleme sunucu-önce (kimlik sunucudan gelir, yerel sütun aynı adla açılır); güncelleme/pasife alma/sıralama yerel + kuyruk. Özel alanlar sekmesi açıldı. Tarih türü dahil tüm özel alanlar metin sütunudur (yyyy-MM-dd).
+- Otomatik yenileme parmak izi alan tanımlarını da kapsar.
+- Not: otomatik yenileme (önceki commit) 6b birleştirmesinden sonra eklendiği için bu dalla birlikte ana dala girer.
 ### Dilim 6b — Organizasyon düzenleme (sunucuda sınanmadı)
 - `Sql/005_organizasyon.sql`: `sp_org_yaz` (JSON işlem listesi: ekle/güncelle/sil/günlük, tek işlemde; ad tekrarı, kendi alt dalına taşıma, kapsamında kullanıcı olan düğümün silinmesi engellenir). Yalnızca tüm kurum kapsamlı yönetici; tabloya doğrudan izin yok.
 - C# `OrgService`, komut `orgYaz`.
 - Arayüz: organizasyon işlemleri yerelde anında uygulanır; öncesi/sonrası farkı (düğümler + etkilenen personelin bölüm/birim/ana hesap/masraf yeri alanları) kuyruğa girer. Personel alanları mevcut yazma hattından (satır sürümü, geçmiş) geçer. Yeni düğümün geçici yerel kimliği sunucu kimliğiyle değiştirilir. Hata olursa sunucudaki hâl yüklenir. Yönetici `org` iznini alır; Organizasyon sekmesi açıldı.
+- Otomatik yenileme: 20 sn'de bir sunucu parmak izi (personel sayısı/en yüksek satır sürümü, birim sayısı/özeti, ayarlar) karşılaştırılır; başkası değiştirmişse, bekleyen yazma yoksa ve pencere/giriş alanı açık değilse veri kendiliğinden yüklenir ("Başkasının değişikliği yüklendi"). Kendi yazımlarımız sonrası iz tazelenir. `personelSurum` birim özetini de döndürür.
 ### Dilim 6a — Ayarlar (sunucuda sınanmadı)
 - `Sql/004_ayarlar.sql`: `kullanici_ayar` (kişisel ayarlar), `sp_ayar_liste`, `sp_ayar_yaz` (ortak ayarı yalnızca yönetici yazar, günlüğe işlenir). Tablolara doğrudan izin yok.
 - C# `AyarService`, komutlar `ayarYukle`, `ayarYaz`.

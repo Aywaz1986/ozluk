@@ -164,7 +164,7 @@
             svc.update(p.id, p);
             toast("Alan güncellendi");
           } else {
-            const k = svc.add(p);
+            const k = await svc.add(p);
             if (p.col) {
               const cols = [...this.c.store.get("cols"), k];
               this.c.store.set({ cols });
