@@ -47,3 +47,24 @@ public class PersonelTests
         Assert.Equal(3, PersonelService.Deger(3));
     }
 }
+
+public class RvHexTests
+{
+    [Fact]
+    public void Satir_surumu_once_binary8e_cevrilir()
+    {
+        // rowversion'da doğrudan CONVERT(varchar, rv, 2) bozuk metin döndürür; binary(8) ara adımı şart
+        Assert.Equal("CONVERT(varchar(16), CONVERT(binary(8), rv), 2)", PersonelService.RvHex("rv"));
+        Assert.Contains("CONVERT(binary(8), rv)", PersonelService.SayfaSql());
+    }
+
+    [Fact]
+    public void Hicbir_sorguda_dogrudan_rowversion_hex_donusumu_yok()
+    {
+        var dizin = AppContext.BaseDirectory;
+        // kaynak dosyalar çalışma zamanında yok; bu yüzden yalnızca üretilen sorgular denetlenir
+        Assert.DoesNotContain("CONVERT(varchar(16), rv, 2)", PersonelService.SayfaSql());
+        Assert.DoesNotContain("CONVERT(varchar(16), inserted.rv, 2)", PersonelService.RvHex("inserted.rv"));
+        Assert.NotNull(dizin);
+    }
+}

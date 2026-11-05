@@ -18,13 +18,17 @@ public class PersonelService
 
     public const int EnFazlaSayfa = 2000;
 
+    /// <summary>rowversion'ı 16 haneli hex metne çevirir. Önce binary(8)'e çevrilmelidir: rowversion üzerinde doğrudan
+    /// CONVERT(varchar, rv, 2) biçim kodunu yok sayıp ham bayt karakterleri döndürür (gerçek sunucuda bulundu).</summary>
+    public static string RvHex(string kolon) => $"CONVERT(varchar(16), CONVERT(binary(8), {kolon}), 2)";
+
     private readonly SqlService _sql;
     public PersonelService(SqlService sql) { _sql = sql; }
 
     public static int Sinirla(int adet) => adet < 1 ? 1000 : Math.Min(adet, EnFazlaSayfa);
 
     public static string SayfaSql() =>
-        "SELECT TOP (@n) " + string.Join(", ", Kolonlar) + ", CONVERT(varchar(16), rv, 2) AS rv_hex FROM dbo.personeller WHERE id > @son ORDER BY id";
+        "SELECT TOP (@n) " + string.Join(", ", Kolonlar) + ", " + RvHex("rv") + " AS rv_hex FROM dbo.personeller WHERE id > @son ORDER BY id";
 
     /// <summary>SQL değerini arayüzün (SQLite) beklediği biçime çevirir: tarih yyyy-MM-dd metni, bit 0/1, NULL null.</summary>
     public static object? Deger(object? v) => v switch

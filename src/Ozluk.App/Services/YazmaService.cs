@@ -110,7 +110,7 @@ public class YazmaService
             var kolSql = string.Join(", ", kol) + (foto is null ? "" : ", foto");
             var degSql = string.Join(", ", kol.Select((_, i) => "@p" + i)) + (foto is null ? "" : ", @foto");
             await using var c = new SqlCommand(
-                $"INSERT dbo.personeller ({kolSql}) OUTPUT inserted.id, CONVERT(varchar(16), inserted.rv, 2) VALUES ({degSql})", cn, tx);
+                $"INSERT dbo.personeller ({kolSql}) OUTPUT inserted.id, {PersonelService.RvHex("inserted.rv")} VALUES ({degSql})", cn, tx);
             for (var i = 0; i < kol.Count; i++) Ekle(c, "@p" + i, d[kol[i]]);
             if (foto is not null) c.Parameters.Add("@foto", System.Data.SqlDbType.VarBinary, -1).Value = foto;
             int id; string rv;
@@ -145,7 +145,7 @@ public class YazmaService
                 Dictionary<string, object?> eski = new();
                 string eskiRv;
                 await using (var q = new SqlCommand(
-                    $"SELECT {KolonListesi}, CONVERT(varchar(16), rv, 2) FROM dbo.personeller WITH (UPDLOCK, ROWLOCK) WHERE id = @id", cn, tx))
+                    $"SELECT {KolonListesi}, {PersonelService.RvHex("rv")} FROM dbo.personeller WITH (UPDLOCK, ROWLOCK) WHERE id = @id", cn, tx))
                 {
                     q.Parameters.AddWithValue("@id", id);
                     await using var r = await q.ExecuteReaderAsync();
@@ -196,7 +196,7 @@ public class YazmaService
                 if (fotoDegis)
                     await Gecmis(cn, tx, id, sicil, ad, islem, "Fotoğraf", null, foto is null ? "(kaldırıldı)" : "(yeni fotoğraf)", sebep);
                 await Gunluk(cn, tx, "Personel güncelleme", $"{sicil} {ad} — {degisen.Count + (fotoDegis ? 1 : 0)} değişiklik", id);
-                await using var nr = new SqlCommand("SELECT CONVERT(varchar(16), rv, 2) FROM dbo.personeller WHERE id = @id", cn, tx);
+                await using var nr = new SqlCommand($"SELECT {PersonelService.RvHex("rv")} FROM dbo.personeller WHERE id = @id", cn, tx);
                 nr.Parameters.AddWithValue("@id", id);
                 sonuc.Add(new { id, rv = (string)(await nr.ExecuteScalarAsync())! });
                 g++;

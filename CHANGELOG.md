@@ -9,6 +9,7 @@ Biçim: dilim bazlı, en yeni üstte. Sürüm numarası `0.1.<Actions çalışma
 - Arayüz: güncelleme/toplu/silme yerel kopyaya anında uygulanır, sunucuya sıralı kuyrukla (300 ms birleştirme) gönderilir; çakışma veya hata olursa yerel değişiklik geri alınıp sunucudaki hâl yüklenir. Yeni kayıt sunucu kimliği alındıktan sonra oluşur (`repo.create` bu modda async; çağıranlar `await` eder). Açılışta değişiklik geçmişi (en çok 100 bin satır) yerel tabloya yüklenir.
 - Roller: yönetici ekler/düzenler/siler/toplu; düzenleyici (ik) ekler/düzenler/toplu; görüntüleyici yazamaz. Belge, bilgi talebi, birleştirme, mükerrer işaretleme, içe aktarma, yedek, organizasyon sunucu modunda kapalı (ilgili dilimlerde açılır).
 - Düzeltme (gerçek sunucuda bulundu): kart kimliği metin olduğunda satır sürümü eşleşmiyordu ("Geçersiz satır sürümü"); kimlikler sayıya çevrilir, testi eklendi.
+- Düzeltme (gerçek sunucuda bulundu): rowversion `CONVERT(varchar, rv, 2)` ile hex'e çevrilmiyor, ham bayt karakterleri dönüyordu ("Kayıt sürümü bilinmiyor"); önce `binary(8)`'e çevrilir (`PersonelService.RvHex`), birim testi eklendi.
 - Tanılama: satır sürümü eksik/bozuksa istemci göndermeden uyarır, sunucu hata mesajına gelen değeri yazar, durum çubuğunda uygulama sürümü görünür.
 - Sahte köprü testi (güncelleme, toplu, ekleme, silme, çakışma geri alma) ve C# birim testleri.
 ### Dilim 4 — Okuma, bellek kopyası (sunucuda sınanmadı)
