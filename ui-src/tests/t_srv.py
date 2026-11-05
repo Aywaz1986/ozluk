@@ -16,7 +16,7 @@ MOCK='''
  if(m.cmd==="personelGecmis")return R({satirlar:[[1,"2024-01-01 10:00:00",5,"S5","Kişi 5","güncelleme","Bölüm","a","b",null,"ASELSAN-x"]],son:1,bitti:true});
  if(m.cmd==="personelEkle")return R({id:9999,rv:"00000000000000FF"});
  if(m.cmd==="personelYaz"){if(window.__fail)return E("cakisma","Kayıt başka biri tarafından değiştirilmiş");return R({sonuc:m.args.ops.filter(o=>o.t==="u").map(o=>({id:o.id,rv:"0000000000000AAA"})),guncellenen:1,silinen:0});}
- if(m.cmd==="ayarYukle")return R({ayarlar:[["org_seviyeler","[\\"Daire\\"]",0],["tercihler","{\\"a\\":1}",1]]});
+ if(m.cmd==="ayarYukle")return R([["org_seviyeler","[\\"Daire\\"]",0],["tercihler","{\\"a\\":1}",1]]);
  if(m.cmd==="ayarYaz"){if(window.__afail)return E("yetki","Ortak ayarı yalnızca yönetici değiştirebilir.");return R({tamam:true})}
  if(m.cmd==="personelSurum")return R({sayi:2500,enYuksekRv:5});
  E("komut","bilinmiyor "+m.cmd)}}};})();

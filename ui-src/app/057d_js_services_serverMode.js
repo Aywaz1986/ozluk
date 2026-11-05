@@ -326,7 +326,7 @@ body.srv #banner,body.srv #b_connect,body.srv #b_backups,body.srv #pill,body.srv
         sp.free();
         database.db.run("DELETE FROM ayarlar WHERE anahtar NOT IN ('roller','guvenlik_soru','yedek_ayar','kopyalar','kopya_ayar','min_surum') AND anahtar NOT LIKE 'kopya_son_%'");
         const sa = database.db.prepare("INSERT OR REPLACE INTO ayarlar (anahtar,deger) VALUES (?,?)");
-        for (const a of ay.ayarlar) { this.ay.set(a[0], !!a[2]); sa.run([a[0], a[1]]); }
+        for (const a of (Array.isArray(ay) ? ay : ay.ayarlar || [])) { this.ay.set(a[0], !!a[2]); sa.run([a[0], a[1]]); }
         sa.free();
         database.db.run("DELETE FROM personel_degisiklik");
         const sg = database.db.prepare("INSERT INTO personel_degisiklik (id,tarih_saat,personel_id,sicil_no,adi_soyadi,islem,alan,eski_deger,yeni_deger,sebep,kullanici) VALUES (?,?,?,?,?,?,?,?,?,?,?)");
