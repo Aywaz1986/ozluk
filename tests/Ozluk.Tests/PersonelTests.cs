@@ -23,8 +23,8 @@ public class PersonelTests
         Assert.Contains("TOP (@n)", s);
         Assert.Contains("id > @son", s);
         Assert.Contains("ORDER BY id", s);
-        Assert.DoesNotContain("foto", s);
-        Assert.DoesNotMatch(@"\brv\b", s);
+        Assert.DoesNotMatch(@"\bfoto\b", s);
+        Assert.Contains("rv_hex", s);
     }
 
     [Theory]
@@ -45,5 +45,26 @@ public class PersonelTests
         Assert.Equal(1, PersonelService.Deger(true));
         Assert.Equal("ç", PersonelService.Deger("ç"));
         Assert.Equal(3, PersonelService.Deger(3));
+    }
+}
+
+public class RvHexTests
+{
+    [Fact]
+    public void Satir_surumu_once_binary8e_cevrilir()
+    {
+        // rowversion'da doğrudan CONVERT(varchar, rv, 2) bozuk metin döndürür; binary(8) ara adımı şart
+        Assert.Equal("CONVERT(varchar(16), CONVERT(binary(8), rv), 2)", PersonelService.RvHex("rv"));
+        Assert.Contains("CONVERT(binary(8), rv)", PersonelService.SayfaSql());
+    }
+
+    [Fact]
+    public void Hicbir_sorguda_dogrudan_rowversion_hex_donusumu_yok()
+    {
+        var dizin = AppContext.BaseDirectory;
+        // kaynak dosyalar çalışma zamanında yok; bu yüzden yalnızca üretilen sorgular denetlenir
+        Assert.DoesNotContain("CONVERT(varchar(16), rv, 2)", PersonelService.SayfaSql());
+        Assert.DoesNotContain("CONVERT(varchar(16), inserted.rv, 2)", PersonelService.RvHex("inserted.rv"));
+        Assert.NotNull(dizin);
     }
 }

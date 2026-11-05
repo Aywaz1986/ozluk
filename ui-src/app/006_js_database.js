@@ -441,9 +441,13 @@
       for (const k of ["ana_hesap", "masraf_yeri"]) if (ef[k]) out[k] = ef[k];
       return out;
     }
-    _insert(norm2, foto, islem = "ekleme", org = null) {
+    _insert(norm2, foto, islem = "ekleme", org = null, forceId = null) {
       if (org != null) Object.assign(norm2, this._codeLock(org));
       const keys = Object.keys(norm2), cols = [...keys, "foto"], vals = [...keys.map((k) => norm2[k]), foto || null];
+      if (forceId != null) {
+        cols.unshift("id");
+        vals.unshift(forceId);
+      }
       if (org != null) {
         cols.push("org_id");
         vals.push(org);
@@ -492,12 +496,14 @@
       if (photo !== void 0) this.audit.change({ ...who, alan: "Fotoğraf", eski: null, yeni: photo ? "(yeni fotoğraf)" : "(kaldırıldı)" });
       if (detach) this.audit.change({ ...who, alan: "Organizasyon bağlantısı", eski: "(bağlı)", yeni: "(kaldırıldı: bölüm elle değişti)" });
       if (orgChange) this.audit.change({ ...who, alan: "Organizasyon bağlantısı", eski: old.org_id != null ? this.org?.pathText(old.org_id) || "(bağlı)" : "(bağlı değil)", yeni: org != null ? this.org.pathText(org) : "(bağlı değil)" });
+      this.onUpdated?.(id, old, islem, sebep, photo);
       return changed.length + (photo !== void 0 ? 1 : 0) + (orgChange ? 1 : 0);
     }
     create(d, { photo = null, org = null } = {}) {
       this.access?.require("edit");
       const norm2 = normalizeRecord({ cocuk_sayisi: 0, ...d });
       if (org != null) norm2.bolum = this.org.pathText(org);
+      if (this.srv) return this.srv.create(this, norm2, photo, org);
       return this.d.tx(() => {
         const id = this._insert(norm2, photo, "ekleme", org);
         this.audit.log("Personel ekleme", `${norm2.sicil_no} ${norm2.adi_soyadi}`, id);
@@ -557,6 +563,7 @@
         this.d.run("DELETE FROM personeller WHERE id=?", [id]);
         this.audit.log("Personel silme", `${old.sicil_no} ${old.adi_soyadi}${nb ? ` (${nb} belge de silindi)` : ""}`, id);
       });
+      this.onRemoved?.(id, old);
     }
     history(id, limit = 300) {
       return this.audit.changes({ personId: id, limit });

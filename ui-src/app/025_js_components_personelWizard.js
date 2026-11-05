@@ -399,7 +399,7 @@
       const s = this.root?.querySelector("#wizSum");
       if (s) s.hidden = true;
     }
-    save() {
+    async save() {
       if (this.saving) return;
       const bad = this.firstBad();
       if (bad) return this.reveal(bad.step, this.stepErrors(bad.step));
@@ -413,7 +413,7 @@
       }
       this.saving = true;
       try {
-        const id = repo.create(d, { photo: this.photo, org: this.useSchema ? this.org : null });
+        const id = await repo.create(d, { photo: this.photo, org: this.useSchema ? this.org : null });
         this.modal.close();
         toast(`Personel eklendi: ${d.adi_soyadi}`);
         this.onSaved?.(id);

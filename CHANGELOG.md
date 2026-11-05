@@ -3,6 +3,15 @@
 Biçim: dilim bazlı, en yeni üstte. Sürüm numarası `0.1.<Actions çalışma no>`.
 
 ## [Yayınlanmadı]
+### Dilim 5 — Personel yazma (sunucuda sınanmadı)
+- `Sql/003_yazma.sql`: personeller için INSERT/UPDATE/DELETE izni (kapsam ve rol satır düzeyi güvenlikle sınırlı), silme yalnızca yönetici (BEFORE DELETE), `sp_gecmis` (yetkili geçmiş okuma).
+- C# `YazmaService`: `personelEkle`, `personelYaz` (tek işlemde güncelleme/silme, satır sürümü çakışma kontrolü, sunucuda alan bazlı geçmiş ve günlük, fotoğraf), `personelGecmis`. `personelYukle` artık satır sürümlerini (`rvler`) döndürür.
+- Arayüz: güncelleme/toplu/silme yerel kopyaya anında uygulanır, sunucuya sıralı kuyrukla (300 ms birleştirme) gönderilir; çakışma veya hata olursa yerel değişiklik geri alınıp sunucudaki hâl yüklenir. Yeni kayıt sunucu kimliği alındıktan sonra oluşur (`repo.create` bu modda async; çağıranlar `await` eder). Açılışta değişiklik geçmişi (en çok 100 bin satır) yerel tabloya yüklenir.
+- Roller: yönetici ekler/düzenler/siler/toplu; düzenleyici (ik) ekler/düzenler/toplu; görüntüleyici yazamaz. Belge, bilgi talebi, birleştirme, mükerrer işaretleme, içe aktarma, yedek, organizasyon sunucu modunda kapalı (ilgili dilimlerde açılır).
+- Düzeltme (gerçek sunucuda bulundu): kart kimliği metin olduğunda satır sürümü eşleşmiyordu ("Geçersiz satır sürümü"); kimlikler sayıya çevrilir, testi eklendi.
+- Düzeltme (gerçek sunucuda bulundu): rowversion `CONVERT(varchar, rv, 2)` ile hex'e çevrilmiyor, ham bayt karakterleri dönüyordu ("Kayıt sürümü bilinmiyor"); önce `binary(8)`'e çevrilir (`PersonelService.RvHex`), birim testi eklendi.
+- Tanılama: satır sürümü eksik/bozuksa istemci göndermeden uyarır, sunucu hata mesajına gelen değeri yazar, durum çubuğunda uygulama sürümü görünür.
+- Sahte köprü testi (güncelleme, toplu, ekleme, silme, çakışma geri alma) ve C# birim testleri.
 ### Dilim 4 — Okuma, bellek kopyası (sunucuda sınanmadı)
 - Karar: eşzamansız adaptör yerine bellek kopyası (kullanıcı onayladı). Arayüz değişmeden çalışır; veri sunucudan yetki dahilinde 1000'erli sayfalarla bellekteki sql.js tablosuna yüklenir. Ölçek sorunu çıkarsa ağır ekranlar sonradan adaptöre alınır.
 - Arayüz: `057d_js_services_serverMode.js` (WebView2 içinde bağlantı ekranı, yükleme, rol eşleme, salt okunur, durum çubuğu, Yenile, 60 sn değişiklik denetimi). Tarayıcıda eski dosya akışı aynı.

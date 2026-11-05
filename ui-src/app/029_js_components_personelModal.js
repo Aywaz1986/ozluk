@@ -286,7 +286,7 @@
         else await printHtml(html);
       } });
     }
-    save() {
+    async save() {
       const { repo } = this.c;
       this.collect();
       const v = repo.validate(this.form, this.id);
@@ -314,7 +314,7 @@
           this.render();
           toast(n ? `Kaydedildi (${n} değişiklik)` : "Değişiklik yok");
         } else {
-          const id = repo.create(this.form, { photo: this.photoChange || null, org: this.formOrg ?? null });
+          const id = await repo.create(this.form, { photo: this.photoChange || null, org: this.formOrg ?? null });
           this.touched = false;
           this.modal.close();
           toast("Personel eklendi");

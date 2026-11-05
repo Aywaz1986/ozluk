@@ -10,6 +10,7 @@ Proje: Özlük personel uygulamasının SQL Server'a doğrudan bağlanan tek dos
 - Derleme loglarını tamamını okuma: `gh run view --log-failed | tail -40`.
 - Dilim bitince güncelle: `docs/PLAN.md` durumu, `CHANGELOG.md`, `README.md` durum tablosu, yeni komutlar `docs/ARAYUZ.md`, mimari değişirse `docs/MIMARI.md`.
 - Word/artifact/rapor yalnızca istenirse.
+- Dilim teslim mesajına sınama listesini (madde madde, kim/ne yapar/beklenen) sohbette yaz; kullanıcı birleştirmeden önce depodaki belgeleri göremiyor.
 
 ## Kararlar (değişmez, kullanıcı onayladı)
 - Kimlik: Windows kimliği; bağlantı izni AD güvenlik grubundan (`ASELSAN\SST-KYD-ABRM`, IT açar). Kişi başı rol ve kapsam uygulama tablosunda (`dbo.kullanicilar`, anahtar `ORIGINAL_LOGIN()`), satır düzeyi güvenlik sunucuda. Grup alınamazsa Plan B: sunucuda var olan `NT AUTHORITY\Authenticated Users` girişi (başka kullanıcıyla 4.11.2026'da sınandı, çalışıyor); kod değişmez, yalnızca `CREATE USER` adındaki ilke değişir. (Önceki "kullanıcı başına SQL girişi" kararı bununla değişti.)

@@ -25,3 +25,6 @@ Her yeni komut bu tabloya eklenir (dilim bitiş şartı).
 | `organizasyonYukle` | — | [id, ad, ust_id, sira, ana_hesap, masraf_yeri] | grup üyesi | 4 |
 | `personelSurum` | — | sayi, enYuksekRv (yenileme denetimi) | grup üyesi | 4 |
 | `personelFoto` | id | foto (base64 veya null) | grup üyesi (RLS) | 4 (arayüze Dilim 7'de bağlanır) |
+| `personelEkle` | alanlar {kolon:{v,l}}, foto (base64, ops.) | id, rv | yonetici / ik (RLS) | 5 |
+| `personelYaz` | ops [{t:"u"\|"d", id, rv, alanlar, islem, sebep, fotoDegis, foto}], etiket | sonuc [{id, rv}], guncellenen, silinen; çakışmada `cakisma` hatası (hepsi geri alınır) | yonetici / ik; silme yalnızca yonetici | 5 |
+| `personelGecmis` | sonId, adet | satirlar, son, bitti (yetkili değişiklik geçmişi) | grup üyesi | 5 |
