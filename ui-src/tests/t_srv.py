@@ -18,6 +18,12 @@ MOCK='''
  if(m.cmd==="personelYaz"){if(window.__fail)return E("cakisma","Kayıt başka biri tarafından değiştirilmiş");return R({sonuc:m.args.ops.filter(o=>o.t==="u").map(o=>({id:o.id,rv:"0000000000000AAA"})),guncellenen:1,silinen:0});}
  if(m.cmd==="ayarYukle")return R([["org_seviyeler","[\\"Daire\\"]",0],["tercihler","{\\"a\\":1}",1]]);
  if(m.cmd==="ayarYaz"){if(window.__afail)return E("yetki","Ortak ayarı yalnızca yönetici değiştirebilir.");return R({tamam:true})}
+ if(m.cmd==="belgeMeta")return R({satirlar:[[1,5,"Diploma","Lisans","l.pdf","application/pdf",100,100,"2026-01-01 10:00","ASELSAN-x"]],son:1,bitti:true});
+ if(m.cmd==="belgeVeri"){if(window.__bfail)return E("yetki","Belge içeriğini görme yetkiniz yok.");return R({veri:"JVBERg==",mime:"application/pdf",ad:"l.pdf",baslik:"Lisans"})}
+ if(m.cmd==="belgeEkle")return R({id:77,tarih:"2026-11-05 12:00",yukleyen:"ASELSAN-x",boyut:12});
+ if(m.cmd==="belgeSil")return R({tamam:true});
+ if(m.cmd==="belgeTurDegistir")return R({tamam:true});
+ if(m.cmd==="fotoYukle"){window.__fy=(window.__fy||0)+1;return R({fotolar:m.args.ids.filter(i=>i===5).map(i=>[i,"AQID"])})}
  if(m.cmd==="alanYukle")return R([[3,"Mevcut Alan","text",null,7,0,0,0,1,1]]);
  if(m.cmd==="alanYaz"){if(window.__afail2)return E("yetki","Özel alanları yalnızca tüm kurum kapsamlı yönetici değiştirebilir.");return R({harita:m.args.ops.filter(o=>o.t==="a").map((o,i)=>[0,10+i])})}
  if(m.cmd==="orgYaz"){if(window.__ofail)return E("dogrulama","Bu ad aynı üst düğümün altında zaten var.");return R({harita:m.args.ops.filter(o=>o.t==="a").map(o=>[o.tmp,o.tmp+100])})}
@@ -106,6 +112,21 @@ with sync_playwright() as p:
     print('update/pasif:',pg.evaluate('JSON.stringify(window.__posted.filter(m=>m.cmd==="alanYaz").map(m=>m.args.ops.map(o=>[o.t,o.id,o.etiket||o.metin,o.aktif])))'))
     pg.evaluate('window.__afail2=true')
     print('yetkisiz add:',pg.evaluate('__ozlukApp.ctx.cfields.add({etiket:"Kacak",tur:"text",sekme:7}).then(()=>"olustu",e=>"hata: "+e.message)'),'| yerelde yok:',pg.evaluate('!__ozlukApp.ctx.cfields.list().some(d=>d.etiket==="Kacak")'))
+    # --- belge + fotoğraf (Dilim 7)
+    pg.evaluate('__ozlukApp.ctx.access.role="yonetici"')
+    print('foto 5:',pg.evaluate('JSON.stringify(Array.from(__ozlukApp.ctx.repo.getPhoto(5)||[]))'),'| foto 6:',pg.evaluate('__ozlukApp.ctx.repo.getPhoto(6)'),'| fotoYukle cagri:',pg.evaluate('window.__fy'))
+    print('belge listesi:',pg.evaluate('JSON.stringify(__ozlukApp.ctx.docs.list(5).map(d=>[d.id,d.tur,d.baslik]))'))
+    print('belge blob:',pg.evaluate('__ozlukApp.ctx.docs.blob(1).then(b=>[b.bytes.length,b.mime,b.name])'))
+    pg.evaluate('window.__posted=[]')
+    print('belge ekle:',pg.evaluate('__ozlukApp.ctx.docs.add(5,new File(["%PDF-1.4 deneme"],"d.pdf",{type:"application/pdf"}),{tur:"Sertifika",baslik:"Dnm"}).then(r=>r.name)'),'| liste:',pg.evaluate('JSON.stringify(__ozlukApp.ctx.docs.list(5).map(d=>d.id))'),'| gonderilen:',pg.evaluate('JSON.stringify(window.__posted.filter(m=>m.cmd==="belgeEkle").map(m=>[m.args.pid,m.args.tur,m.args.mime,m.args.veri.length>0]))'))
+    pg.evaluate('__ozlukApp.ctx.docs.remove(77)')
+    pg.wait_for_timeout(300)
+    print('belge sil:',pg.evaluate('JSON.stringify(__ozlukApp.ctx.docs.list(5).map(d=>d.id))'))
+    pg.evaluate('window.__bfail=true')
+    print('yetkisiz blob:',pg.evaluate('__ozlukApp.ctx.docs.blob(1).then(()=>"acildi",e=>"hata: "+e.message)'))
+    pg.evaluate('window.__bfail=false;window.__fy=0')
+    pg.evaluate('__ozlukApp.ctx.repo.srv.reload(()=>{})');pg.wait_for_timeout(2500)
+    print('yenileme sonrasi foto korundu:',pg.evaluate('Array.from(__ozlukApp.ctx.repo.getPhoto(5)||[]).length'),'| tekrar fotoYukle:',pg.evaluate('window.__fy||0'))
     # --- otomatik yenileme: başkası organizasyonu değiştirdi
     pg.wait_for_timeout(21000)   # kendi yazımlarımızın izi tazelensin, ilk tur geçsin
     pg.evaluate('window.__oh=99;window.__posted=[]')

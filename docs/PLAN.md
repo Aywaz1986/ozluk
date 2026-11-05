@@ -28,7 +28,7 @@ SQL gerektirmeyen dilimler sunucudan bağımsız yazılır. Tahmin haftadır, te
 | 6b | Organizasyon düzenleme: `sp_org_yaz` (005), yerel değişiklik farkı sunucuya; bölüm metni/ana hesap/masraf yeri değişimleri personel yazma hattından geçer | evet | 0,5 | [~] dal dilim-6b-organizasyon, SQL kısmı SINANMADI |
 | 6a | Ayarlar: ortak (yönetici yazar) ve kişisel ayarlar sunucuda (`kullanici_ayar`, `sp_ayar_liste/yaz`); kurallar, durum grupları, belge listesi, tercihler, kayıtlı filtreler kalıcı | evet | 0,5 | [~] dal dilim-6-ayarlar, SQL kısmı SINANMADI |
 | 6 | Organizasyon şeması, özel alanlar, durum grupları, belge kontrol listesi, kurallar | evet | 2-3 | [ ] |
-| 7 | Belge ve fotoğraf, albüm, kart ve toplu çıktılar | evet | 2 | [ ] |
+| 7 | Belge ve fotoğraf, albüm, kart ve toplu çıktılar (belge yordamları 007, fotoğraf arka planda sürüm önbellekli) | evet | 2 | [~] dal dilim-7-belge-foto, SQL kısmı SINANMADI |
 | 8 | İçe/dışa aktarma, bilgi talepleri, toplu düzenleme, mükerrer, veri sağlığı, imza föyü, takvim | evet | 3 | [ ] |
 | 9 | Yönetici ekranları (kullanıcı, log, denetim), kalan modüller | evet | 2 | [ ] |
 | 10 | `ozluk.db` → SQL taşıma aracı, doğrulama (sayı + hash), pilot, geri dönüş planı | evet | 2-3 | [ ] |
