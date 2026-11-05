@@ -3,6 +3,12 @@
 Biçim: dilim bazlı, en yeni üstte. Sürüm numarası `0.1.<Actions çalışma no>`.
 
 ## [Yayınlanmadı]
+### Dilim 6c — Özel alanlar (sunucuda sınanmadı)
+- `Sql/006_ozel_alanlar.sql`: `sp_alan_yaz` (EXECUTE AS OWNER; yalnızca `ek_<sayı>` adıyla `NVARCHAR(MAX)` sütun ekler; tanım güncelleme/pasife alma; en çok 60 alan; yalnızca tüm kurum kapsamlı yönetici). Kullanıcıya ALTER izni verilmez.
+- C# `AlanService`, komutlar `alanYukle`/`alanYaz`; personel okuma/yazma `ek_N` sütunlarını sunucudan dinamik okur (ad deseni `^ek_\d+$`, yalnızca var olan sütunlar).
+- Arayüz: alan ekleme sunucu-önce (kimlik sunucudan gelir, yerel sütun aynı adla açılır); güncelleme/pasife alma/sıralama yerel + kuyruk. Özel alanlar sekmesi açıldı. Tarih türü dahil tüm özel alanlar metin sütunudur (yyyy-MM-dd).
+- Otomatik yenileme parmak izi alan tanımlarını da kapsar.
+- Not: otomatik yenileme (önceki commit) 6b birleştirmesinden sonra eklendiği için bu dalla birlikte ana dala girer.
 ### Dilim 6b — Organizasyon düzenleme (sunucuda sınanmadı)
 - `Sql/005_organizasyon.sql`: `sp_org_yaz` (JSON işlem listesi: ekle/güncelle/sil/günlük, tek işlemde; ad tekrarı, kendi alt dalına taşıma, kapsamında kullanıcı olan düğümün silinmesi engellenir). Yalnızca tüm kurum kapsamlı yönetici; tabloya doğrudan izin yok.
 - C# `OrgService`, komut `orgYaz`.

@@ -113,11 +113,12 @@ public class PersonelService
             await using var cmd = new SqlCommand(
                 "SELECT COUNT(*), ISNULL(MAX(CAST(rv AS bigint)), 0), " +
                 "(SELECT COUNT(*) FROM dbo.organizasyon), " +
-                "(SELECT ISNULL(CHECKSUM_AGG(CHECKSUM(id, ad, ust_id, sira, ana_hesap, masraf_yeri)), 0) FROM dbo.organizasyon) " +
+                "(SELECT ISNULL(CHECKSUM_AGG(CHECKSUM(id, ad, ust_id, sira, ana_hesap, masraf_yeri)), 0) FROM dbo.organizasyon), " +
+                "(SELECT ISNULL(CHECKSUM_AGG(CHECKSUM(id, etiket, tur, secenekler, sekme, hassas, zorunlu, genis, aktif, sira)), 0) FROM dbo.alan_tanimlari) " +
                 "FROM dbo.personeller", cn);
             await using var r = await cmd.ExecuteReaderAsync();
             await r.ReadAsync();
-            return new { sayi = r.GetInt32(0), enYuksekRv = r.GetInt64(1), orgSayi = r.GetInt32(2), orgHash = r.GetInt32(3) };
+            return new { sayi = r.GetInt32(0), enYuksekRv = r.GetInt64(1), orgSayi = r.GetInt32(2), orgHash = r.GetInt32(3), alanHash = r.GetInt32(4) };
         }
         catch (SqlException e) when (KimlikService.Cevir(e) is { } oe) { throw oe; }
     }

@@ -94,6 +94,18 @@ with sync_playwright() as p:
     pg.evaluate('window.__ofail=true')
     pg.evaluate('try{__ozlukApp.ctx.org.add("Hata",null)}catch(e){}');pg.wait_for_timeout(1500)
     print('hata sonrasi org:',pg.evaluate('JSON.stringify(__ozlukApp.ctx.database.all("SELECT id,ad FROM organizasyon ORDER BY id"))'))
+    # --- özel alanlar (Dilim 6c)
+    pg.evaluate('__ozlukApp.ctx.access.role="yonetici"')
+    print('alan yuklendi:',pg.evaluate('JSON.stringify(__ozlukApp.ctx.cfields.list().map(d=>[d.id,d.etiket]))'),'| sutun:',pg.evaluate('__ozlukApp.ctx.database.all("PRAGMA table_info(personeller)").some(x=>x.name==="ek_3")'))
+    pg.evaluate('window.__posted=[]')
+    print('add ->',pg.evaluate('__ozlukApp.ctx.cfields.add({etiket:"Yeni Alan",tur:"text",sekme:7})'))
+    print('add gonderilen:',pg.evaluate('JSON.stringify(window.__posted.filter(m=>m.cmd==="alanYaz").map(m=>m.args.ops.map(o=>[o.t,o.etiket||o.metin])))'),'| yerel:',pg.evaluate('JSON.stringify(__ozlukApp.ctx.cfields.list().map(d=>d.id))'),pg.evaluate('__ozlukApp.ctx.database.all("PRAGMA table_info(personeller)").some(x=>x.name==="ek_10")'))
+    pg.evaluate('window.__posted=[]')
+    pg.evaluate('__ozlukApp.ctx.cfields.update(10,{etiket:"Yeni Alan 2",tur:"text",sekme:7})');pg.wait_for_timeout(1200)
+    pg.evaluate('__ozlukApp.ctx.cfields.setActive(10,false)');pg.wait_for_timeout(1200)
+    print('update/pasif:',pg.evaluate('JSON.stringify(window.__posted.filter(m=>m.cmd==="alanYaz").map(m=>m.args.ops.map(o=>[o.t,o.id,o.etiket||o.metin,o.aktif])))'))
+    pg.evaluate('window.__afail2=true')
+    print('yetkisiz add:',pg.evaluate('__ozlukApp.ctx.cfields.add({etiket:"Kacak",tur:"text",sekme:7}).then(()=>"olustu",e=>"hata: "+e.message)'),'| yerelde yok:',pg.evaluate('!__ozlukApp.ctx.cfields.list().some(d=>d.etiket==="Kacak")'))
     # --- otomatik yenileme: başkası organizasyonu değiştirdi
     pg.wait_for_timeout(21000)   # kendi yazımlarımızın izi tazelensin, ilk tur geçsin
     pg.evaluate('window.__oh=99;window.__posted=[]')

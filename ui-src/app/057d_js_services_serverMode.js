@@ -530,7 +530,7 @@ body.srv #banner,body.srv #b_connect,body.srv #b_backups,body.srv #pill,body.srv
       };
     }
     // Başkasının değişikliği: 20 sn'de bir sunucu parmak izine bakılır; kuyruk boş ve pencere açık değilse kendiliğinden yenilenir
-    _imza(f, ay) { return JSON.stringify([f.sayi, f.enYuksekRv, f.orgSayi, f.orgHash, ay]); }
+    _imza(f, ay) { return JSON.stringify([f.sayi, f.enYuksekRv, f.orgSayi, f.orgHash, f.alanHash, ay]); }
     async _tazeIz() {
       try {
         this.fp = await this.b.call("personelSurum");
