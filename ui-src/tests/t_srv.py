@@ -18,6 +18,8 @@ MOCK='''
  if(m.cmd==="personelYaz"){if(window.__fail)return E("cakisma","Kayıt başka biri tarafından değiştirilmiş");return R({sonuc:m.args.ops.filter(o=>o.t==="u").map(o=>({id:o.id,rv:"0000000000000AAA"})),guncellenen:1,silinen:0});}
  if(m.cmd==="ayarYukle")return R([["org_seviyeler","[\\"Daire\\"]",0],["tercihler","{\\"a\\":1}",1]]);
  if(m.cmd==="ayarYaz"){if(window.__afail)return E("yetki","Ortak ayarı yalnızca yönetici değiştirebilir.");return R({tamam:true})}
+ if(m.cmd==="alanYukle")return R([[3,"Mevcut Alan","text",null,7,0,0,0,1,1]]);
+ if(m.cmd==="alanYaz"){if(window.__afail2)return E("yetki","Özel alanları yalnızca tüm kurum kapsamlı yönetici değiştirebilir.");return R({harita:m.args.ops.filter(o=>o.t==="a").map((o,i)=>[0,10+i])})}
  if(m.cmd==="orgYaz"){if(window.__ofail)return E("dogrulama","Bu ad aynı üst düğümün altında zaten var.");return R({harita:m.args.ops.filter(o=>o.t==="a").map(o=>[o.tmp,o.tmp+100])})}
  if(m.cmd==="personelSurum")return R({sayi:2500,enYuksekRv:5});
  E("komut","bilinmiyor "+m.cmd)}}};})();

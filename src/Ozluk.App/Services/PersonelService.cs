@@ -6,7 +6,7 @@ namespace OzlukDemo;
 public class PersonelService
 {
     /// <summary>Arayüzdeki bellek tablosunun sütunları (foto ve satır sürümü hariç). İlk sütun id olmalıdır.</summary>
-    public static readonly string[] Kolonlar =
+    public static readonly string[] Temel =
     {
         "id", "sicil_no", "adi_soyadi", "bolum", "unvan", "dahili", "gsm_no", "tc_kimlik_no", "dogum_tarihi",
         "kan_grubu", "kronik_rahatsizlik", "pasaport_no", "pasaport_gs", "aktif_vize_drm", "medeni_durum",
@@ -15,6 +15,22 @@ public class PersonelService
         "bolume_baslama_tarihi", "asel_deneyimi", "kullanici_adi", "sap_ka", "internet_pc", "intranet_pc",
         "ayrilis_tarihi", "ayrilis_nedeni", "org_id",
     };
+
+    // Özel alanlar (ek_<id>) gerçek sütundur; sunucudaki sütun listesinden okunur (her çağrıda tazelenir)
+    private static readonly System.Text.RegularExpressions.Regex EkAd = new(@"^ek_\d{1,9}$", System.Text.RegularExpressions.RegexOptions.Compiled);
+    private static string[] _tum = Temel;
+    /// <summary>Temel sütunlar + özel alan sütunları (son okunan hâl).</summary>
+    public static string[] Kolonlar => _tum;
+    public static bool EkMi(string k) => EkAd.IsMatch(k);
+    public static void EkAyarla(IEnumerable<string> ek) => _tum = Temel.Concat(ek.Where(EkMi).Distinct()).ToArray();
+    public static async Task EkYenileAsync(SqlConnection cn, SqlTransaction? tx = null)
+    {
+        await using var c = new SqlCommand("SELECT name FROM sys.columns WHERE object_id = OBJECT_ID(N'dbo.personeller') AND name LIKE N'ek[_]%' ORDER BY column_id", cn, tx);
+        var l = new List<string>();
+        await using var r = await c.ExecuteReaderAsync();
+        while (await r.ReadAsync()) l.Add(r.GetString(0));
+        EkAyarla(l);
+    }
 
     public const int EnFazlaSayfa = 2000;
 
@@ -27,8 +43,8 @@ public class PersonelService
 
     public static int Sinirla(int adet) => adet < 1 ? 1000 : Math.Min(adet, EnFazlaSayfa);
 
-    public static string SayfaSql() =>
-        "SELECT TOP (@n) " + string.Join(", ", Kolonlar) + ", " + RvHex("rv") + " AS rv_hex FROM dbo.personeller WHERE id > @son ORDER BY id";
+    public static string SayfaSql(string[]? kolonlar = null) =>
+        "SELECT TOP (@n) " + string.Join(", ", kolonlar ?? Kolonlar) + ", " + RvHex("rv") + " AS rv_hex FROM dbo.personeller WHERE id > @son ORDER BY id";
 
     /// <summary>SQL değerini arayüzün (SQLite) beklediği biçime çevirir: tarih yyyy-MM-dd metni, bit 0/1, NULL null.</summary>
     public static object? Deger(object? v) => v switch
@@ -46,7 +62,9 @@ public class PersonelService
         try
         {
             await using var cn = await _sql.OpenAsync();
-            await using var cmd = new SqlCommand(SayfaSql(), cn);
+            await EkYenileAsync(cn);
+            var kol = Kolonlar;
+            await using var cmd = new SqlCommand(SayfaSql(kol), cn);
             cmd.Parameters.AddWithValue("@n", n);
             cmd.Parameters.AddWithValue("@son", sonId);
             await using var r = await cmd.ExecuteReaderAsync();
@@ -55,13 +73,13 @@ public class PersonelService
             var son = sonId;
             while (await r.ReadAsync())
             {
-                var s = new object?[Kolonlar.Length];
+                var s = new object?[kol.Length];
                 for (var i = 0; i < s.Length; i++) s[i] = Deger(r.GetValue(i));
                 satirlar.Add(s);
-                rvler.Add(r.GetString(Kolonlar.Length));
+                rvler.Add(r.GetString(kol.Length));
                 son = Convert.ToInt32(s[0]);
             }
-            return new { kolonlar = Kolonlar, satirlar, rvler, son, bitti = satirlar.Count < n };
+            return new { kolonlar = kol, satirlar, rvler, son, bitti = satirlar.Count < n };
         }
         catch (SqlException e) when (KimlikService.Cevir(e) is { } oe) { throw oe; }
     }

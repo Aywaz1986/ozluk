@@ -15,6 +15,7 @@ public class YazmaService
     public YazmaService(SqlService sql) { _sql = sql; }
 
     public static bool GecerliKolon(string k) => k != "id" && Array.IndexOf(PersonelService.Kolonlar, k) >= 0;
+    private static async Task EkYenile(SqlConnection cn) => await PersonelService.EkYenileAsync(cn);
 
     /// <summary>JSON değerini kolon türüne çevirir: boş metin NULL olur; tarih yyyy-MM-dd; tamsayı.</summary>
     public static object? Cevir(string kolon, JsonElement v)
@@ -58,8 +59,6 @@ public class YazmaService
         _ => KimlikService.Cevir(e),
     };
 
-    private static string KolonListesi => string.Join(", ", PersonelService.Kolonlar);
-
     private static (Dictionary<string, object?> deger, Dictionary<string, string> etiket) Oku(JsonElement alanlar)
     {
         var d = new Dictionary<string, object?>();
@@ -98,12 +97,13 @@ public class YazmaService
     /// <summary>Yeni kayıt; dönüş: sunucudaki kimlik ve satır sürümü.</summary>
     public async Task<object> EkleAsync(JsonElement alanlar, string? fotoB64 = null)
     {
-        var (d, _) = Oku(alanlar);
-        if (Metin(d.GetValueOrDefault("sicil_no")) == "" || Metin(d.GetValueOrDefault("adi_soyadi")) == "")
-            throw new OzlukException("dogrulama", "Sicil no ve ad soyad zorunludur.");
         try
         {
             await using var cn = await _sql.OpenAsync();
+            await EkYenile(cn);
+            var (d, _) = Oku(alanlar);
+            if (Metin(d.GetValueOrDefault("sicil_no")) == "" || Metin(d.GetValueOrDefault("adi_soyadi")) == "")
+                throw new OzlukException("dogrulama", "Sicil no ve ad soyad zorunludur.");
             await using var tx = (SqlTransaction)await cn.BeginTransactionAsync();
             var kol = d.Keys.ToList();
             var foto = string.IsNullOrEmpty(fotoB64) ? null : Convert.FromBase64String(fotoB64);
@@ -133,6 +133,8 @@ public class YazmaService
         try
         {
             await using var cn = await _sql.OpenAsync();
+            await EkYenile(cn);
+            var kols = PersonelService.Kolonlar;
             await using var tx = (SqlTransaction)await cn.BeginTransactionAsync();
             foreach (var op in ops.EnumerateArray())
             {
@@ -145,14 +147,14 @@ public class YazmaService
                 Dictionary<string, object?> eski = new();
                 string eskiRv;
                 await using (var q = new SqlCommand(
-                    $"SELECT {KolonListesi}, {PersonelService.RvHex("rv")} FROM dbo.personeller WITH (UPDLOCK, ROWLOCK) WHERE id = @id", cn, tx))
+                    $"SELECT {string.Join(", ", kols)}, {PersonelService.RvHex("rv")} FROM dbo.personeller WITH (UPDLOCK, ROWLOCK) WHERE id = @id", cn, tx))
                 {
                     q.Parameters.AddWithValue("@id", id);
                     await using var r = await q.ExecuteReaderAsync();
                     if (!await r.ReadAsync())
                         throw new OzlukException("cakisma", $"Kayıt bulunamadı veya kapsamınız dışında (id {id}); başka biri silmiş olabilir.");
-                    for (var i = 0; i < PersonelService.Kolonlar.Length; i++) eski[PersonelService.Kolonlar[i]] = r.IsDBNull(i) ? null : r.GetValue(i);
-                    eskiRv = r.GetString(PersonelService.Kolonlar.Length);
+                    for (var i = 0; i < kols.Length; i++) eski[kols[i]] = r.IsDBNull(i) ? null : r.GetValue(i);
+                    eskiRv = r.GetString(kols.Length);
                 }
                 if (!string.Equals(eskiRv, Convert.ToHexString(rv), StringComparison.OrdinalIgnoreCase))
                     throw new OzlukException("cakisma", $"{Metin(eski["sicil_no"])} {Metin(eski["adi_soyadi"])} kaydı başka biri tarafından değiştirilmiş. Liste yenilendi; işleminizi tekrarlayın.");
