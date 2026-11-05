@@ -3,6 +3,9 @@
 Biçim: dilim bazlı, en yeni üstte. Sürüm numarası `0.1.<Actions çalışma no>`.
 
 ## [Yayınlanmadı]
+### Dilim 8b — Mükerrer birleştirme (sunucuda sınanmadı)
+- `Sql/008_birlestirme.sql`: `sp_belge_tasi` (yalnızca yönetici; belgeleri kaynak kayıttan ana kayda taşır, geçmiş + günlük). `BelgeService.TasiAsync`, komut `belgeTasi`.
+- Arayüz: birleştirmede önce belgeler taşınır, sonra diğer kayıtların silinmesi ve ana kaydın güncellenmesi tek işlemde gider (mevcut yazma hattı, satır sürümü). "Mükerrer değil" işaretleme yalnızca yönetici (ortak ayar). Toplu düzenleme zaten Dilim 5'te çalışıyor.
 ### Dilim 8a — İçe/dışa aktarma (sunucuda sınanmadı)
 - Şema değişikliği yok. C#: `YazmaService.EkleTopluAsync` (içe aktarmada yeni kayıtlar 50'şerli parçalar hâlinde, her parça tek işlem; geçmiş "ekleme (içe aktarma)"), `GunlukYazAsync` (beyaz liste). Komutlar `personelEkleToplu`, `gunlukYaz`.
 - Arayüz: içe aktarma sunucu-önce (yeni birimler önce oluşturulur, güncellemeler mevcut yazma hattından rv ile, yeni kayıtlar toplu); hata olan parça yazılmaz, önceki parçalar kalır. Dışa aktarma ve içe aktarma özeti sunucu günlüğüne de yazılır. SQLite dışa aktarma sunucu modunda kapalı; eski `ozluk.db` içe aktarma açık (Dilim 10 aktarım yolu). Yönetici ve düzenleyici `import` iznini alır.

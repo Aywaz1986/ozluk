@@ -64,8 +64,8 @@
       const yok = (ad, dilim) => () => { throw new Error(`${ad} sunucu modunda henüz kullanılamıyor (${dilim})`); };
       if (docs) this._belgeBagla(docs);
       this._aktarBagla();
-      for (const [o, m, ad, d] of [[repo, "mergeRecords", "Kayıt birleştirme", "Dilim 9"], [repo, "dupIgnore", "Mükerrer işaretleme", "Dilim 9"],
-        [requests, "create", "Bilgi talebi", "Dilim 8"], [requests, "remind", "Bilgi talebi", "Dilim 8"], [requests, "resend", "Bilgi talebi", "Dilim 8"],
+      this._birlestirBagla();
+      for (const [o, m, ad, d] of [[requests, "create", "Bilgi talebi", "Dilim 8"], [requests, "remind", "Bilgi talebi", "Dilim 8"], [requests, "resend", "Bilgi talebi", "Dilim 8"],
         [requests, "cancel", "Bilgi talebi", "Dilim 8"], [requests, "saveReply", "Bilgi talebi", "Dilim 8"], [infoForm, "apply", "Bilgi talebi", "Dilim 8"]]) {
         if (o && typeof o[m] === "function") o[m] = yok(ad, d);
       }
@@ -112,6 +112,26 @@
       this._status();
       clearTimeout(this._t);
       this._t = setTimeout(() => this.flush(), 300);
+    }
+    // ---- Mükerrer birleştirme: belgeler sunucuda taşınır, sonra silme + ana kayıt güncellemesi tek işlemde (mevcut yazma hattı)
+    _birlestirBagla() {
+      const srv = this, { repo, access } = this.ctx;
+      if (repo._srvMerge) return;
+      repo._srvMerge = true;
+      const mr = repo.mergeRecords.bind(repo), di = repo.dupIgnore.bind(repo);
+      repo.mergeRecords = async (mainId, otherIds, values, photo) => {
+        access.require("delete");
+        access.require("edit");
+        await srv.flush();
+        for (const o of otherIds) await srv.b.call("belgeTasi", { kaynak: Number(o), hedef: Number(mainId) });
+        const r = mr(mainId, otherIds, values, photo);
+        await srv.flush();
+        return r;
+      };
+      repo.dupIgnore = (key) => {
+        access.require("admin");   // ortak ayar: yalnızca yönetici yazabilir
+        return di(key);
+      };
     }
     // ---- Günlük ve aktarma: istemcide olup sunucunun görmediği işlemler sunucu günlüğüne yazılır; içe aktarma sunucu-önce
     _aktarBagla() {

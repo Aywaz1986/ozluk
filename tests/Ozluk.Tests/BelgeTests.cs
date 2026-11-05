@@ -57,3 +57,26 @@ public class BelgeTests
         Assert.Equal(5, System.Text.RegularExpressions.Regex.Matches(s.Metin, @"GRANT EXECUTE ON dbo\.sp_belge_").Count);
     }
 }
+
+public class BirlestirmeTests
+{
+    [Theory]
+    [InlineData(0, 1)]
+    [InlineData(1, 0)]
+    [InlineData(3, 3)]
+    public async Task Tasi_gecersiz_kimligi_reddeder(int k, int h)
+    {
+        var e = await Assert.ThrowsAsync<OzlukException>(() => new BelgeService(null!).TasiAsync(k, h));
+        Assert.Equal("dogrulama", e.Code);
+    }
+
+    [Fact]
+    public void Birlestirme_betigi_yalniz_yonetici_ve_dogrudan_izin_yok()
+    {
+        var s = Migrator.Scripts().Single(x => x.Surum == 8);
+        Assert.Equal("birlestirme", s.Ad);
+        Assert.Contains("rol = N'yonetici'", s.Metin);
+        Assert.Contains("WITH EXECUTE AS OWNER", s.Metin);
+        Assert.DoesNotContain("GRANT UPDATE", s.Metin);
+    }
+}

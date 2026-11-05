@@ -93,6 +93,21 @@ public class BelgeService
         catch (SqlException e) when (YazmaService.SqlHata(e) is { } oe) { throw oe; }
     }
 
+    /// <summary>Mükerrer birleştirme: kaynak kaydın belgelerini hedef kayda taşır. Dönüş: taşınan belge sayısı.</summary>
+    public async Task<int> TasiAsync(int kaynak, int hedef)
+    {
+        if (kaynak <= 0 || hedef <= 0 || kaynak == hedef) throw new OzlukException("dogrulama", "Geçersiz kayıt kimliği.");
+        try
+        {
+            await using var cn = await _sql.OpenAsync();
+            await using var c = new SqlCommand("dbo.sp_belge_tasi", cn) { CommandType = System.Data.CommandType.StoredProcedure };
+            c.Parameters.AddWithValue("@kaynak", kaynak);
+            c.Parameters.AddWithValue("@hedef", hedef);
+            return Convert.ToInt32(await c.ExecuteScalarAsync());
+        }
+        catch (SqlException e) when (YazmaService.SqlHata(e) is { } oe) { throw oe; }
+    }
+
     public async Task TurDegistirAsync(string eski, string yeni)
     {
         try

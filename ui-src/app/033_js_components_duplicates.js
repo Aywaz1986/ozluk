@@ -94,7 +94,7 @@
       const photo = repo.getPhoto(main.id) ? void 0 : others.map((o) => repo.getPhoto(o.id)).find(Boolean) || void 0;
       const r = await confirmDialog({ title: "Birleştirmeyi onayla", message: `<p><b>${esc(main.sicil_no)} ${esc(main.adi_soyadi)}</b> ana kayıt olarak kalacak.</p><p>Silinecek kayıtlar: ${others.map((o) => `<b>${esc(o.sicil_no)} ${esc(o.adi_soyadi)}</b>`).join(", ")}</p>`, buttons: [{ id: "go", label: "Birleştir", kind: "danger" }, { id: null, label: "Vazgeç" }] });
       if (r !== "go") return;
-      repo.mergeRecords(main.id, others.map((o) => o.id), values, photo);
+      await repo.mergeRecords(main.id, others.map((o) => o.id), values, photo);
       toast("Kayıtlar birleştirildi");
       this.cur = null;
       this.reload();

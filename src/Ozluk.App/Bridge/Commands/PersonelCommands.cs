@@ -22,6 +22,7 @@ public static class PersonelCommands
                 a.TryGetProperty("ilgili", out var i) && i.ValueKind == System.Text.Json.JsonValueKind.Number ? i.GetInt32() : null);
             return new { tamam = true };
         });
+        r.Register("belgeTasi", async (st, a) => new { tasinan = await new BelgeService(st.RequireSql).TasiAsync(Args.I(a, "kaynak"), Args.I(a, "hedef")) });
         r.Register("belgeMeta", async (st, a) => await new BelgeService(st.RequireSql).MetaAsync(Args.I(a, "son"), Args.I(a, "adet")));
         r.Register("belgeVeri", async (st, a) => await new BelgeService(st.RequireSql).VeriAsync(Args.I(a, "id")));
         r.Register("belgeEkle", async (st, a) => await new BelgeService(st.RequireSql).EkleAsync(Args.I(a, "pid"),
