@@ -18,6 +18,8 @@ MOCK='''
  if(m.cmd==="personelYaz"){if(window.__fail)return E("cakisma","Kayıt başka biri tarafından değiştirilmiş");return R({sonuc:m.args.ops.filter(o=>o.t==="u").map(o=>({id:o.id,rv:"0000000000000AAA"})),guncellenen:1,silinen:0});}
  if(m.cmd==="ayarYukle")return R([["org_seviyeler","[\\"Daire\\"]",0],["tercihler","{\\"a\\":1}",1]]);
  if(m.cmd==="ayarYaz"){if(window.__afail)return E("yetki","Ortak ayarı yalnızca yönetici değiştirebilir.");return R({tamam:true})}
+ if(m.cmd==="personelEkleToplu"){window.__ti=(window.__ti||0)+1;if(window.__tfail)return E("dogrulama","Kayıt 3 (S-1 Ad): Bu sicil no veya TC kimlik no başka bir kayıtta zaten var.");return R({sonuc:m.args.kayitlar.map((k,i)=>({id:20000+window.__ti*100+i,rv:"00000000000000AA"}))})}
+ if(m.cmd==="gunlukYaz"){window.__gy=(window.__gy||[]).concat([m.args.tur]);return R({tamam:true})}
  if(m.cmd==="belgeMeta")return R({satirlar:[[1,5,"Diploma","Lisans","l.pdf","application/pdf",100,100,"2026-01-01 10:00","ASELSAN-x"]],son:1,bitti:true});
  if(m.cmd==="belgeVeri"){if(window.__bfail)return E("yetki","Belge içeriğini görme yetkiniz yok.");return R({veri:"JVBERg==",mime:"application/pdf",ad:"l.pdf",baslik:"Lisans"})}
  if(m.cmd==="belgeEkle")return R({id:77,tarih:"2026-11-05 12:00",yukleyen:"ASELSAN-x",boyut:12});
@@ -127,6 +129,19 @@ with sync_playwright() as p:
     pg.evaluate('window.__bfail=false;window.__fy=0')
     pg.evaluate('__ozlukApp.ctx.repo.srv.reload(()=>{})');pg.wait_for_timeout(2500)
     print('yenileme sonrasi foto korundu:',pg.evaluate('Array.from(__ozlukApp.ctx.repo.getPhoto(5)||[]).length'),'| tekrar fotoYukle:',pg.evaluate('window.__fy||0'))
+    # --- içe aktarma + günlük (Dilim 8a)
+    pg.evaluate('__ozlukApp.ctx.access.role="yonetici";window.__posted=[];window.__ti=0;window.__gy=[]')
+    r=pg.evaluate('''(async()=>{const recs=[];for(let i=0;i<120;i++)recs.push({status:"yeni",data:{sicil_no:"IM"+i,adi_soyadi:"Aktarma "+i},org:null});
+      recs.push({status:"guncelle",id:7,data:{unvan:"Aktarilan Unvan",bolum:"Yeni Bolum"}});recs.push({status:"atla"});recs.push({status:"hata"});
+      let son=0;const s=await __ozlukApp.ctx.repo.importRecords(recs,{onProgress:(i,n)=>{son=i}});
+      return JSON.stringify([s,son,__ozlukApp.ctx.database.get("SELECT COUNT(*) c FROM personeller WHERE sicil_no LIKE 'IM%'").c,__ozlukApp.ctx.database.get("SELECT unvan FROM personeller WHERE id=7").unvan])})()''')
+    print('iceaktar:',r,'| toplu cagri:',pg.evaluate('window.__ti'))
+    pg.wait_for_timeout(800)
+    print('guncelle gonderildi:',pg.evaluate('JSON.stringify(window.__posted.map(m=>[m.cmd,(m.args.ops||[]).map(o=>[o.id,o.islem,Object.keys(o.alanlar||{})])]))'),'| gunluk:',pg.evaluate('JSON.stringify(window.__gy)'))
+    pg.evaluate('window.__tfail=true')
+    print('hatali toplu:',pg.evaluate('__ozlukApp.ctx.repo.importRecords([{status:"yeni",data:{sicil_no:"X",adi_soyadi:"Y"},org:null}]).then(()=>"ok",e=>"hata: "+e.message)'),'| yerelde yok:',pg.evaluate('__ozlukApp.ctx.database.get("SELECT COUNT(*) c FROM personeller WHERE sicil_no=\'X\'").c'))
+    pg.evaluate('window.__tfail=false')
+    print('sqlite disa aktarma:',pg.evaluate('(()=>{try{__ozlukApp.ctx.exporter.run({format:"sqlite"});return "acildi"}catch(e){return e.message}})()'))
     # --- otomatik yenileme: başkası organizasyonu değiştirdi
     pg.wait_for_timeout(21000)   # kendi yazımlarımızın izi tazelensin, ilk tur geçsin
     pg.evaluate('window.__oh=99;window.__posted=[]')

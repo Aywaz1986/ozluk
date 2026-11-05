@@ -124,6 +124,71 @@ public class YazmaService
         catch (SqlException e) when (SqlHata(e) is { } oe) { throw oe; }
     }
 
+
+    public const int EnCokTopluEkle = 200;
+
+    /// <summary>İçe aktarma: birden çok yeni kayıt tek işlemde (biri hatalıysa hiçbiri yazılmaz). Her kayıt: {alanlar, foto?}. Dönüş: sırayla {id, rv}.</summary>
+    public async Task<object> EkleTopluAsync(JsonElement kayitlar)
+    {
+        if (kayitlar.ValueKind != JsonValueKind.Array) throw new OzlukException("dogrulama", "kayitlar dizi olmalı.");
+        if (kayitlar.GetArrayLength() > EnCokTopluEkle) throw new OzlukException("dogrulama", $"Tek seferde en çok {EnCokTopluEkle} kayıt.");
+        var sonuc = new List<object>();
+        if (kayitlar.GetArrayLength() == 0) return new { sonuc };
+        var no = 0; string kimlik = "";
+        try
+        {
+            await using var cn = await _sql.OpenAsync();
+            await EkYenile(cn);
+            await using var tx = (SqlTransaction)await cn.BeginTransactionAsync();
+            foreach (var k in kayitlar.EnumerateArray())
+            {
+                no++;
+                var (d, _) = Oku(k.GetProperty("alanlar"));
+                kimlik = $"{Metin(d.GetValueOrDefault("sicil_no"))} {Metin(d.GetValueOrDefault("adi_soyadi"))}".Trim();
+                if (Metin(d.GetValueOrDefault("sicil_no")) == "" || Metin(d.GetValueOrDefault("adi_soyadi")) == "")
+                    throw new OzlukException("dogrulama", $"Kayıt {no}: sicil no ve ad soyad zorunludur.");
+                var fotoB64 = k.TryGetProperty("foto", out var fv) && fv.ValueKind == JsonValueKind.String ? fv.GetString() : null;
+                var foto = string.IsNullOrEmpty(fotoB64) ? null : Convert.FromBase64String(fotoB64);
+                var kol = d.Keys.ToList();
+                var kolSql = string.Join(", ", kol) + (foto is null ? "" : ", foto");
+                var degSql = string.Join(", ", kol.Select((_, i) => "@p" + i)) + (foto is null ? "" : ", @foto");
+                await using var c = new SqlCommand(
+                    $"INSERT dbo.personeller ({kolSql}) OUTPUT inserted.id, {PersonelService.RvHex("inserted.rv")} VALUES ({degSql})", cn, tx);
+                for (var i = 0; i < kol.Count; i++) Ekle(c, "@p" + i, d[kol[i]]);
+                if (foto is not null) c.Parameters.Add("@foto", System.Data.SqlDbType.VarBinary, -1).Value = foto;
+                int id; string rv;
+                await using (var r = await c.ExecuteReaderAsync()) { await r.ReadAsync(); id = r.GetInt32(0); rv = r.GetString(1); }
+                await Gecmis(cn, tx, id, Metin(d["sicil_no"]), Metin(d["adi_soyadi"]), "ekleme (içe aktarma)", "(kayıt oluşturuldu)", null, null, null);
+                sonuc.Add(new { id, rv });
+            }
+            await Gunluk(cn, tx, "İçe aktarma (parça)", $"{sonuc.Count} yeni kayıt", null);
+            await tx.CommitAsync();
+            return new { sonuc };
+        }
+        catch (FormatException) { throw new OzlukException("dogrulama", $"Kayıt {no} ({kimlik}): fotoğraf verisi bozuk."); }
+        catch (SqlException e) when (SqlHata(e) is { } oe)
+        {
+            throw new OzlukException(oe.Code, $"Kayıt {no} ({kimlik}): {oe.Message}");
+        }
+    }
+
+    /// <summary>İstemci kaynaklı günlük kaydı (dışa aktarma, içe aktarma özeti gibi sunucunun görmediği işlemler). Yalnızca beyaz listedeki türler.</summary>
+    public static readonly string[] IzinliGunlukTurleri = { "Dışa aktarma", "İçe aktarma", "Mükerrer", "Birleştirme", "Erişim" };
+
+    public async Task GunlukYazAsync(string tur, string aciklama, int? ilgili)
+    {
+        if (Array.IndexOf(IzinliGunlukTurleri, tur) < 0) throw new OzlukException("dogrulama", "Bu günlük türü istemciden yazılamaz.");
+        if (aciklama.Length > 4000) aciklama = aciklama[..4000];
+        try
+        {
+            await using var cn = await _sql.OpenAsync();
+            await using var c = new SqlCommand("INSERT dbo.islem_log(islem_turu, aciklama, ilgili_kayit_id) VALUES (@t, @a, @i)", cn);
+            Ekle(c, "@t", tur); Ekle(c, "@a", aciklama); Ekle(c, "@i", ilgili);
+            await c.ExecuteNonQueryAsync();
+        }
+        catch (SqlException e) when (SqlHata(e) is { } oe) { throw oe; }
+    }
+
     /// <summary>Toplu işlem tek işlemde: güncelleme (t=u) ve silme (t=d). Satır sürümü uyuşmazsa hepsi geri alınır ("cakisma").</summary>
     public async Task<object> YazAsync(JsonElement ops, string etiket)
     {

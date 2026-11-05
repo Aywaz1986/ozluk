@@ -30,6 +30,8 @@ Ayrıntı: [`docs/PLAN.md`](docs/PLAN.md). Değişiklik geçmişi: [`CHANGELOG.m
 | 6b | (yukarıda) | sınandı, birleşti |
 | 6c | Özel alanlar (gerçek sütun `ek_N`) | yazıldı, **SQL'de sınanmadı** |
 | 7 | Belge, fotoğraf, albüm, çıktılar | yazıldı, **SQL'de sınanmadı** |
+| 8a | İçe/dışa aktarma (Excel, CSV, SQLite dosyası), sunucu günlüğü | yazıldı, **SQL'de sınanmadı** |
+| 8b / 8c | Toplu işlem + mükerrer birleştirme / bilgi talepleri | bekliyor |
 | 8 | İçe/dışa aktarma, bilgi talepleri, toplu işlemler | bekliyor |
 | 9 | Yönetici ekranları, kalan modüller | bekliyor |
 | 10 | `ozluk.db` taşıma, pilot, canlıya geçiş | bekliyor |
