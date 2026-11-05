@@ -26,7 +26,7 @@
   };
   // Dilim 5: personel yazma (ekle/düzenle/sil/toplu) açık; içe aktarma, yedek, organizasyon, yönetim, belge, talep henüz kapalı
   var SRV_PERMS = {
-    yonetici: /* @__PURE__ */ new Set(["reveal", "exportSensitive", "export", "bulkout", "album", "log", "edit", "delete", "bulk", "admin"]),
+    yonetici: /* @__PURE__ */ new Set(["reveal", "exportSensitive", "export", "bulkout", "album", "log", "edit", "delete", "bulk", "admin", "org"]),
     duzenleyici: /* @__PURE__ */ new Set(["reveal", "export", "bulkout", "album", "log", "edit", "bulk"]),
     goruntuleyici: /* @__PURE__ */ new Set(["export", "bulkout", "album", "log"])
   };
@@ -43,6 +43,7 @@
       this.timer = 0;
       this.rv = new Map();
       this.ay = new Map();   // sunucudaki ayar anahtarı -> kisisel mi
+      this.orgYeni = new Set();   // henüz sunucuda doğrulanmamış yerel düğüm kimlikleri
       this.aq = new Map();   // bekleyen ayar yazımları: anahtar -> {deger}
       this.q = [];
       this.sending = null;
@@ -55,6 +56,7 @@
       this._ayarYakala();
       const { repo, docs, requests, infoForm } = this.ctx;
       repo.srv = this;
+      if (this.ctx.org) this.ctx.org.srv = this;
       repo.onUpdated = (id, old, islem, sebep, photo) => this._touched(id, old, islem, sebep, photo);
       repo.onRemoved = (id) => this._removed(id);
       const yok = (ad, dilim) => () => { throw new Error(`${ad} sunucu modunda henüz kullanılamıyor (${dilim})`); };
@@ -102,6 +104,89 @@
       this._status();
       clearTimeout(this._t);
       this._t = setTimeout(() => this.flush(), 300);
+    }
+    // ---- Organizasyon: yerel değişiklik farkı -> sunucu işlemleri
+    orgSnap() {
+      const d = this.ctx.database;
+      return {
+        o: new Map(d.all("SELECT id,ad,ust_id,sira,ana_hesap,masraf_yeri FROM organizasyon").map((r) => [r.id, r])),
+        p: new Map(d.all("SELECT id,org_id,bolum,ana_hesap,masraf_yeri FROM personeller").map((r) => [r.id, r]))
+      };
+    }
+    orgDiff(b, logs, isl) {
+      const a = this.orgSnap(), cmp = (x, y) => String(x ?? "") !== String(y ?? "");
+      const yeni = (id) => this.orgYeni.has(id);
+      const ekle = [...a.o.values()].filter((r) => !b.o.has(r.id));
+      const ops = [], isaretli = new Set();
+      for (const r of ekle) this.orgYeni.add(r.id);
+      let guard = 0;
+      while (ekle.some((r) => !isaretli.has(r.id)) && guard++ < 100) {
+        for (const r of ekle) {
+          if (isaretli.has(r.id)) continue;
+          if (r.ust_id != null && ekle.some((x) => x.id === r.ust_id) && !isaretli.has(r.ust_id)) continue;
+          ops.push({ t: "a", tmp: r.id, ad: r.ad, ust: r.ust_id, ust_yeni: r.ust_id != null && yeni(r.ust_id), sira: r.sira, ana: r.ana_hesap, masraf: r.masraf_yeri });
+          isaretli.add(r.id);
+        }
+      }
+      for (const r of a.o.values()) {
+        const o = b.o.get(r.id);
+        if (!o) continue;
+        if (cmp(o.ad, r.ad) || cmp(o.ust_id, r.ust_id) || cmp(o.sira, r.sira) || cmp(o.ana_hesap, r.ana_hesap) || cmp(o.masraf_yeri, r.masraf_yeri))
+          ops.push({ t: "u", id: r.id, id_yeni: yeni(r.id), ad: r.ad, ust: r.ust_id, ust_yeni: r.ust_id != null && yeni(r.ust_id), sira: r.sira, ana: r.ana_hesap, masraf: r.masraf_yeri });
+      }
+      for (const m of logs) ops.push({ t: "l", metin: m });
+      if (ops.length) this._enqueue({ t: "o", ops });
+      // personel alanları (bölüm metni, birim, ana hesap, masraf yeri)
+      for (const [id, n] of a.p) {
+        const o = b.p.get(id);
+        if (!o) continue;
+        const alanlar = {};
+        for (const k of ["org_id", "bolum", "ana_hesap", "masraf_yeri"])
+          if (cmp(o[k], n[k])) alanlar[k] = { v: n[k] ?? null, l: FIELD_MAP[k]?.l || k };
+        if (Object.keys(alanlar).length) this._enqueue({ t: "u", id, alanlar, islem: isl.get(id) || "organizasyon" });
+      }
+      // silinen düğümler: çocuklar önce
+      const sil = [...b.o.values()].filter((r) => !a.o.has(r.id));
+      const derin = (r) => { let n = 0, c = r; while (c && c.ust_id != null && n < 50) { c = b.o.get(c.ust_id); n++; } return n; };
+      sil.sort((x, y) => derin(y) - derin(x));
+      const dops = sil.map((r) => ({ t: "d", id: r.id, id_yeni: yeni(r.id) }));
+      for (const r of sil) this.orgYeni.delete(r.id);
+      if (dops.length) this._enqueue({ t: "o", ops: dops });
+    }
+    // Sunucunun verdiği gerçek kimlikleri yerel tabloya, kuyruktaki işlemlere ve önbelleğe uygular
+    _orgHarita(h) {
+      const m = new Map((h || []).map(([t, g]) => [t, g]));
+      for (const t of m.keys()) this.orgYeni.delete(t);
+      const diff = [...m].filter(([t, g]) => t !== g);
+      if (!diff.length) return;
+      const { database: d, org, bus } = this.ctx;
+      d.begin();
+      try {
+        for (const [t] of diff) {
+          d.db.run("UPDATE organizasyon SET id=-id WHERE id=?", [t]);
+          d.db.run("UPDATE organizasyon SET ust_id=-ust_id WHERE ust_id=?", [t]);
+          d.db.run("UPDATE personeller SET org_id=-org_id WHERE org_id=?", [t]);
+        }
+        for (const [t, g] of diff) {
+          d.db.run("UPDATE organizasyon SET id=? WHERE id=?", [g, -t]);
+          d.db.run("UPDATE organizasyon SET ust_id=? WHERE ust_id=?", [g, -t]);
+          d.db.run("UPDATE personeller SET org_id=? WHERE org_id=?", [g, -t]);
+        }
+        d.commit();
+      } catch (e) {
+        d.rollback();
+        throw e;
+      }
+      const f = (x) => (m.has(x) ? m.get(x) : x);
+      for (const o of this.q) {
+        if (o.t === "u" && o.alanlar?.org_id && m.has(Number(o.alanlar.org_id.v))) o.alanlar.org_id.v = f(Number(o.alanlar.org_id.v));
+        if (o.t === "o") for (const x of o.ops) {
+          if (x.id_yeni && m.has(x.id)) { x.id = f(x.id); x.id_yeni = false; }
+          if (x.ust_yeni && m.has(x.ust)) { x.ust = f(x.ust); x.ust_yeni = false; }
+        }
+      }
+      org.dirty = true;
+      bus.emit("db:changed", {});
     }
     // Ayarlar: yerel tabloya yazılanı yakala, sunucuya anahtar başına son değeri gönder
     _ayarYerel(k) {
@@ -168,7 +253,24 @@
       if (!this.q.length) return Promise.resolve();
       this.sending = (async () => {
         while (this.q.length) {
-          const batch = this.q.splice(0, this.q.length);
+          if (this.q[0].t === "o") {
+            let n = 0;
+            while (n < this.q.length && this.q[n].t === "o") n++;
+            const ob = this.q.splice(0, n);
+            try {
+              const r = await this.b.call("orgYaz", { ops: ob.flatMap((o) => o.ops) });
+              this._orgHarita(r.harita);
+              continue;
+            } catch (e) {
+              this.q.length = 0;
+              toast("Organizasyon sunucuya kaydedilemedi, yerel değişiklik geri alındı: " + (e.message || e), "err");
+              try { await this._load(); } catch (e2) { toast("Yenileme başarısız: " + (e2.message || e2), "err"); }
+              break;
+            }
+          }
+          let pn = 0;
+          while (pn < this.q.length && this.q[pn].t !== "o") pn++;
+          const batch = this.q.splice(0, pn);
           const ops = batch.map((o) => ({ ...o, id: Number(o.id), rv: this.rv.get(Number(o.id)) || "" }));
           const eksik = ops.filter((o) => !/^[0-9A-Fa-f]{16}$/.test(o.rv)).map((o) => o.id);
           if (eksik.length) {
@@ -227,7 +329,7 @@
 #srvBar b{color:#5eead4}#srvBar button{background:#334155;color:#fff;border:0;border-radius:999px;padding:2px 10px;cursor:pointer;font-size:12px}
 #srvBar.yeni button{background:#f59e0b;color:#111}
 #srvBar.bekle{background:#92400e}
-body.srv #banner,body.srv #b_connect,body.srv #b_backups,body.srv #pill,body.srv [data-act=infoReq],body.srv [data-act=reqProcess],body.srv [data-act=reqRemind],body.srv .stabbtn[data-st=guv],body.srv .stabbtn[data-st=alan],body.srv .stabbtn[data-st=talep],body.srv .stabbtn[data-st=veri],body.srv .stabbtn[data-st=org]{display:none!important}
+body.srv #banner,body.srv #b_connect,body.srv #b_backups,body.srv #pill,body.srv [data-act=infoReq],body.srv [data-act=reqProcess],body.srv [data-act=reqRemind],body.srv .stabbtn[data-st=guv],body.srv .stabbtn[data-st=alan],body.srv .stabbtn[data-st=talep],body.srv .stabbtn[data-st=veri]{display:none!important}
 </style>`);
     }
     async open(mesaj = "") {
@@ -287,6 +389,7 @@ body.srv #banner,body.srv #b_connect,body.srv #b_backups,body.srv #pill,body.srv
     async _load(info = (t) => { const i = document.getElementById("srvI"); if (i) i.textContent = t; }) {
       const { database, bus, store, access } = this.ctx;
       this.q.length = 0;
+      this.orgYeni = new Set();
       this.rv = new Map();
       info("Birimler okunuyor…");
       const orgs = await this.b.call("organizasyonYukle");

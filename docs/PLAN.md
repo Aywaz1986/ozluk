@@ -25,6 +25,7 @@ SQL gerektirmeyen dilimler sunucudan bağımsız yazılır. Tahmin haftadır, te
 | 3 | Kimlik: Windows kimliği + AD grubu, roller, kapsam (RLS), sunucu kimlikli log, asgari sürüm kontrolü | evet | 2 | [x] sınandı 4.11.2026 (Authenticated Users yoluyla; grup gelirse geçiş belgeli) |
 | 4 | Okuma: **bellek kopyası** (sunucudan yetkili satırlar arayüzün sql.js tablosuna yüklenir; eşzamansız adaptör gerekmez), bağlantı ekranı, salt okunur | evet | 1 | [~] dal dilim-4-okuma, SQL kısmı SINANMADI |
 | 5 | Personel yazma: ekleme, düzenleme, silme, toplu düzenleme, çakışma uyarısı (satır sürümü), sunucuda değişiklik geçmişi ve günlük | evet | 1-2 | [x] sınandı, birleşti |
+| 6b | Organizasyon düzenleme: `sp_org_yaz` (005), yerel değişiklik farkı sunucuya; bölüm metni/ana hesap/masraf yeri değişimleri personel yazma hattından geçer | evet | 0,5 | [~] dal dilim-6b-organizasyon, SQL kısmı SINANMADI |
 | 6a | Ayarlar: ortak (yönetici yazar) ve kişisel ayarlar sunucuda (`kullanici_ayar`, `sp_ayar_liste/yaz`); kurallar, durum grupları, belge listesi, tercihler, kayıtlı filtreler kalıcı | evet | 0,5 | [~] dal dilim-6-ayarlar, SQL kısmı SINANMADI |
 | 6 | Organizasyon şeması, özel alanlar, durum grupları, belge kontrol listesi, kurallar | evet | 2-3 | [ ] |
 | 7 | Belge ve fotoğraf, albüm, kart ve toplu çıktılar | evet | 2 | [ ] |

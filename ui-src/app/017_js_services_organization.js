@@ -166,8 +166,33 @@
     }
     _mut(fn) {
       this.access?.require("org");
-      const r = this.d.tx(fn);
+      const hook = this.srv && !this._inMut ? this.srv : null;
+      if (!hook) {
+        this._inMut = (this._inMut || 0) + 1;
+        try {
+          const r2 = this.d.tx(fn);
+          this.dirty = true;
+          return r2;
+        } finally {
+          this._inMut--;
+        }
+      }
+      // Sunucu modu: değişiklik öncesi/sonrası farkı sunucuya işlem olarak gönderilir
+      const snap = hook.orgSnap(), logs = [], isl = /* @__PURE__ */ new Map();
+      const oLog = this.audit.log, oChg = this.audit.change;
+      this.audit.log = (tur, ac, ...r2) => { if (tur === "Organizasyon") logs.push(ac); return oLog.call(this.audit, tur, ac, ...r2); };
+      this.audit.change = (o) => { if (o?.personel_id != null) isl.set(Number(o.personel_id), o.islem); return oChg.call(this.audit, o); };
+      this._inMut = 1;
+      let r;
+      try {
+        r = this.d.tx(fn);
+      } finally {
+        this._inMut = 0;
+        this.audit.log = oLog;
+        this.audit.change = oChg;
+      }
       this.dirty = true;
+      hook.orgDiff(snap, logs, isl);
       return r;
     }
     add(ad, ustId = null) {
