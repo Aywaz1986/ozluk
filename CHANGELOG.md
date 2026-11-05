@@ -7,6 +7,7 @@ Biçim: dilim bazlı, en yeni üstte. Sürüm numarası `0.1.<Actions çalışma
 - `Sql/005_organizasyon.sql`: `sp_org_yaz` (JSON işlem listesi: ekle/güncelle/sil/günlük, tek işlemde; ad tekrarı, kendi alt dalına taşıma, kapsamında kullanıcı olan düğümün silinmesi engellenir). Yalnızca tüm kurum kapsamlı yönetici; tabloya doğrudan izin yok.
 - C# `OrgService`, komut `orgYaz`.
 - Arayüz: organizasyon işlemleri yerelde anında uygulanır; öncesi/sonrası farkı (düğümler + etkilenen personelin bölüm/birim/ana hesap/masraf yeri alanları) kuyruğa girer. Personel alanları mevcut yazma hattından (satır sürümü, geçmiş) geçer. Yeni düğümün geçici yerel kimliği sunucu kimliğiyle değiştirilir. Hata olursa sunucudaki hâl yüklenir. Yönetici `org` iznini alır; Organizasyon sekmesi açıldı.
+- Otomatik yenileme: 20 sn'de bir sunucu parmak izi (personel sayısı/en yüksek satır sürümü, birim sayısı/özeti, ayarlar) karşılaştırılır; başkası değiştirmişse, bekleyen yazma yoksa ve pencere/giriş alanı açık değilse veri kendiliğinden yüklenir ("Başkasının değişikliği yüklendi"). Kendi yazımlarımız sonrası iz tazelenir. `personelSurum` birim özetini de döndürür.
 ### Dilim 6a — Ayarlar (sunucuda sınanmadı)
 - `Sql/004_ayarlar.sql`: `kullanici_ayar` (kişisel ayarlar), `sp_ayar_liste`, `sp_ayar_yaz` (ortak ayarı yalnızca yönetici yazar, günlüğe işlenir). Tablolara doğrudan izin yok.
 - C# `AyarService`, komutlar `ayarYukle`, `ayarYaz`.
