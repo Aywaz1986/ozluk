@@ -19,7 +19,7 @@ MOCK='''
  if(m.cmd==="ayarYukle")return R([["org_seviyeler","[\\"Daire\\"]",0],["tercihler","{\\"a\\":1}",1]]);
  if(m.cmd==="ayarYaz"){if(window.__afail)return E("yetki","Ortak ayarı yalnızca yönetici değiştirebilir.");return R({tamam:true})}
  if(m.cmd==="orgYaz"){if(window.__ofail)return E("dogrulama","Bu ad aynı üst düğümün altında zaten var.");return R({harita:m.args.ops.filter(o=>o.t==="a").map(o=>[o.tmp,o.tmp+100])})}
- if(m.cmd==="personelSurum")return R({sayi:2500,enYuksekRv:5});
+ if(m.cmd==="personelSurum")return R({sayi:2500,enYuksekRv:5,orgSayi:1,orgHash:window.__oh||7});
  E("komut","bilinmiyor "+m.cmd)}}};})();
 '''
 with sync_playwright() as p:
@@ -92,4 +92,15 @@ with sync_playwright() as p:
     pg.evaluate('window.__ofail=true')
     pg.evaluate('try{__ozlukApp.ctx.org.add("Hata",null)}catch(e){}');pg.wait_for_timeout(1500)
     print('hata sonrasi org:',pg.evaluate('JSON.stringify(__ozlukApp.ctx.database.all("SELECT id,ad FROM organizasyon ORDER BY id"))'))
+    # --- otomatik yenileme: başkası organizasyonu değiştirdi
+    pg.wait_for_timeout(21000)   # kendi yazımlarımızın izi tazelensin, ilk tur geçsin
+    pg.evaluate('window.__oh=99;window.__posted=[]')
+    pg.wait_for_timeout(22000)
+    print('oto yenileme:',pg.evaluate('JSON.stringify([...new Set(window.__posted.map(m=>m.cmd))])'),'| yeni bayrak:',pg.evaluate('document.getElementById("srvBar").classList.contains("yeni")'))
+    pg.evaluate('document.body.insertAdjacentHTML("beforeend","<div class=modal-wrap id=mw></div>");window.__oh=123;window.__posted=[]')
+    pg.wait_for_timeout(22000)
+    print('pencere aciksa yenilemez:',pg.evaluate('window.__posted.filter(m=>m.cmd==="personelGecmis").length'),'| bayrak:',pg.evaluate('document.getElementById("srvBar").classList.contains("yeni")'))
+    pg.evaluate('document.getElementById("mw").remove()')
+    pg.wait_for_timeout(22000)
+    print('pencere kapaninca yeniler:',pg.evaluate('window.__posted.filter(m=>m.cmd==="personelGecmis").length>0'))
     print('errs',errs)

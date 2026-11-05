@@ -238,7 +238,7 @@
             break;
           }
         }
-      })().finally(() => { this.asending = null; this._status(); });
+      })().finally(() => { this.asending = null; this._status(); if (!this.aq.size) this._tazeIz(); });
       return this.asending;
     }
     _status() {
@@ -292,7 +292,7 @@
             break;
           }
         }
-      })().finally(() => { this.sending = null; this._status(); });
+      })().finally(() => { this.sending = null; this._status(); if (!this.q.length) this._tazeIz(); });
       return this.sending;
     }
     // Yeni kayıt: sunucu kimliği alınmadan yerelde oluşturulmaz
@@ -452,6 +452,7 @@ body.srv #banner,body.srv #b_connect,body.srv #b_backups,body.srv #pill,body.srv
       store.set({ readOnly: false, folderName: this._host() });
       access.apply();
       this.fp = await this.b.call("personelSurum");
+      this.ayIz = JSON.stringify(ay);
       this.n = rows.length;
       bus.emit("db:changed", {});
     }
@@ -476,15 +477,41 @@ body.srv #banner,body.srv #b_connect,body.srv #b_backups,body.srv #pill,body.srv
         bt.disabled = false;
       };
     }
+    // Başkasının değişikliği: 20 sn'de bir sunucu parmak izine bakılır; kuyruk boş ve pencere açık değilse kendiliğinden yenilenir
+    _imza(f, ay) { return JSON.stringify([f.sayi, f.enYuksekRv, f.orgSayi, f.orgHash, ay]); }
+    async _tazeIz() {
+      try {
+        this.fp = await this.b.call("personelSurum");
+        this.ayIz = JSON.stringify(await this.b.call("ayarYukle"));
+      } catch { }
+    }
+    _bosta() {
+      return !this.q.length && !this.sending && !this.aq.size && !this.asending && !this.oto &&
+        !document.querySelector(".modal-wrap") && !document.getElementById("srvOv") &&
+        !/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName || "");
+    }
     _poll() {
       clearInterval(this.timer);
       this.timer = setInterval(async () => {
+        if (this.oto || this.sending || this.asending) return;
         try {
           const f = await this.b.call("personelSurum");
-          if (this.fp && (f.sayi !== this.fp.sayi || f.enYuksekRv !== this.fp.enYuksekRv)) {
-            document.getElementById("srvBar")?.classList.add("yeni");
-          }
-        } catch { }
-      }, 60000);
+          const ay = JSON.stringify(await this.b.call("ayarYukle"));
+          if (!this.fp) return;
+          if (this.ayIz === void 0) this.ayIz = ay;
+          if (this._imza(f, ay) === this._imza(this.fp, this.ayIz)) return;
+          const bar = document.getElementById("srvBar");
+          bar?.classList.add("yeni");
+          if (!this._bosta()) return;   // açık pencere/yazma varsa bekle, sonraki turda dene
+          this.oto = true;
+          try {
+            await this._load(() => { });
+            document.getElementById("srvN") && (document.getElementById("srvN").textContent = this.n);
+            this.ayIz = ay;
+            bar?.classList.remove("yeni");
+            toast("Başkasının değişikliği yüklendi", "ok");
+          } finally { this.oto = false; }
+        } catch { this.oto = false; }
+      }, 20000);
     }
   };
