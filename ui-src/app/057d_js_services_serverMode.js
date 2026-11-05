@@ -116,7 +116,10 @@
           const ops = batch.map((o) => ({ ...o, id: Number(o.id), rv: this.rv.get(Number(o.id)) || "" }));
           const eksik = ops.filter((o) => !/^[0-9A-Fa-f]{16}$/.test(o.rv)).map((o) => o.id);
           if (eksik.length) {
-            toast(`Kayıt sürümü bilinmiyor (id ${eksik.slice(0, 5).join(", ")}); veri sunucudan yeniden yükleniyor. Sürüm: ${this.ver || "?"}`, "err");
+            const ilk = [...this.rv.entries()][0];
+            const ayrinti = `deger='${ops.find((o) => !/^[0-9A-Fa-f]{16}$/.test(o.rv))?.rv}', harita=${this.rv.size}, ilk=${JSON.stringify(ilk)}`;
+            console.error("[rv]", ayrinti);
+            toast(`Kayıt sürümü bilinmiyor (id ${eksik.slice(0, 5).join(", ")}); ${ayrinti}. Sürüm: ${this.ver || "?"}`, "err");
             try { await this._load(); } catch (e2) { toast("Yenileme başarısız: " + (e2.message || e2), "err"); }
             break;
           }
