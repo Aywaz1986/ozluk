@@ -14,6 +14,7 @@ public static class PersonelCommands
             await new YazmaService(st.RequireSql).YazAsync(a.GetProperty("ops"), Args.S(a, "etiket")));
         r.Register("personelGecmis", async (st, a) =>
             await new YazmaService(st.RequireSql).GecmisAsync(Args.I(a, "sonId"), Args.I(a, "adet", 2000)));
+        r.Register("orgYaz", async (st, a) => await new OrgService(st.RequireSql).YazAsync(a.GetProperty("ops")));
         r.Register("ayarYukle", async (st, a) => await new AyarService(st.RequireSql).ListeAsync());
         r.Register("ayarYaz", async (st, a) =>
         {

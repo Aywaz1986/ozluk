@@ -25,8 +25,9 @@ Ayrıntı: [`docs/PLAN.md`](docs/PLAN.md). Değişiklik geçmişi: [`CHANGELOG.m
 | 3 | Kimlik (Windows + AD grubu), roller, kapsam, sunucu kimlikli log, sürüm kontrolü | sınandı (4.11.2026), birleşmeyi bekliyor |
 | 4 | Okuma: bellek kopyası ile personel listesi ve kartı | yazıldı, **SQL'de sınanmadı** |
 | 5 | Yazma: ekleme, düzenleme, silme, toplu, çakışma, geçmiş | sınandı, birleşti |
-| 6a | Ayarlar (ortak + kişisel) sunucuda | yazıldı, **SQL'de sınanmadı** |
-| 6b / 6c | Organizasyon düzenleme / özel alanlar (gerçek sütun) | bekliyor |
+| 6a | Ayarlar (ortak + kişisel) sunucuda | sınandı, birleşti |
+| 6b | Organizasyon ağacı düzenleme (ekle, adlandır, taşı, sırala, sil, kodlar) | yazıldı, **SQL'de sınanmadı** |
+| 6c | Özel alanlar (gerçek sütun) | bekliyor |
 | 7 | Belge, fotoğraf, albüm, çıktılar | bekliyor |
 | 8 | İçe/dışa aktarma, bilgi talepleri, toplu işlemler | bekliyor |
 | 9 | Yönetici ekranları, kalan modüller | bekliyor |

@@ -18,6 +18,7 @@ MOCK='''
  if(m.cmd==="personelYaz"){if(window.__fail)return E("cakisma","Kayıt başka biri tarafından değiştirilmiş");return R({sonuc:m.args.ops.filter(o=>o.t==="u").map(o=>({id:o.id,rv:"0000000000000AAA"})),guncellenen:1,silinen:0});}
  if(m.cmd==="ayarYukle")return R([["org_seviyeler","[\\"Daire\\"]",0],["tercihler","{\\"a\\":1}",1]]);
  if(m.cmd==="ayarYaz"){if(window.__afail)return E("yetki","Ortak ayarı yalnızca yönetici değiştirebilir.");return R({tamam:true})}
+ if(m.cmd==="orgYaz"){if(window.__ofail)return E("dogrulama","Bu ad aynı üst düğümün altında zaten var.");return R({harita:m.args.ops.filter(o=>o.t==="a").map(o=>[o.tmp,o.tmp+100])})}
  if(m.cmd==="personelSurum")return R({sayi:2500,enYuksekRv:5});
  E("komut","bilinmiyor "+m.cmd)}}};})();
 '''
@@ -76,4 +77,19 @@ with sync_playwright() as p:
     pg.evaluate('__ozlukApp.ctx.database.run("INSERT INTO ayarlar (anahtar,deger) VALUES (\'kurallar\',?) ON CONFLICT(anahtar) DO UPDATE SET deger=excluded.deger",[\'{"x":3}\'])');pg.wait_for_timeout(1500)
     print('hata sonrasi org_seviyeler geri:',pg.evaluate('JSON.stringify(__ozlukApp.ctx.database.all("SELECT deger FROM ayarlar WHERE anahtar=\'org_seviyeler\'"))'))
     print('admin:',pg.evaluate('__ozlukApp.ctx.access.can("admin")'))
+    # --- organizasyon (Dilim 6b)
+    pg.evaluate('__ozlukApp.ctx.access.role="yonetici"')
+    print('org perm:',pg.evaluate('__ozlukApp.ctx.access.can("org")'))
+    pg.evaluate('window.__posted=[]')
+    pg.evaluate('window.__yid=__ozlukApp.ctx.org.add("Yeni Daire",null)');pg.wait_for_timeout(1200)
+    print('org add:',pg.evaluate('JSON.stringify(window.__posted.filter(m=>m.cmd==="orgYaz").map(m=>m.args.ops.map(o=>[o.t,o.tmp,o.ad,o.ust])))'),'| yerel id:',pg.evaluate('JSON.stringify(__ozlukApp.ctx.database.all("SELECT id,ad FROM organizasyon ORDER BY id"))'))
+    pg.evaluate('window.__posted=[]')
+    pg.evaluate('__ozlukApp.ctx.org.load();window.__ky=__ozlukApp.ctx.org.rename(1,"Yeniden Ad")');pg.wait_for_timeout(2500)
+    print('org rename:',pg.evaluate('JSON.stringify(window.__posted.map(m=>m.cmd==="personelYaz"?["personelYaz",m.args.ops.length,m.args.ops[0].islem,Object.keys(m.args.ops[0].alanlar)]:[m.cmd,(m.args.ops||[]).map&&(m.args.ops||[]).map(o=>[o.t,o.id,o.ad])]).filter(x=>x[0]!=="ayarYaz"))'))
+    pg.evaluate('window.__posted=[]')
+    pg.evaluate('__ozlukApp.ctx.org.remove(102,null)');pg.wait_for_timeout(1200)
+    print('org sil:',pg.evaluate('JSON.stringify(window.__posted.filter(m=>m.cmd==="orgYaz").map(m=>m.args.ops.map(o=>[o.t,o.id,o.id_yeni,(o.metin||"").slice(0,30)])))'))
+    pg.evaluate('window.__ofail=true')
+    pg.evaluate('try{__ozlukApp.ctx.org.add("Hata",null)}catch(e){}');pg.wait_for_timeout(1500)
+    print('hata sonrasi org:',pg.evaluate('JSON.stringify(__ozlukApp.ctx.database.all("SELECT id,ad FROM organizasyon ORDER BY id"))'))
     print('errs',errs)
