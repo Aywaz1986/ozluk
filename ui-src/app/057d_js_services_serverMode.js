@@ -114,6 +114,12 @@
         while (this.q.length) {
           const batch = this.q.splice(0, this.q.length);
           const ops = batch.map((o) => ({ ...o, id: Number(o.id), rv: this.rv.get(Number(o.id)) || "" }));
+          const eksik = ops.filter((o) => !/^[0-9A-Fa-f]{16}$/.test(o.rv)).map((o) => o.id);
+          if (eksik.length) {
+            toast(`Kayıt sürümü bilinmiyor (id ${eksik.slice(0, 5).join(", ")}); veri sunucudan yeniden yükleniyor. Sürüm: ${this.ver || "?"}`, "err");
+            try { await this._load(); } catch (e2) { toast("Yenileme başarısız: " + (e2.message || e2), "err"); }
+            break;
+          }
           try {
             const r = await this.b.call("personelYaz", { ops, etiket: ops.length > 1 ? "Toplu işlem" : "" });
             for (const x of r.sonuc) this.rv.set(x.id, x.rv);
@@ -196,6 +202,7 @@ body.srv #banner,body.srv #b_connect,body.srv #b_backups,body.srv #pill,body.srv
       try {
         q("srvI").textContent = "Bağlanılıyor…";
         await this.b.call("connect", args);
+        try { this.ver = (await this.b.call("runtime")).uygulamaSurumu; } catch { }
         const me = await this.b.call("ben");
         if (!me.kayitli || !me.aktif) {
           throw new Error(`Hesabınız (${me.hesap}) bu uygulamada ${me.kayitli ? "pasif" : "kayıtlı değil"}. Yöneticiye başvurun.`);
@@ -285,7 +292,7 @@ body.srv #banner,body.srv #b_connect,body.srv #b_backups,body.srv #pill,body.srv
     _bar() {
       document.getElementById("srvBar")?.remove();
       const rolAd = ROLES[SRV_ROLE[this.me.rol]] || this.me.rol;
-      document.body.insertAdjacentHTML("beforeend", `<div id="srvBar"><span>● <b>SQL Server</b> · ${esc(this._host())} · ${esc(this.me.hesap)} · ${esc(rolAd)} · <span id="srvN">${this.n}</span> kayıt<span id="srvPend"></span></span><button id="srvRf">Yenile</button></div>`);
+      document.body.insertAdjacentHTML("beforeend", `<div id="srvBar"><span>● <b>SQL Server</b> · ${esc(this._host())} · ${esc(this.me.hesap)} · ${esc(rolAd)} · <span id="srvN">${this.n}</span> kayıt<span id="srvPend"></span> · v${esc(this.ver || "?")}</span><button id="srvRf">Yenile</button></div>`);
       document.getElementById("srvRf").onclick = async () => {
         const bt = document.getElementById("srvRf");
         bt.disabled = true;

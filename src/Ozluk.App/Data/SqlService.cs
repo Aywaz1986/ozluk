@@ -130,7 +130,7 @@ FROM dbo.demo_personel ORDER BY id DESC", cn);
         var h = (rvHex ?? "").Trim();
         if (h.StartsWith("0x", StringComparison.OrdinalIgnoreCase)) h = h.Substring(2);
         if (h.Length != 16 || !h.All(Uri.IsHexDigit))
-            throw new OzlukException("dogrulama", "Geçersiz satır sürümü.");
+            throw new OzlukException("dogrulama", $"Geçersiz satır sürümü (değer '{h}', uzunluk {h.Length}).");
         return Convert.FromHexString(h);
     }
 
