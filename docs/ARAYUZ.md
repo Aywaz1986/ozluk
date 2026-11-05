@@ -27,4 +27,6 @@ Her yeni komut bu tabloya eklenir (dilim bitiş şartı).
 | `personelFoto` | id | foto (base64 veya null) | grup üyesi (RLS) | 4 (arayüze Dilim 7'de bağlanır) |
 | `personelEkle` | alanlar {kolon:{v,l}}, foto (base64, ops.) | id, rv | yonetici / ik (RLS) | 5 |
 | `personelYaz` | ops [{t:"u"\|"d", id, rv, alanlar, islem, sebep, fotoDegis, foto}], etiket | sonuc [{id, rv}], guncellenen, silinen; çakışmada `cakisma` hatası (hepsi geri alınır) | yonetici / ik; silme yalnızca yonetici | 5 |
+| `ayarYukle` | – | ayarlar: [anahtar, deger, kisisel][] | kayıtlı kullanıcı | 6a |
+| `ayarYaz` | anahtar, deger (null=sil), kisisel | tamam | kişisel: kayıtlı kullanıcı; ortak: yönetici | 6a |
 | `personelGecmis` | sonId, adet | satirlar, son, bitti (yetkili değişiklik geçmişi) | grup üyesi | 5 |

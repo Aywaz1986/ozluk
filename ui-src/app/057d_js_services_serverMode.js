@@ -26,7 +26,7 @@
   };
   // Dilim 5: personel yazma (ekle/düzenle/sil/toplu) açık; içe aktarma, yedek, organizasyon, yönetim, belge, talep henüz kapalı
   var SRV_PERMS = {
-    yonetici: /* @__PURE__ */ new Set(["reveal", "exportSensitive", "export", "bulkout", "album", "log", "edit", "delete", "bulk"]),
+    yonetici: /* @__PURE__ */ new Set(["reveal", "exportSensitive", "export", "bulkout", "album", "log", "edit", "delete", "bulk", "admin"]),
     duzenleyici: /* @__PURE__ */ new Set(["reveal", "export", "bulkout", "album", "log", "edit", "bulk"]),
     goruntuleyici: /* @__PURE__ */ new Set(["export", "bulkout", "album", "log"])
   };
@@ -42,6 +42,8 @@
       this.fp = null;
       this.timer = 0;
       this.rv = new Map();
+      this.ay = new Map();   // sunucudaki ayar anahtarı -> kisisel mi
+      this.aq = new Map();   // bekleyen ayar yazımları: anahtar -> {deger}
       this.q = [];
       this.sending = null;
       this.cols = [];
@@ -50,6 +52,7 @@
     _wire() {
       if (this._wired) return;
       this._wired = true;
+      this._ayarYakala();
       const { repo, docs, requests, infoForm } = this.ctx;
       repo.srv = this;
       repo.onUpdated = (id, old, islem, sebep, photo) => this._touched(id, old, islem, sebep, photo);
@@ -100,12 +103,65 @@
       clearTimeout(this._t);
       this._t = setTimeout(() => this.flush(), 300);
     }
+    // Ayarlar: yerel tabloya yazılanı yakala, sunucuya anahtar başına son değeri gönder
+    _ayarYerel(k) {
+      return /^(roller|guvenlik_soru|yedek_ayar|kopyalar|kopya_ayar|min_surum|kopya_son_.*)$/.test(k);
+    }
+    _ayarKisisel(k) {
+      return this.ay.has(k) ? this.ay.get(k) : /^(tercihler|kayitli_filtreler)$/.test(k);
+    }
+    _ayarYakala() {
+      const { database } = this.ctx;
+      if (database._srvRun) return;
+      const orj = database.run.bind(database);
+      database._srvRun = true;
+      database.run = (sql, p = [], opt = {}) => {
+        const r = orj(sql, p, opt);
+        const m = /^\s*(INSERT INTO|DELETE FROM) ayarlar\b/i.exec(sql);
+        if (m) {
+          let k = null, v = null;
+          const lit = /VALUES\s*\(\s*'([a-z0-9_]+)'/i.exec(sql) || /anahtar\s*=\s*'([a-z0-9_]+)'/i.exec(sql);
+          if (/^INSERT/i.test(m[1])) {
+            if (lit) { k = lit[1]; v = p[0]; } else { k = p[0]; v = p[1]; }
+          } else k = lit ? lit[1] : p[0];
+          if (k && !this._ayarYerel(k)) this._ayarSira(k, /^INSERT/i.test(m[1]) ? String(v) : null);
+        }
+        return r;
+      };
+    }
+    _ayarSira(k, deger) {
+      this.aq.set(k, deger);
+      this._status();
+      clearTimeout(this._at);
+      this._at = setTimeout(() => this.aflush(), 500);
+    }
+    aflush() {
+      if (this.asending) return this.asending;
+      if (!this.aq.size) return Promise.resolve();
+      this.asending = (async () => {
+        while (this.aq.size) {
+          const [k, v] = this.aq.entries().next().value;
+          this.aq.delete(k);
+          try {
+            const kisisel = this._ayarKisisel(k);
+            await this.b.call("ayarYaz", { anahtar: k, deger: v, kisisel });
+            if (v === null) this.ay.delete(k); else this.ay.set(k, kisisel);
+          } catch (e) {
+            this.aq.clear();
+            toast("Ayar sunucuya kaydedilemedi, sunucudaki değer yüklenecek: " + (e.message || e), "err");
+            try { await this._load(); } catch (e2) { toast("Yenileme başarısız: " + (e2.message || e2), "err"); }
+            break;
+          }
+        }
+      })().finally(() => { this.asending = null; this._status(); });
+      return this.asending;
+    }
     _status() {
       const el = document.getElementById("srvBar");
       if (!el) return;
-      el.classList.toggle("bekle", !!(this.q.length || this.sending));
+      el.classList.toggle("bekle", !!(this.q.length || this.sending || this.aq.size || this.asending));
       const n = document.getElementById("srvPend");
-      if (n) n.textContent = this.q.length || this.sending ? " · kaydediliyor…" : "";
+      if (n) n.textContent = this.q.length || this.sending || this.aq.size || this.asending ? " · kaydediliyor…" : "";
     }
     flush() {
       if (this.sending) return this.sending;
@@ -171,7 +227,7 @@
 #srvBar b{color:#5eead4}#srvBar button{background:#334155;color:#fff;border:0;border-radius:999px;padding:2px 10px;cursor:pointer;font-size:12px}
 #srvBar.yeni button{background:#f59e0b;color:#111}
 #srvBar.bekle{background:#92400e}
-body.srv #banner,body.srv #b_connect,body.srv #b_backups,body.srv #pill,body.srv [data-act=infoReq],body.srv [data-act=reqProcess],body.srv [data-act=reqRemind]{display:none!important}
+body.srv #banner,body.srv #b_connect,body.srv #b_backups,body.srv #pill,body.srv [data-act=infoReq],body.srv [data-act=reqProcess],body.srv [data-act=reqRemind],body.srv .stabbtn[data-st=guv],body.srv .stabbtn[data-st=alan],body.srv .stabbtn[data-st=talep],body.srv .stabbtn[data-st=veri],body.srv .stabbtn[data-st=org]{display:none!important}
 </style>`);
     }
     async open(mesaj = "") {
@@ -225,6 +281,7 @@ body.srv #banner,body.srv #b_connect,body.srv #b_backups,body.srv #pill,body.srv
     // Sunucudaki (yetkiniz dahilindeki) veriyi bellek tablosuna yükler
     async reload(info) {
       await this.flush();
+      await this.aflush();
       return this._load(info);
     }
     async _load(info = (t) => { const i = document.getElementById("srvI"); if (i) i.textContent = t; }) {
@@ -254,6 +311,8 @@ body.srv #banner,body.srv #b_connect,body.srv #b_backups,body.srv #pill,body.srv
         gson = g.son;
         if (g.bitti) break;
       }
+      info("Ayarlar okunuyor…");
+      const ay = await this.b.call("ayarYukle");
       info("Arayüze yükleniyor…");
       database.begin();
       try {
@@ -265,6 +324,10 @@ body.srv #banner,body.srv #b_connect,body.srv #b_backups,body.srv #pill,body.srv
         const sp = database.db.prepare(`INSERT INTO personeller (${cols.join(",")}) VALUES (${cols.map(() => "?").join(",")})`);
         for (const r of rows) sp.run(r);
         sp.free();
+        database.db.run("DELETE FROM ayarlar WHERE anahtar NOT IN ('roller','guvenlik_soru','yedek_ayar','kopyalar','kopya_ayar','min_surum') AND anahtar NOT LIKE 'kopya_son_%'");
+        const sa = database.db.prepare("INSERT OR REPLACE INTO ayarlar (anahtar,deger) VALUES (?,?)");
+        for (const a of ay.ayarlar) { this.ay.set(a[0], !!a[2]); sa.run([a[0], a[1]]); }
+        sa.free();
         database.db.run("DELETE FROM personel_degisiklik");
         const sg = database.db.prepare("INSERT INTO personel_degisiklik (id,tarih_saat,personel_id,sicil_no,adi_soyadi,islem,alan,eski_deger,yeni_deger,sebep,kullanici) VALUES (?,?,?,?,?,?,?,?,?,?,?)");
         for (const g of gec) sg.run(g);
