@@ -16,6 +16,8 @@ MOCK='''
  if(m.cmd==="personelGecmis")return R({satirlar:[[1,"2024-01-01 10:00:00",5,"S5","Kişi 5","güncelleme","Bölüm","a","b",null,"ASELSAN-x"]],son:1,bitti:true});
  if(m.cmd==="personelEkle")return R({id:9999,rv:"00000000000000FF"});
  if(m.cmd==="personelYaz"){if(window.__fail)return E("cakisma","Kayıt başka biri tarafından değiştirilmiş");return R({sonuc:m.args.ops.filter(o=>o.t==="u").map(o=>({id:o.id,rv:"0000000000000AAA"})),guncellenen:1,silinen:0});}
+ if(m.cmd==="ayarYukle")return R([["org_seviyeler","[\\"Daire\\"]",0],["tercihler","{\\"a\\":1}",1]]);
+ if(m.cmd==="ayarYaz"){if(window.__afail)return E("yetki","Ortak ayarı yalnızca yönetici değiştirebilir.");return R({tamam:true})}
  if(m.cmd==="personelSurum")return R({sayi:2500,enYuksekRv:5});
  E("komut","bilinmiyor "+m.cmd)}}};})();
 '''
@@ -59,4 +61,19 @@ with sync_playwright() as p:
     pg.evaluate('window.__fail=true')
     pg.evaluate('__ozlukApp.ctx.repo.update(10,{adi_soyadi:"Çakışma"})');pg.wait_for_timeout(1500)
     print('cakisma sonrasi ad:',pg.evaluate('__ozlukApp.ctx.repo.get(10).adi_soyadi'),'| gecmis:',pg.evaluate('__ozlukApp.ctx.database.all("SELECT COUNT(*) c FROM personel_degisiklik")[0].c'))
+    # --- ayarlar (Dilim 6a)
+    pg.evaluate('window.__fail=false;window.__posted=[]')
+    print('ayar yuklendi:',pg.evaluate('JSON.stringify(__ozlukApp.ctx.database.all("SELECT anahtar,deger FROM ayarlar WHERE anahtar IN (\'org_seviyeler\',\'tercihler\')"))'))
+    pg.evaluate('''()=>{const d=__ozlukApp.ctx.database;
+      d.run("INSERT INTO ayarlar (anahtar,deger) VALUES ('kurallar',?) ON CONFLICT(anahtar) DO UPDATE SET deger=excluded.deger",['{"x":1}']);
+      d.run("INSERT INTO ayarlar (anahtar,deger) VALUES ('kurallar',?) ON CONFLICT(anahtar) DO UPDATE SET deger=excluded.deger",['{"x":2}']);
+      d.run("INSERT INTO ayarlar (anahtar,deger) VALUES ('tercihler',?) ON CONFLICT(anahtar) DO UPDATE SET deger=excluded.deger",['{"b":2}']);
+      d.run("INSERT INTO ayarlar (anahtar,deger) VALUES ('roller',?) ON CONFLICT(anahtar) DO UPDATE SET deger=excluded.deger",['{}']);
+      d.run("INSERT INTO ayarlar (anahtar,deger) VALUES (?,?) ON CONFLICT(anahtar) DO UPDATE SET deger=excluded.deger",['kayitli_filtreler','[]']);
+      d.run("DELETE FROM ayarlar WHERE anahtar='org_seviyeler'");}''');pg.wait_for_timeout(1500)
+    print('ayarYaz:',pg.evaluate('JSON.stringify(window.__posted.filter(m=>m.cmd==="ayarYaz").map(m=>[m.args.anahtar,m.args.deger,m.args.kisisel]))'))
+    pg.evaluate('window.__afail=true;window.__posted=[]')
+    pg.evaluate('__ozlukApp.ctx.database.run("INSERT INTO ayarlar (anahtar,deger) VALUES (\'kurallar\',?) ON CONFLICT(anahtar) DO UPDATE SET deger=excluded.deger",[\'{"x":3}\'])');pg.wait_for_timeout(1500)
+    print('hata sonrasi org_seviyeler geri:',pg.evaluate('JSON.stringify(__ozlukApp.ctx.database.all("SELECT deger FROM ayarlar WHERE anahtar=\'org_seviyeler\'"))'))
+    print('admin:',pg.evaluate('__ozlukApp.ctx.access.can("admin")'))
     print('errs',errs)
