@@ -65,10 +65,7 @@
       if (docs) this._belgeBagla(docs);
       this._aktarBagla();
       this._birlestirBagla();
-      for (const [o, m, ad, d] of [[requests, "create", "Bilgi talebi", "Dilim 8"], [requests, "remind", "Bilgi talebi", "Dilim 8"], [requests, "resend", "Bilgi talebi", "Dilim 8"],
-        [requests, "cancel", "Bilgi talebi", "Dilim 8"], [requests, "saveReply", "Bilgi talebi", "Dilim 8"], [infoForm, "apply", "Bilgi talebi", "Dilim 8"]]) {
-        if (o && typeof o[m] === "function") o[m] = yok(ad, d);
-      }
+      this._talepBagla();
     }
     static unb64(t) {
       const s = atob(t), u = new Uint8Array(s.length);
@@ -113,6 +110,64 @@
       clearTimeout(this._t);
       this._t = setTimeout(() => this.flush(), 300);
     }
+    // ---- Bilgi talepleri: yeni talep sunucu-önce (kimlik sunucudan), diğer değişiklikler yerelde anında + sıralı tam satır eşlemesi
+    _talepSatir(id) {
+      const r = this.ctx.database.get("SELECT * FROM bilgi_talepleri WHERE id=?", [id]);
+      if (!r) return null;
+      return { t: "u", id: Number(id), durum: r.durum, son_tarih: r.son_tarih, gonderim: r.gonderim, hatirlatma: r.hatirlatma, son_hatirlatma: r.son_hatirlatma,
+        yanit_tarih: r.yanit_tarih, yanit: r.yanit, uygulama_tarih: r.uygulama_tarih, notlar: r.notlar };
+    }
+    _talepSenk(id) {
+      this.tn = (this.tn || 0) + 1;
+      this._status();
+      const once = this.tz || Promise.resolve();
+      this.tz = once.then(async () => {
+        const op = this._talepSatir(id);
+        if (op) await this.b.call("talepYaz", { ops: [op] });
+      }).catch(async (e) => {
+        toast("Talep sunucuya kaydedilemedi, sunucudaki hâl yüklenecek: " + (e.message || e), "err");
+        try { this.fotoRv = new Map(); await this._load(); } catch (e2) { toast("Yenileme başarısız: " + (e2.message || e2), "err"); }
+      }).finally(() => { this.tn--; this._status(); });
+      return this.tz;
+    }
+    _talepBagla() {
+      const srv = this, { requests, infoForm } = this.ctx;
+      if (!requests || requests._srv) return;
+      requests._srv = true;
+      const cr = requests.create.bind(requests);
+      requests.create = async (a) => {
+        await srv.tz;
+        const r = cr(a);   // yerel ekleme + doğrulama (hata varsa sunucuya gitmez)
+        const L = r.id;
+        try {
+          const x = srv.ctx.database.get("SELECT * FROM bilgi_talepleri WHERE id=?", [L]);
+          const o = await srv.b.call("talepYaz", { ops: [{ t: "a", talep_id: x.talep_id, personel_id: x.personel_id, tur: x.tur, alanlar: x.alanlar, eposta: x.eposta,
+            olusturma: x.olusturma, gonderim: x.gonderim, son_tarih: x.son_tarih, notlar: x.notlar }] });
+          const R = o.harita[0][1];
+          if (R !== L) srv.ctx.database.run("UPDATE bilgi_talepleri SET id=? WHERE id=?", [R, L]);
+          return requests.get(R);
+        } catch (e) {
+          srv.ctx.database.run("DELETE FROM bilgi_talepleri WHERE id=?", [L]);
+          throw e;
+        }
+      };
+      for (const m of ["remind", "resend", "cancel", "saveReply"]) {
+        const f = requests[m].bind(requests);
+        requests[m] = (id, ...r) => {
+          const sonuc = f(id, ...r);
+          srv._talepSenk(id);
+          return sonuc;
+        };
+      }
+      if (infoForm && typeof infoForm.apply === "function") {
+        const ap = infoForm.apply.bind(infoForm);
+        infoForm.apply = (req, ...r) => {
+          const sonuc = ap(req, ...r);
+          srv._talepSenk(req.id);
+          return sonuc;
+        };
+      }
+    }
     // ---- Mükerrer birleştirme: belgeler sunucuda taşınır, sonra silme + ana kayıt güncellemesi tek işlemde (mevcut yazma hattı)
     _birlestirBagla() {
       const srv = this, { repo, access } = this.ctx;
@@ -141,7 +196,7 @@
         const orj = audit.log.bind(audit);
         audit.log = (tur, ac, ilgili = null) => {
           orj(tur, ac, ilgili);
-          if (["Dışa aktarma", "İçe aktarma", "Mükerrer", "Birleştirme", "Erişim"].includes(tur))
+          if (["Dışa aktarma", "İçe aktarma", "Mükerrer", "Birleştirme", "Erişim", "Bilgi talebi"].includes(tur))
             srv.b.call("gunlukYaz", { tur, aciklama: String(ac || ""), ilgili: ilgili ?? null }).catch((e) => toast("Günlük sunucuya yazılamadı: " + (e.message || e), "err"));
         };
       }
@@ -447,9 +502,9 @@
     _status() {
       const el = document.getElementById("srvBar");
       if (!el) return;
-      el.classList.toggle("bekle", !!(this.q.length || this.sending || this.aq.size || this.asending));
+      el.classList.toggle("bekle", !!(this.q.length || this.sending || this.aq.size || this.asending || this.tn));
       const n = document.getElementById("srvPend");
-      if (n) n.textContent = this.q.length || this.sending || this.aq.size || this.asending ? " · kaydediliyor…" : "";
+      if (n) n.textContent = this.q.length || this.sending || this.aq.size || this.asending || this.tn ? " · kaydediliyor…" : "";
     }
     flush() {
       if (this.sending) return this.sending;
@@ -533,7 +588,7 @@
 #srvBar b{color:#5eead4}#srvBar button{background:#334155;color:#fff;border:0;border-radius:999px;padding:2px 10px;cursor:pointer;font-size:12px}
 #srvBar.yeni button{background:#f59e0b;color:#111}
 #srvBar.bekle{background:#92400e}
-body.srv #banner,body.srv #b_connect,body.srv #b_backups,body.srv #pill,body.srv [data-act=infoReq],body.srv [data-act=reqProcess],body.srv [data-act=reqRemind],body.srv .stabbtn[data-st=guv],body.srv .stabbtn[data-st=talep],body.srv .stabbtn[data-st=veri]{display:none!important}
+body.srv #banner,body.srv #b_connect,body.srv #b_backups,body.srv #pill,body.srv .stabbtn[data-st=guv],body.srv .stabbtn[data-st=talep],body.srv .stabbtn[data-st=veri]{display:none!important}
 </style>`);
     }
     async open(mesaj = "") {
@@ -631,6 +686,15 @@ body.srv #banner,body.srv #b_connect,body.srv #b_backups,body.srv #pill,body.srv
         bson = g.son;
         if (g.bitti) break;
       }
+      info("Bilgi talepleri okunuyor…");
+      const tal = [];
+      let tson = 0;
+      for (let k = 0; k < 100; k++) {
+        const g = await this.b.call("talepYukle", { son: tson, adet: 2000 });
+        tal.push(...g.satirlar);
+        tson = g.son;
+        if (g.bitti) break;
+      }
       info("Arayüze yükleniyor…");
       const eskiFoto = new Map(database.all("SELECT id,foto FROM personeller WHERE foto IS NOT NULL").map((x) => [x.id, x.foto]));
       database.begin();
@@ -663,6 +727,10 @@ body.srv #banner,body.srv #b_connect,body.srv #b_backups,body.srv #pill,body.srv
         const sb = database.db.prepare("INSERT INTO belgeler (id,personel_id,tur,baslik,dosya_adi,mime,boyut,asil_boyut,tarih,yukleyen) VALUES (?,?,?,?,?,?,?,?,?,?)");
         for (const b of bel) sb.run(b);
         sb.free();
+        database.db.run("DELETE FROM bilgi_talepleri");
+        const st = database.db.prepare("INSERT INTO bilgi_talepleri (id,talep_id,personel_id,tur,alanlar,durum,eposta,olusturma,gonderim,son_tarih,hatirlatma,son_hatirlatma,yanit_tarih,yanit,uygulama_tarih,uygulayan,notlar) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)");
+        for (const t of tal) st.run(t);
+        st.free();
         database.db.run("DELETE FROM ayarlar WHERE anahtar NOT IN ('roller','guvenlik_soru','yedek_ayar','kopyalar','kopya_ayar','min_surum') AND anahtar NOT LIKE 'kopya_son_%'");
         const sa = database.db.prepare("INSERT OR REPLACE INTO ayarlar (anahtar,deger) VALUES (?,?)");
         for (const a of (Array.isArray(ay) ? ay : ay.ayarlar || [])) { this.ay.set(a[0], !!a[2]); sa.run([a[0], a[1]]); }
@@ -724,7 +792,7 @@ body.srv #banner,body.srv #b_connect,body.srv #b_backups,body.srv #pill,body.srv
       } catch { }
     }
     _bosta() {
-      return !this.q.length && !this.sending && !this.aq.size && !this.asending && !this.oto &&
+      return !this.q.length && !this.sending && !this.aq.size && !this.asending && !this.tn && !this.oto &&
         !document.querySelector(".modal-wrap") && !document.getElementById("srvOv") &&
         !/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName || "");
     }

@@ -173,7 +173,7 @@ public class YazmaService
     }
 
     /// <summary>İstemci kaynaklı günlük kaydı (dışa aktarma, içe aktarma özeti gibi sunucunun görmediği işlemler). Yalnızca beyaz listedeki türler.</summary>
-    public static readonly string[] IzinliGunlukTurleri = { "Dışa aktarma", "İçe aktarma", "Mükerrer", "Birleştirme", "Erişim" };
+    public static readonly string[] IzinliGunlukTurleri = { "Dışa aktarma", "İçe aktarma", "Mükerrer", "Birleştirme", "Erişim", "Bilgi talebi" };
 
     public async Task GunlukYazAsync(string tur, string aciklama, int? ilgili)
     {

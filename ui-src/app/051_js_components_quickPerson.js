@@ -59,7 +59,7 @@
       try {
         id = repo.create(d, { photo: this.photo });
         const person = repo.get(id);
-        const req = requests.create({ personelId: id, tur: "yeni", keys: requests.keysFor("yeni"), eposta: mail, sonTarih: v("qDue") });
+        const req = await requests.create({ personelId: id, tur: "yeni", keys: requests.keysFor("yeni"), eposta: mail, sonTarih: v("qDue") });
         const bytes = await infoForm.build(person, req);
         const mailT = requests.mailFor(person, req);
         download(buildEml({ ...mailT, filename: infoForm.fileName(person, req), bytes }), `Ozluk-Bilgi-Talebi_${btAscii(person.sicil_no)}.eml`);

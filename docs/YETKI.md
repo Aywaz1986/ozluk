@@ -31,6 +31,9 @@ FROM dbo.kullanicilar k LEFT JOIN dbo.organizasyon o ON o.id = k.kapsam_org_id;
 | Hassas alanlı dışa aktarma | ✔ | ✘ | ✘ |
 | Toplu çıktı, albüm, günlük görme | ✔ | ✔ | ✔ |
 | İçe aktarma | ✔ | ✔ | ✘ |
+| Bilgi talebi oluşturma/işleme (hatırlatma, iptal, yanıt, uygulama) | ✔ | ✔ | ✘ |
+| Bilgi talebi listesini görme (yanıt içeriği hariç) | ✔ | ✔ | ✔ |
+| Bilgi talebi yanıt içeriğini görme | ✔ | ✔ | ✘ |
 | Belge içeriğini açma | ✔ | ✔ | ✘ |
 | Belge ekleme | ✔ | ✔ | ✘ |
 | Belge silme | ✔ | ✘ | ✘ |

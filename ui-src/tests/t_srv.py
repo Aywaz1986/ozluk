@@ -30,6 +30,8 @@ MOCK='''
  if(m.cmd==="alanYukle")return R([[3,"Mevcut Alan","text",null,7,0,0,0,1,1]]);
  if(m.cmd==="alanYaz"){if(window.__afail2)return E("yetki","Özel alanları yalnızca tüm kurum kapsamlı yönetici değiştirebilir.");return R({harita:m.args.ops.filter(o=>o.t==="a").map((o,i)=>[0,10+i])})}
  if(m.cmd==="orgYaz"){if(window.__ofail)return E("dogrulama","Bu ad aynı üst düğümün altında zaten var.");return R({harita:m.args.ops.filter(o=>o.t==="a").map(o=>[o.tmp,o.tmp+100])})}
+ if(m.cmd==="talepYukle")return R({satirlar:[[40,"T-1",5,"yeni","[\\"adi_soyadi\\"]","gonderildi","a@b.co","2026-11-01 10:00:00","2026-11-01 10:00:00","2026-11-15",0,null,null,null,null,null,null]],son:40,bitti:true});
+ if(m.cmd==="talepYaz"){if(window.__tfail2)return E("yetki","Bilgi talebi işlemi için yetkiniz yok.");return R({harita:m.args.ops.map((o,i)=>[i,o.t==="a"?41:o.id]).filter((x,i)=>m.args.ops[i].t==="a")})}
  if(m.cmd==="personelSurum")return R({sayi:2500,enYuksekRv:5,orgSayi:1,orgHash:window.__oh||7});
  E("komut","bilinmiyor "+m.cmd)}}};})();
 '''
@@ -154,6 +156,22 @@ with sync_playwright() as p:
     pg.evaluate('window.__tasifail=false')
     pg.evaluate('__ozlukApp.ctx.access.role="duzenleyici"')
     print('ik mukerrer degil:',pg.evaluate('(()=>{try{__ozlukApp.ctx.repo.dupIgnore("k");return "acildi"}catch(e){return e.message}})()'))
+    # --- bilgi talepleri (Dilim 8c)
+    pg.evaluate('__ozlukApp.ctx.access.role="yonetici";window.__posted=[]')
+    print('talep yuklendi:',pg.evaluate('JSON.stringify(__ozlukApp.ctx.database.all("SELECT id,talep_id,durum FROM bilgi_talepleri"))'))
+    r=pg.evaluate('''(async()=>{const rq=__ozlukApp.ctx.requests;const r=await rq.create({personelId:6,tur:"yeni",keys:rq.keysFor("yeni"),eposta:"x@y.co",sonTarih:"2026-12-01"});
+      return JSON.stringify([r.id,r.durum,__ozlukApp.ctx.database.all("SELECT id FROM bilgi_talepleri ORDER BY id").map(x=>x.id)])})()''')
+    print('talep olustur (beklenen id 41):',r)
+    pg.evaluate('window.__posted=[]')
+    pg.evaluate('__ozlukApp.ctx.requests.remind(41);__ozlukApp.ctx.requests.cancel(40)')
+    pg.wait_for_timeout(600)
+    print('talep senk:',pg.evaluate('JSON.stringify(window.__posted.filter(m=>m.cmd==="talepYaz").map(m=>m.args.ops.map(o=>[o.t,o.id,o.durum,o.hatirlatma])))'))
+    pg.evaluate('window.__tfail2=true;window.__posted=[]')
+    pg.evaluate('__ozlukApp.ctx.requests.cancel(41)')
+    pg.wait_for_timeout(900)
+    print('talep hata -> yenileme:',pg.evaluate('window.__posted.some(m=>m.cmd==="talepYukle")'),'| durum:',pg.evaluate('__ozlukApp.ctx.requests.get(41)?.durum'))
+    print('talep olustur yetkisiz:',pg.evaluate('(async()=>{const rq=__ozlukApp.ctx.requests;try{await rq.create({personelId:6,tur:"yeni",keys:rq.keysFor("yeni"),eposta:"x@y.co"});return "ok"}catch(e){return "hata: "+e.message}})()'),'| yerelde kalan:',pg.evaluate('__ozlukApp.ctx.database.all("SELECT COUNT(*) c FROM bilgi_talepleri")[0].c'))
+    pg.evaluate('window.__tfail2=false;__ozlukApp.ctx.access.role="duzenleyici"')
     # --- otomatik yenileme: başkası organizasyonu değiştirdi
     pg.wait_for_timeout(21000)   # kendi yazımlarımızın izi tazelensin, ilk tur geçsin
     pg.evaluate('window.__oh=99;window.__posted=[]')

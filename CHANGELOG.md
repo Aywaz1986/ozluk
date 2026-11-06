@@ -4,6 +4,9 @@ Biçim: dilim bazlı, en yeni üstte. Sürüm numarası `0.1.<Actions çalışma
 
 ## [Yayınlanmadı]
 - `docs/YETKI.md`: rol ve kapsam belgesi eklendi.
+### Dilim 8c — Bilgi talepleri (sunucuda sınanmadı)
+- `Sql/009_talepler.sql`: `sp_talep_liste` (kapsamdaki kişilerin talepleri; `yanit` yalnızca yönetici/İK'ya), `sp_talep_yaz` (yönetici/İK, yazma kapsamı; ekle `a` + güncelle `u`; `uygulayan` sunucuda `ORIGINAL_LOGIN()`). `TalepService`, komutlar `talepYukle`/`talepYaz`; günlük türü "Bilgi talebi" izinli.
+- Arayüz: talepler açılışta sunucudan okunur; yeni talep sunucu-önce (kimlik sunucudan), hatırlatma/yeniden gönderme/iptal/yanıt/uygulama yerelde anında + sıralı eşleme, hata olursa uyarı + yenileme.
 ### Düzeltme (6c)
 - Bağlanırken "duplicate column name ek_1": özel alan sütunu hem sunucu sütun listesinden hem alan tanımından yerel tabloya iki kez ekleniyordu. Tekilleştirildi; test taklidi ek sütun içerecek şekilde sertleştirildi.
 ### Dilim 8b — Mükerrer birleştirme (sunucuda sınanmadı)
