@@ -640,7 +640,7 @@ body.srv #banner,body.srv #b_connect,body.srv #b_backups,body.srv #pill,body.srv
         for (const a of alanlar) sf.run(a);
         sf.free();
         const var_ = new Set(database.all("PRAGMA table_info(personeller)").map((x) => x.name));
-        for (const k of [...cols, ...alanlar.map((a) => "ek_" + a[0])]) if (!var_.has(k)) database.db.run(`ALTER TABLE personeller ADD COLUMN ${k} TEXT`);
+        for (const k of new Set([...cols, ...alanlar.map((a) => "ek_" + a[0])])) if (!var_.has(k)) { database.db.run(`ALTER TABLE personeller ADD COLUMN ${k} TEXT`); var_.add(k); }
         database.db.run("DELETE FROM personeller");
         database.db.run("DELETE FROM organizasyon");
         const so = database.db.prepare("INSERT INTO organizasyon (id,ad,ust_id,sira,ana_hesap,masraf_yeri) VALUES (?,?,?,?,?,?)");

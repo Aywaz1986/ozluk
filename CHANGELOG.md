@@ -3,6 +3,8 @@
 Biçim: dilim bazlı, en yeni üstte. Sürüm numarası `0.1.<Actions çalışma no>`.
 
 ## [Yayınlanmadı]
+### Düzeltme (6c)
+- Bağlanırken "duplicate column name ek_1": özel alan sütunu hem sunucu sütun listesinden hem alan tanımından yerel tabloya iki kez ekleniyordu. Tekilleştirildi; test taklidi ek sütun içerecek şekilde sertleştirildi.
 ### Dilim 8b — Mükerrer birleştirme (sunucuda sınanmadı)
 - `Sql/008_birlestirme.sql`: `sp_belge_tasi` (yalnızca yönetici; belgeleri kaynak kayıttan ana kayda taşır, geçmiş + günlük). `BelgeService.TasiAsync`, komut `belgeTasi`.
 - Arayüz: birleştirmede önce belgeler taşınır, sonra diğer kayıtların silinmesi ve ana kaydın güncellenmesi tek işlemde gider (mevcut yazma hattı, satır sürümü). "Mükerrer değil" işaretleme yalnızca yönetici (ortak ayar). Toplu düzenleme zaten Dilim 5'te çalışıyor.
