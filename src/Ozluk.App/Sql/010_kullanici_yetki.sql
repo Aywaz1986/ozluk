@@ -452,7 +452,7 @@ BEGIN
         THROW 50001, N'Kullanıcı yönetimi için tüm kurum kapsamlı yönetici yetkisi gerekir.', 1;
     IF ISJSON(@ops) <> 1 THROW 50002, N'Geçersiz işlem listesi.', 1;
 
-    CREATE TABLE #u (n INT NOT NULL PRIMARY KEY, hesap NVARCHAR(256) NOT NULL, ad NVARCHAR(200), rol NVARCHAR(20), kapsam INT, aktif BIT NOT NULL, yetkiler NVARCHAR(MAX));
+    CREATE TABLE #u (n INT NOT NULL PRIMARY KEY, hesap NVARCHAR(256) COLLATE DATABASE_DEFAULT NOT NULL, ad NVARCHAR(200) COLLATE DATABASE_DEFAULT, rol NVARCHAR(20) COLLATE DATABASE_DEFAULT, kapsam INT, aktif BIT NOT NULL, yetkiler NVARCHAR(MAX) COLLATE DATABASE_DEFAULT);
     INSERT #u(n, hesap, ad, rol, kapsam, aktif, yetkiler)
     SELECT CAST(j.[key] AS INT), LTRIM(RTRIM(ISNULL(x.hesap, N''))), NULLIF(LTRIM(RTRIM(x.ad)), N''), x.rol, x.kapsam, ISNULL(x.aktif, 1), x.yetkiler
     FROM OPENJSON(@ops) j
