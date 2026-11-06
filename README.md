@@ -61,6 +61,7 @@ ozluk/
 | Dosya | İçerik |
 |---|---|
 | `docs/MIMARI.md` | Katmanlar, veri akışı, yetki ve log modeli, sürüm kontrolü, dağıtım |
+| `docs/YETKI.md` | Roller, kapsam (kapsam_org_id), rol yetki tablosu, bilinen sınırlar |
 | `docs/ARAYUZ.md` | Arayüz ↔ C# köprü komutları (sözleşme) |
 | `docs/SQL.md` | Şema, betik kuralları, IT gereksinim listesi |
 | `docs/GITHUB.md` | Git/GitHub kullanım rehberi (dal, PR, birleştirme, sık sorunlar) |

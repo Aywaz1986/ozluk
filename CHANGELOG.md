@@ -3,6 +3,7 @@
 Biçim: dilim bazlı, en yeni üstte. Sürüm numarası `0.1.<Actions çalışma no>`.
 
 ## [Yayınlanmadı]
+- `docs/YETKI.md`: rol ve kapsam belgesi eklendi.
 ### Düzeltme (6c)
 - Bağlanırken "duplicate column name ek_1": özel alan sütunu hem sunucu sütun listesinden hem alan tanımından yerel tabloya iki kez ekleniyordu. Tekilleştirildi; test taklidi ek sütun içerecek şekilde sertleştirildi.
 ### Dilim 8b — Mükerrer birleştirme (sunucuda sınanmadı)
