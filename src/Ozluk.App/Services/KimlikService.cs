@@ -55,18 +55,37 @@ public class KimlikService
         return l;
     });
 
-    public Task<bool> KullaniciKaydetAsync(string hesap, string? ad, string rol, int? org, bool aktif) => Sarmala(async () =>
+    public Task<List<Dictionary<string, object?>>> KullaniciRozetAsync() => Sarmala(async () =>
     {
-        if (!Yetki.Gecerli(rol)) throw new OzlukException("dogrulama", "Geçersiz rol.");
         await using var cn = await _sql.OpenAsync();
-        await using var cmd = new SqlCommand("dbo.sp_kullanici_kaydet", cn) { CommandType = System.Data.CommandType.StoredProcedure };
-        cmd.Parameters.AddWithValue("@hesap", hesap);
-        cmd.Parameters.AddWithValue("@ad", (object?)ad ?? DBNull.Value);
-        cmd.Parameters.AddWithValue("@rol", rol);
-        cmd.Parameters.AddWithValue("@kapsam_org_id", (object?)org ?? DBNull.Value);
-        cmd.Parameters.AddWithValue("@aktif", aktif);
-        await cmd.ExecuteNonQueryAsync();
-        return true;
+        await using var cmd = new SqlCommand("dbo.sp_kullanici_rozet", cn) { CommandType = System.Data.CommandType.StoredProcedure };
+        await using var r = await cmd.ExecuteReaderAsync();
+        var l = new List<Dictionary<string, object?>>();
+        while (await r.ReadAsync()) l.Add(Satir(r));
+        return l;
+    });
+
+    /// <summary>Kullanıcı ekle/güncelle (en çok 200). Yetki, kapsam ve "son yönetici" denetimi sp_kullanici_yaz'da.</summary>
+    public Task<int> KullaniciYazAsync(System.Text.Json.JsonElement ops) => Sarmala(async () =>
+    {
+        if (ops.ValueKind != System.Text.Json.JsonValueKind.Array) throw new OzlukException("dogrulama", "İşlem listesi dizi olmalı.");
+        if (ops.GetArrayLength() is 0 or > 200) throw new OzlukException("dogrulama", "Tek seferde 1–200 kullanıcı işlenebilir.");
+        foreach (var o in ops.EnumerateArray())
+        {
+            if (o.ValueKind != System.Text.Json.JsonValueKind.Object) throw new OzlukException("dogrulama", "Geçersiz kullanıcı kaydı.");
+            var rol = o.TryGetProperty("rol", out var r) && r.ValueKind == System.Text.Json.JsonValueKind.String ? r.GetString() : null;
+            if (!Yetki.Gecerli(rol)) throw new OzlukException("dogrulama", "Geçersiz rol.");
+            if (o.TryGetProperty("yetkiler", out var y) && y.ValueKind == System.Text.Json.JsonValueKind.Array)
+                foreach (var e in y.EnumerateArray())
+                {
+                    var kod = e.TryGetProperty("kod", out var k) && k.ValueKind == System.Text.Json.JsonValueKind.String ? k.GetString() : null;
+                    if (!Yetki.KodGecerli(kod)) throw new OzlukException("dogrulama", $"Bilinmeyen yetki kodu: {kod}");
+                }
+        }
+        await using var cn = await _sql.OpenAsync();
+        await using var cmd = new SqlCommand("dbo.sp_kullanici_yaz", cn) { CommandType = System.Data.CommandType.StoredProcedure };
+        cmd.Parameters.AddWithValue("@ops", ops.GetRawText());
+        return Convert.ToInt32(await cmd.ExecuteScalarAsync());
     });
 
     public Task<bool> AsgariSurumAyarlaAsync(string surum) => Sarmala(async () =>

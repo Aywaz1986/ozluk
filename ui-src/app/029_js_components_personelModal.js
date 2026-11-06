@@ -77,7 +77,7 @@
       <div class="idbar">
         <div class="idphoto" ${edit ? 'title="Fotoğraf değiştir"' : ""}>${photo ? `<img src="${photo}" alt="Fotoğraf">` : `<span>${esc(initials(r.adi_soyadi))}</span>`}</div>
         <div class="idmain">
-          <div class="idname ft-baslik">${esc(r.adi_soyadi) || "Yeni personel"}</div>
+          <div class="idname ft-baslik">${esc(r.adi_soyadi) || "Yeni personel"}${this.id && this.c.kullaniciRozet ? this.c.kullaniciRozet(r) : ""}</div>
           <div class="idsub">${r.sicil_no ? "Sicil " + esc(r.sicil_no) : ""}${r.unvan ? '<span class="sep">/</span>' + esc(r.unvan) : ""}${r.bolum ? '<span class="sep">/</span>' + esc(r.bolum) : ""}</div>
           ${this.id ? `<div class="mt-1">${ayr ? `<span class="badge b-off">Ayrıldı ${fmtDate(this.rec.ayrilis_tarihi)}</span>` : '<span class="badge b-on">Aktif</span>'}</div>` : ""}
           ${edit ? `<div class="mt-2 flex gap-2"><label class="btn btn-sm">Fotoğraf seç<input type="file" id="photoIn" accept="${PHOTO_ACCEPT}" hidden></label>${photo ? '<button class="btn btn-sm" data-act="rmphoto" type="button">Fotoğrafı kaldır</button>' : ""}</div>` : ""}

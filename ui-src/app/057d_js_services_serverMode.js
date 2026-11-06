@@ -66,6 +66,7 @@
       this._aktarBagla();
       this._birlestirBagla();
       this._talepBagla();
+      this._rozetBagla();
     }
     static unb64(t) {
       const s = atob(t), u = new Uint8Array(s.length);
@@ -675,6 +676,8 @@ body.srv #banner,body.srv #b_connect,body.srv #b_backups,body.srv #pill,body.srv
       }
       info("Ayarlar okunuyor…");
       const ay = await this.b.call("ayarYukle");
+      try { const b2 = await this.b.call("ben"); if (b2.kayitli && b2.aktif) this.me = b2; } catch { }
+      await this._rozetYukle();
       info("Özel alanlar okunuyor…");
       const alanlar = await this.b.call("alanYukle");
       info("Belgeler okunuyor…");
@@ -748,10 +751,11 @@ body.srv #banner,body.srv #b_connect,body.srv #b_backups,body.srv #pill,body.srv
       bus.emit("db:replaced");
       this._fotoArka();
       access.role = SRV_ROLE[this.me.rol] || "goruntuleyici";
+      try { this.perms = this.me.yetkiler ? new Set(JSON.parse(this.me.yetkiler).map((x) => x.kod)) : null; } catch { this.perms = null; }
       // Klasör/dosya kavramı yok: dosya kilidi (readOnly) kullanılmaz; yazma yetkileri aşağıda kapatılır (Dilim 5'e kadar)
       if (!access._ozCan) {
         access._ozCan = true;
-        access.can = (perm) => !!access.role && (SRV_PERMS[access.role] || SRV_PERMS.goruntuleyici).has(perm);
+        access.can = (perm) => !!access.role && (this.perms || SRV_PERMS[access.role] || SRV_PERMS.goruntuleyici).has(perm);
       }
       document.body.classList.add("srv");
       this._wire();
@@ -769,6 +773,7 @@ body.srv #banner,body.srv #b_connect,body.srv #b_backups,body.srv #pill,body.srv
       document.getElementById("srvBar")?.remove();
       const rolAd = ROLES[SRV_ROLE[this.me.rol]] || this.me.rol;
       document.body.insertAdjacentHTML("beforeend", `<div id="srvBar"><span>● <b>SQL Server</b> · ${esc(this._host())} · ${esc(this.me.hesap)} · ${esc(rolAd)} · <span id="srvN">${this.n}</span> kayıt<span id="srvPend"></span><span id="srvFoto"></span> · v${esc(this.ver || "?")}</span><button id="srvRf">Yenile</button></div>`);
+      this._kullaniciDugmesi();
       document.getElementById("srvRf").onclick = async () => {
         const bt = document.getElementById("srvRf");
         bt.disabled = true;

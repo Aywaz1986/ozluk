@@ -43,6 +43,24 @@ FROM dbo.kullanicilar k LEFT JOIN dbo.organizasyon o ON o.id = k.kapsam_org_id;
 | Kullanıcı ve kapsam yönetimi | ✔ | ✘ | ✘ |
 | Organizasyon, özel alan, belge türü değiştirme | ✔ yalnızca kapsamı NULL (tüm kurum) | ✘ | ✘ |
 
+## Kişiye özel yetki (Dilim 9a)
+Rol tablosu **varsayılan**dır (`dbo.rol_yetki`, 13 yetki kodu: `dbo.yetki_kod`). Yönetici bir kişi için tek tek yetki **ekleyebilir veya kaldırabilir** (`dbo.kullanici_yetki`, izin 1/0). Etkin yetki = kişiye özel kayıt varsa o, yoksa rolün varsayılanı (`fn_yetki`).
+Ekran: alt çubuktaki **Kullanıcılar** düğmesi (yalnızca kapsamı olmayan yönetici). Kullanıcı yönetimi yetkisi rolden gelir, kişiye özel değiştirilemez.
+
+| Yetki kodu | Sunucuda zorunlu mu? | Nerede |
+|---|---|---|
+| `edit` | Evet | satır düzeyi güvenlik (ekle/değiştir), belge ekleme, bilgi talebi yazma, içe aktarma, toplu düzenleme |
+| `delete` | Evet | kayıt silme (+yazma kapsamı), belge silme, birleştirme |
+| `org` | Evet (+tüm kurum kapsamı) | organizasyon, özel alan, belge türü |
+| `admin` | Evet | ortak ayar yazma |
+| `reveal` | Kısmen | belge içeriği ve bilgi talebi yanıtı sunucuda; hassas alan maskesi yalnızca arayüz |
+| `import`, `bulk` | Dolaylı | arayüz düğmesi; kayıt yazma `edit`'e bağlı |
+| `export`, `exportSensitive`, `bulkout`, `album`, `log`, `backup` | Hayır | yalnızca arayüz |
+
+Kapsam kuralı değişmez: `org` yetkisi verilse bile kapsamı olan kullanıcıda çalışmaz.
+Kural: kullanıcı kendi hesabını değiştiremez; son etkin tüm-kurum yöneticisi kaldırılamaz.
+Kartta rozet: kartın "Kullanıcı adı" alanı bir kullanıcının hesap adıyla (`ALAN\ad` → `ad`, büyük/küçük harf ve ı/İ fark etmez) eşleşirse ad yanında `(DÜZENLEYİCİ)` görünür.
+
 ## Bilinen sınır
 Hassas alanların gizlenmesi şu an yalnızca arayüzdedir. Sunucu, kapsamdaki satırların tüm sütunlarını programa gönderir. Sütun düzeyinde sunucu gizlemesi yoktur (ileri bir dilimde eklenebilir).
 

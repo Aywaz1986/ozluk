@@ -30,7 +30,8 @@ SQL gerektirmeyen dilimler sunucudan bağımsız yazılır. Tahmin haftadır, te
 | 6 | Organizasyon şeması, özel alanlar, durum grupları, belge kontrol listesi, kurallar | evet | 2-3 | [ ] |
 | 7 | Belge ve fotoğraf, albüm, kart ve toplu çıktılar (belge yordamları 007, fotoğraf arka planda sürüm önbellekli) | evet | 2 | [~] dal dilim-7-belge-foto, SQL kısmı SINANMADI |
 | 8 | İçe/dışa aktarma, bilgi talepleri, toplu düzenleme, mükerrer, veri sağlığı, imza föyü, takvim | evet | 3 | [ ] |
-| 9 | Yönetici ekranları (kullanıcı, log, denetim), kalan modüller | evet | 2 | [ ] |
+| 9a | Kullanıcılar ve yetkiler ekranı, kişiye özel yetki (sunucuda zorunlu), kartta rol rozeti | evet | 2 | [~] kodlandı, sınama bekliyor |
+| 9b | Yönetici ekranları (günlük/denetim), kalan modüller | evet | 2 | [ ] |
 | 10 | `ozluk.db` → SQL taşıma aracı, doğrulama (sayı + hash), pilot, geri dönüş planı | evet | 2-3 | [ ] |
 
 Toplam ≈ 17-21 hafta. Dilim 1-2 şimdi yapılabilir, dilim 3 ve sonrası sunucu gerektirir.
