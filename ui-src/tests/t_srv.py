@@ -9,8 +9,8 @@ MOCK='''
  if(m.cmd==="connect")return m.args.server==="bad"?E("baglanti","sunucu yok"):R({version:"15"});
  if(m.cmd==="ben")return R(window.__me||{hesap:"ASELSAN\\\\test",rol:"ik",kayitli:true,aktif:true});
  if(m.cmd==="organizasyonYukle")return R([[1,"Test Birimi",null,0,null,null]]);
- if(m.cmd==="personelYukle"){const cols=["id","sicil_no","adi_soyadi","bolum","tc_kimlik_no","dogum_tarihi","org_id"];
-   const all=[];for(let i=1;i<=2500;i++)all.push([i,"S"+i,"Kişi "+i,"Test Birimi","1"+String(i).padStart(10,"0"),"1990-01-02",1]);
+ if(m.cmd==="personelYukle"){const cols=["id","sicil_no","adi_soyadi","bolum","tc_kimlik_no","dogum_tarihi","org_id","ek_3"];
+   const all=[];for(let i=1;i<=2500;i++)all.push([i,"S"+i,"Kişi "+i,"Test Birimi","1"+String(i).padStart(10,"0"),"1990-01-02",1,null]);
    const s=all.filter(r=>r[0]>m.args.sonId).slice(0,m.args.adet);return R({kolonlar:cols,satirlar:s,rvler:s.map(r=>'00000000000'+String(r[0]).padStart(5,'0')),son:s.length?s[s.length-1][0]:m.args.sonId,bitti:s.length<m.args.adet});}
  window.__posted=(window.__posted||[]).concat([m]);
  if(m.cmd==="personelGecmis")return R({satirlar:[[1,"2024-01-01 10:00:00",5,"S5","Kişi 5","güncelleme","Bölüm","a","b",null,"ASELSAN-x"]],son:1,bitti:true});
@@ -18,6 +18,15 @@ MOCK='''
  if(m.cmd==="personelYaz"){if(window.__fail)return E("cakisma","Kayıt başka biri tarafından değiştirilmiş");return R({sonuc:m.args.ops.filter(o=>o.t==="u").map(o=>({id:o.id,rv:"0000000000000AAA"})),guncellenen:1,silinen:0});}
  if(m.cmd==="ayarYukle")return R([["org_seviyeler","[\\"Daire\\"]",0],["tercihler","{\\"a\\":1}",1]]);
  if(m.cmd==="ayarYaz"){if(window.__afail)return E("yetki","Ortak ayarı yalnızca yönetici değiştirebilir.");return R({tamam:true})}
+ if(m.cmd==="personelEkleToplu"){window.__ti=(window.__ti||0)+1;if(window.__tfail)return E("dogrulama","Kayıt 3 (S-1 Ad): Bu sicil no veya TC kimlik no başka bir kayıtta zaten var.");return R({sonuc:m.args.kayitlar.map((k,i)=>({id:20000+window.__ti*100+i,rv:"00000000000000AA"}))})}
+ if(m.cmd==="gunlukYaz"){window.__gy=(window.__gy||[]).concat([m.args.tur]);return R({tamam:true})}
+ if(m.cmd==="belgeTasi"){if(window.__tasifail)return E("yetki","Kayıt birleştirmeyi yalnızca yönetici yapabilir.");return R({tasinan:1})}
+ if(m.cmd==="belgeMeta")return R({satirlar:[[1,5,"Diploma","Lisans","l.pdf","application/pdf",100,100,"2026-01-01 10:00","ASELSAN-x"]],son:1,bitti:true});
+ if(m.cmd==="belgeVeri"){if(window.__bfail)return E("yetki","Belge içeriğini görme yetkiniz yok.");return R({veri:"JVBERg==",mime:"application/pdf",ad:"l.pdf",baslik:"Lisans"})}
+ if(m.cmd==="belgeEkle")return R({id:77,tarih:"2026-11-05 12:00",yukleyen:"ASELSAN-x",boyut:12});
+ if(m.cmd==="belgeSil")return R({tamam:true});
+ if(m.cmd==="belgeTurDegistir")return R({tamam:true});
+ if(m.cmd==="fotoYukle"){window.__fy=(window.__fy||0)+1;return R({fotolar:m.args.ids.filter(i=>i===5).map(i=>[i,"AQID"])})}
  if(m.cmd==="alanYukle")return R([[3,"Mevcut Alan","text",null,7,0,0,0,1,1]]);
  if(m.cmd==="alanYaz"){if(window.__afail2)return E("yetki","Özel alanları yalnızca tüm kurum kapsamlı yönetici değiştirebilir.");return R({harita:m.args.ops.filter(o=>o.t==="a").map((o,i)=>[0,10+i])})}
  if(m.cmd==="orgYaz"){if(window.__ofail)return E("dogrulama","Bu ad aynı üst düğümün altında zaten var.");return R({harita:m.args.ops.filter(o=>o.t==="a").map(o=>[o.tmp,o.tmp+100])})}
@@ -106,6 +115,45 @@ with sync_playwright() as p:
     print('update/pasif:',pg.evaluate('JSON.stringify(window.__posted.filter(m=>m.cmd==="alanYaz").map(m=>m.args.ops.map(o=>[o.t,o.id,o.etiket||o.metin,o.aktif])))'))
     pg.evaluate('window.__afail2=true')
     print('yetkisiz add:',pg.evaluate('__ozlukApp.ctx.cfields.add({etiket:"Kacak",tur:"text",sekme:7}).then(()=>"olustu",e=>"hata: "+e.message)'),'| yerelde yok:',pg.evaluate('!__ozlukApp.ctx.cfields.list().some(d=>d.etiket==="Kacak")'))
+    # --- belge + fotoğraf (Dilim 7)
+    pg.evaluate('__ozlukApp.ctx.access.role="yonetici"')
+    print('foto 5:',pg.evaluate('JSON.stringify(Array.from(__ozlukApp.ctx.repo.getPhoto(5)||[]))'),'| foto 6:',pg.evaluate('__ozlukApp.ctx.repo.getPhoto(6)'),'| fotoYukle cagri:',pg.evaluate('window.__fy'))
+    print('belge listesi:',pg.evaluate('JSON.stringify(__ozlukApp.ctx.docs.list(5).map(d=>[d.id,d.tur,d.baslik]))'))
+    print('belge blob:',pg.evaluate('__ozlukApp.ctx.docs.blob(1).then(b=>[b.bytes.length,b.mime,b.name])'))
+    pg.evaluate('window.__posted=[]')
+    print('belge ekle:',pg.evaluate('__ozlukApp.ctx.docs.add(5,new File(["%PDF-1.4 deneme"],"d.pdf",{type:"application/pdf"}),{tur:"Sertifika",baslik:"Dnm"}).then(r=>r.name)'),'| liste:',pg.evaluate('JSON.stringify(__ozlukApp.ctx.docs.list(5).map(d=>d.id))'),'| gonderilen:',pg.evaluate('JSON.stringify(window.__posted.filter(m=>m.cmd==="belgeEkle").map(m=>[m.args.pid,m.args.tur,m.args.mime,m.args.veri.length>0]))'))
+    pg.evaluate('__ozlukApp.ctx.docs.remove(77)')
+    pg.wait_for_timeout(300)
+    print('belge sil:',pg.evaluate('JSON.stringify(__ozlukApp.ctx.docs.list(5).map(d=>d.id))'))
+    pg.evaluate('window.__bfail=true')
+    print('yetkisiz blob:',pg.evaluate('__ozlukApp.ctx.docs.blob(1).then(()=>"acildi",e=>"hata: "+e.message)'))
+    pg.evaluate('window.__bfail=false;window.__fy=0')
+    pg.evaluate('__ozlukApp.ctx.repo.srv.reload(()=>{})');pg.wait_for_timeout(2500)
+    print('yenileme sonrasi foto korundu:',pg.evaluate('Array.from(__ozlukApp.ctx.repo.getPhoto(5)||[]).length'),'| tekrar fotoYukle:',pg.evaluate('window.__fy||0'))
+    # --- içe aktarma + günlük (Dilim 8a)
+    pg.evaluate('__ozlukApp.ctx.access.role="yonetici";window.__posted=[];window.__ti=0;window.__gy=[]')
+    r=pg.evaluate('''(async()=>{const recs=[];for(let i=0;i<120;i++)recs.push({status:"yeni",data:{sicil_no:"IM"+i,adi_soyadi:"Aktarma "+i},org:null});
+      recs.push({status:"guncelle",id:7,data:{unvan:"Aktarilan Unvan",bolum:"Yeni Bolum"}});recs.push({status:"atla"});recs.push({status:"hata"});
+      let son=0;const s=await __ozlukApp.ctx.repo.importRecords(recs,{onProgress:(i,n)=>{son=i}});
+      return JSON.stringify([s,son,__ozlukApp.ctx.database.get("SELECT COUNT(*) c FROM personeller WHERE sicil_no LIKE 'IM%'").c,__ozlukApp.ctx.database.get("SELECT unvan FROM personeller WHERE id=7").unvan])})()''')
+    print('iceaktar:',r,'| toplu cagri:',pg.evaluate('window.__ti'))
+    pg.wait_for_timeout(800)
+    print('guncelle gonderildi:',pg.evaluate('JSON.stringify(window.__posted.map(m=>[m.cmd,(m.args.ops||[]).map(o=>[o.id,o.islem,Object.keys(o.alanlar||{})])]))'),'| gunluk:',pg.evaluate('JSON.stringify(window.__gy)'))
+    pg.evaluate('window.__tfail=true')
+    print('hatali toplu:',pg.evaluate('__ozlukApp.ctx.repo.importRecords([{status:"yeni",data:{sicil_no:"X",adi_soyadi:"Y"},org:null}]).then(()=>"ok",e=>"hata: "+e.message)'),'| yerelde yok:',pg.evaluate('__ozlukApp.ctx.database.get("SELECT COUNT(*) c FROM personeller WHERE sicil_no=\'X\'").c'))
+    pg.evaluate('window.__tfail=false')
+    print('sqlite disa aktarma:',pg.evaluate('(()=>{try{__ozlukApp.ctx.exporter.run({format:"sqlite"});return "acildi"}catch(e){return e.message}})()'))
+    # --- mükerrer birleştirme (Dilim 8b)
+    pg.evaluate('__ozlukApp.ctx.access.role="yonetici";window.__posted=[]')
+    r=pg.evaluate('''(async()=>{const repo=__ozlukApp.ctx.repo;await repo.mergeRecords(7,[8,9],{sicil_no:repo.get(7).sicil_no,adi_soyadi:"Birlesik Kisi"},undefined);
+      return JSON.stringify([repo.get(8),repo.get(9),repo.get(7).adi_soyadi])})()''')
+    print('birlestirme yerel:',r)
+    print('birlestirme gonderilen:',pg.evaluate('JSON.stringify(window.__posted.filter(m=>["belgeTasi","personelYaz"].includes(m.cmd)).map(m=>[m.cmd,m.cmd==="belgeTasi"?[m.args.kaynak,m.args.hedef]:m.args.ops.map(o=>[o.t,o.id,o.islem])]))'))
+    pg.evaluate('window.__tasifail=true;window.__posted=[]')
+    print('yetkisiz birlestirme:',pg.evaluate('__ozlukApp.ctx.repo.mergeRecords(10,[11],{sicil_no:"x",adi_soyadi:"y"}).then(()=>"ok",e=>"hata: "+e.message)'),'| 11 duruyor:',pg.evaluate('!!__ozlukApp.ctx.repo.get(11)'))
+    pg.evaluate('window.__tasifail=false')
+    pg.evaluate('__ozlukApp.ctx.access.role="duzenleyici"')
+    print('ik mukerrer degil:',pg.evaluate('(()=>{try{__ozlukApp.ctx.repo.dupIgnore("k");return "acildi"}catch(e){return e.message}})()'))
     # --- otomatik yenileme: başkası organizasyonu değiştirdi
     pg.wait_for_timeout(21000)   # kendi yazımlarımızın izi tazelensin, ilk tur geçsin
     pg.evaluate('window.__oh=99;window.__posted=[]')

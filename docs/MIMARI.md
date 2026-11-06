@@ -1,5 +1,8 @@
 # Mimari
 
+## Belge ve fotoğraf (Dilim 7)
+Belgeler `dbo.belgeler`'de varbinary; tabloya doğrudan izin yok, `sp_belge_*` yordamları EXECUTE AS OWNER çalışır ve kapsamı `fn_kapsam`/`ORIGINAL_LOGIN()` ile denetler. Fotoğraf `personeller.foto`'dan okunur (satır düzeyi güvenlik zaten uygular); arayüz açılışta fotoğrafsız yükler, `fotoYukle` ile arka planda doldurur, `rv` değişmeyenleri önbellekte tutar.
+
 ## Katmanlar (kullanıcı bilgisayarında tek exe)
 | # | Katman | Klasör | Görev |
 |---|---|---|---|

@@ -44,14 +44,14 @@
         if (a === "del") {
           const ok = await confirmDialog({ title: "Belgeyi sil", message: "<p>Bu belge kalıcı olarak silinecek.</p>", buttons: [{ id: "n", label: "Vazgeç" }, { id: "y", label: "Sil", kind: "danger" }] });
           if (ok === "y") {
-            this.c.docs.remove(id);
+            await this.c.docs.remove(id);
             this.rerender();
           }
         } else if (a === "dl") {
-          const d = this.c.docs.blob(id);
+          const d = await this.c.docs.blob(id);
           download(new Blob([d.bytes], { type: d.mime }), d.name);
         } else if (a === "open") {
-          const d = this.c.docs.blob(id), url = URL.createObjectURL(new Blob([d.bytes], { type: d.mime }));
+          const d = await this.c.docs.blob(id), url = URL.createObjectURL(new Blob([d.bytes], { type: d.mime }));
           if (d.mime === "application/pdf") {
             const w = window.open(url, "_blank");
             if (!w) {

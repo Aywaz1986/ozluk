@@ -15,6 +15,22 @@ public static class PersonelCommands
         r.Register("personelGecmis", async (st, a) =>
             await new YazmaService(st.RequireSql).GecmisAsync(Args.I(a, "sonId"), Args.I(a, "adet", 2000)));
         r.Register("orgYaz", async (st, a) => await new OrgService(st.RequireSql).YazAsync(a.GetProperty("ops")));
+        r.Register("personelEkleToplu", async (st, a) => await new YazmaService(st.RequireSql).EkleTopluAsync(a.GetProperty("kayitlar")));
+        r.Register("gunlukYaz", async (st, a) =>
+        {
+            await new YazmaService(st.RequireSql).GunlukYazAsync(a.GetProperty("tur").GetString() ?? "", a.GetProperty("aciklama").GetString() ?? "",
+                a.TryGetProperty("ilgili", out var i) && i.ValueKind == System.Text.Json.JsonValueKind.Number ? i.GetInt32() : null);
+            return new { tamam = true };
+        });
+        r.Register("belgeTasi", async (st, a) => new { tasinan = await new BelgeService(st.RequireSql).TasiAsync(Args.I(a, "kaynak"), Args.I(a, "hedef")) });
+        r.Register("belgeMeta", async (st, a) => await new BelgeService(st.RequireSql).MetaAsync(Args.I(a, "son"), Args.I(a, "adet")));
+        r.Register("belgeVeri", async (st, a) => await new BelgeService(st.RequireSql).VeriAsync(Args.I(a, "id")));
+        r.Register("belgeEkle", async (st, a) => await new BelgeService(st.RequireSql).EkleAsync(Args.I(a, "pid"),
+            a.GetProperty("tur").GetString() ?? "", a.GetProperty("baslik").GetString() ?? "", a.GetProperty("ad").GetString() ?? "",
+            a.GetProperty("mime").GetString() ?? "", Args.I(a, "asil"), a.GetProperty("veri").GetString() ?? ""));
+        r.Register("belgeSil", async (st, a) => { await new BelgeService(st.RequireSql).SilAsync(Args.I(a, "id")); return new { tamam = true }; });
+        r.Register("belgeTurDegistir", async (st, a) => { await new BelgeService(st.RequireSql).TurDegistirAsync(a.GetProperty("eski").GetString() ?? "", a.GetProperty("yeni").GetString() ?? ""); return new { tamam = true }; });
+        r.Register("fotoYukle", async (st, a) => new { fotolar = await new BelgeService(st.RequireSql).FotolarAsync(a.GetProperty("ids")) });
         r.Register("alanYukle", async (st, a) => await new AlanService(st.RequireSql).YukleAsync());
         r.Register("alanYaz", async (st, a) => await new AlanService(st.RequireSql).YazAsync(a.GetProperty("ops")));
         r.Register("ayarYukle", async (st, a) => await new AyarService(st.RequireSql).ListeAsync());

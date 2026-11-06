@@ -29,7 +29,10 @@ Ayrıntı: [`docs/PLAN.md`](docs/PLAN.md). Değişiklik geçmişi: [`CHANGELOG.m
 | 6b | Organizasyon ağacı düzenleme (ekle, adlandır, taşı, sırala, sil, kodlar) | yazıldı, **SQL'de sınanmadı** |
 | 6b | (yukarıda) | sınandı, birleşti |
 | 6c | Özel alanlar (gerçek sütun `ek_N`) | yazıldı, **SQL'de sınanmadı** |
-| 7 | Belge, fotoğraf, albüm, çıktılar | bekliyor |
+| 7 | Belge, fotoğraf, albüm, çıktılar | yazıldı, **SQL'de sınanmadı** |
+| 8a | İçe/dışa aktarma (Excel, CSV, SQLite dosyası), sunucu günlüğü | yazıldı, **SQL'de sınanmadı** |
+| 8b | Mükerrer kayıt birleştirme (toplu düzenleme Dilim 5'te) | yazıldı, **SQL'de sınanmadı** |
+| 8c | Bilgi talepleri | bekliyor |
 | 8 | İçe/dışa aktarma, bilgi talepleri, toplu işlemler | bekliyor |
 | 9 | Yönetici ekranları, kalan modüller | bekliyor |
 | 10 | `ozluk.db` taşıma, pilot, canlıya geçiş | bekliyor |
@@ -58,6 +61,7 @@ ozluk/
 | Dosya | İçerik |
 |---|---|
 | `docs/MIMARI.md` | Katmanlar, veri akışı, yetki ve log modeli, sürüm kontrolü, dağıtım |
+| `docs/YETKI.md` | Roller, kapsam (kapsam_org_id), rol yetki tablosu, bilinen sınırlar |
 | `docs/ARAYUZ.md` | Arayüz ↔ C# köprü komutları (sözleşme) |
 | `docs/SQL.md` | Şema, betik kuralları, IT gereksinim listesi |
 | `docs/GITHUB.md` | Git/GitHub kullanım rehberi (dal, PR, birleştirme, sık sorunlar) |

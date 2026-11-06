@@ -26,8 +26,8 @@
   };
   // Dilim 5: personel yazma (ekle/düzenle/sil/toplu) açık; içe aktarma, yedek, organizasyon, yönetim, belge, talep henüz kapalı
   var SRV_PERMS = {
-    yonetici: /* @__PURE__ */ new Set(["reveal", "exportSensitive", "export", "bulkout", "album", "log", "edit", "delete", "bulk", "admin", "org"]),
-    duzenleyici: /* @__PURE__ */ new Set(["reveal", "export", "bulkout", "album", "log", "edit", "bulk"]),
+    yonetici: /* @__PURE__ */ new Set(["reveal", "exportSensitive", "export", "bulkout", "album", "log", "edit", "delete", "bulk", "admin", "org", "import"]),
+    duzenleyici: /* @__PURE__ */ new Set(["reveal", "export", "bulkout", "album", "log", "edit", "bulk", "import"]),
     goruntuleyici: /* @__PURE__ */ new Set(["export", "bulkout", "album", "log"])
   };
   var SRV_ROLE = { yonetici: "yonetici", ik: "duzenleyici", goruntuleyici: "goruntuleyici" };
@@ -43,6 +43,7 @@
       this.timer = 0;
       this.rv = new Map();
       this.ay = new Map();   // sunucudaki ayar anahtarı -> kisisel mi
+      this.fotoRv = new Map();   // fotoğrafı yerelde doğru bilinen kişi -> satır sürümü
       this.orgYeni = new Set();   // henüz sunucuda doğrulanmamış yerel düğüm kimlikleri
       this.aq = new Map();   // bekleyen ayar yazımları: anahtar -> {deger}
       this.q = [];
@@ -61,12 +62,18 @@
       repo.onUpdated = (id, old, islem, sebep, photo) => this._touched(id, old, islem, sebep, photo);
       repo.onRemoved = (id) => this._removed(id);
       const yok = (ad, dilim) => () => { throw new Error(`${ad} sunucu modunda henüz kullanılamıyor (${dilim})`); };
-      for (const [o, m, ad, d] of [[docs, "add", "Belge ekleme", "Dilim 7"], [docs, "remove", "Belge silme", "Dilim 7"],
-        [repo, "mergeRecords", "Kayıt birleştirme", "Dilim 9"], [repo, "dupIgnore", "Mükerrer işaretleme", "Dilim 9"],
-        [requests, "create", "Bilgi talebi", "Dilim 8"], [requests, "remind", "Bilgi talebi", "Dilim 8"], [requests, "resend", "Bilgi talebi", "Dilim 8"],
+      if (docs) this._belgeBagla(docs);
+      this._aktarBagla();
+      this._birlestirBagla();
+      for (const [o, m, ad, d] of [[requests, "create", "Bilgi talebi", "Dilim 8"], [requests, "remind", "Bilgi talebi", "Dilim 8"], [requests, "resend", "Bilgi talebi", "Dilim 8"],
         [requests, "cancel", "Bilgi talebi", "Dilim 8"], [requests, "saveReply", "Bilgi talebi", "Dilim 8"], [infoForm, "apply", "Bilgi talebi", "Dilim 8"]]) {
         if (o && typeof o[m] === "function") o[m] = yok(ad, d);
       }
+    }
+    static unb64(t) {
+      const s = atob(t), u = new Uint8Array(s.length);
+      for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i);
+      return u;
     }
     static b64(bytes) {
       let s = "";
@@ -105,6 +112,160 @@
       this._status();
       clearTimeout(this._t);
       this._t = setTimeout(() => this.flush(), 300);
+    }
+    // ---- Mükerrer birleştirme: belgeler sunucuda taşınır, sonra silme + ana kayıt güncellemesi tek işlemde (mevcut yazma hattı)
+    _birlestirBagla() {
+      const srv = this, { repo, access } = this.ctx;
+      if (repo._srvMerge) return;
+      repo._srvMerge = true;
+      const mr = repo.mergeRecords.bind(repo), di = repo.dupIgnore.bind(repo);
+      repo.mergeRecords = async (mainId, otherIds, values, photo) => {
+        access.require("delete");
+        access.require("edit");
+        await srv.flush();
+        for (const o of otherIds) await srv.b.call("belgeTasi", { kaynak: Number(o), hedef: Number(mainId) });
+        const r = mr(mainId, otherIds, values, photo);
+        await srv.flush();
+        return r;
+      };
+      repo.dupIgnore = (key) => {
+        access.require("admin");   // ortak ayar: yalnızca yönetici yazabilir
+        return di(key);
+      };
+    }
+    // ---- Günlük ve aktarma: istemcide olup sunucunun görmediği işlemler sunucu günlüğüne yazılır; içe aktarma sunucu-önce
+    _aktarBagla() {
+      const srv = this, { audit, repo, exporter, access, org, database: d } = this.ctx;
+      if (!audit._srvLog) {
+        audit._srvLog = true;
+        const orj = audit.log.bind(audit);
+        audit.log = (tur, ac, ilgili = null) => {
+          orj(tur, ac, ilgili);
+          if (["Dışa aktarma", "İçe aktarma", "Mükerrer", "Birleştirme", "Erişim"].includes(tur))
+            srv.b.call("gunlukYaz", { tur, aciklama: String(ac || ""), ilgili: ilgili ?? null }).catch((e) => toast("Günlük sunucuya yazılamadı: " + (e.message || e), "err"));
+        };
+      }
+      if (exporter && !exporter._srvRun) {
+        exporter._srvRun = true;
+        const run = exporter.run.bind(exporter);
+        exporter.run = (opts) => {
+          if (opts?.format === "sqlite") throw new Error("SQLite dosyası dışa aktarma sunucu modunda kapalıdır (veri zaten sunucudadır)");
+          return run(opts);
+        };
+      }
+      repo.importRecords = async function (recs, { onProgress, before } = {}) {
+        access.require("import");
+        const sum = { yeni: 0, guncelle: 0, atla: 0, hata: 0 };
+        await srv.flush();
+        if (before) {   // yeni birimler önce sunucuda oluşur, sonra gerçek kimliklerle çözülür
+          before();
+          await srv.flush();
+          before();
+        }
+        const upd = recs.filter((r) => r.status === "guncelle"), yeni = recs.filter((r) => r.status === "yeni");
+        for (const r of recs) if (r.status !== "yeni" && r.status !== "guncelle") sum[r.status === "hata" ? "hata" : "atla"]++;
+        let i = 0;
+        const ilerle = () => onProgress?.(i, recs.length);
+        d.begin();
+        try {
+          for (const r of upd) {
+            this._updateFields(r.id, r.data, r.foto || void 0, { islem: "güncelleme (içe aktarma)", org: r.org ?? void 0 });
+            sum.guncelle++; i++;
+          }
+          d.commit();
+        } catch (e) { d.rollback(); throw e; }
+        await srv.flush();
+        ilerle();
+        for (let k = 0; k < yeni.length; k += 50) {
+          const part = yeni.slice(k, k + 50), kayitlar = [];
+          for (const r of part) {
+            if (r.org != null) Object.assign(r.data, this._codeLock(r.org));
+            const sent = { ...r.data };
+            if (r.org != null) sent.org_id = r.org;
+            const alanlar = {};
+            for (const [key, v] of Object.entries(sent)) if (srv.cols.includes(key) && key !== "id") alanlar[key] = { v: v ?? null, l: FIELD_MAP[key]?.l || key };
+            kayitlar.push({ alanlar, foto: r.foto ? ServerMode.b64(r.foto) : "" });
+          }
+          const res = await srv.b.call("personelEkleToplu", { kayitlar });
+          d.begin();
+          try {
+            part.forEach((r, j) => {
+              srv.rv.set(res.sonuc[j].id, res.sonuc[j].rv);
+              this._insert(r.data, r.foto, "ekleme (içe aktarma)", r.org ?? null, res.sonuc[j].id);
+            });
+            d.commit();
+          } catch (e) { d.rollback(); throw e; }
+          sum.yeni += part.length; i += part.length;
+          ilerle();
+          await new Promise((r2) => setTimeout(r2));
+        }
+        audit.log("İçe aktarma", `${sum.yeni} yeni, ${sum.guncelle} güncellenen, ${sum.atla} atlanan, ${sum.hata} hatalı satır`);
+        return sum;
+      };
+    }
+    // ---- Belgeler: ekleme/silme sunucu-önce (içerik 6 MB sınırlı, base64); içerik tıklayınca sunucudan okunur
+    _belgeBagla(docs) {
+      const srv = this, d = this.ctx.database;
+      docs.add = async function (pid, file, { tur, baslik }) {
+        this.access?.require("edit");
+        if (this.count(pid) >= LIMITS.perRec) throw new Error(`Bir kayda en çok ${LIMITS.perRec} belge eklenebilir`);
+        const rec = this.repo.get(pid);
+        if (!rec) throw new Error("Kayıt bulunamadı");
+        const p = await this.prepare(file);
+        const t = DOC_TYPES.includes(tur) ? tur : "Diğer", title = (baslik || "").trim() || p.name.replace(/\.[^.]+$/, "");
+        const r = await srv.b.call("belgeEkle", { pid, tur: t, baslik: title, ad: p.name, mime: p.mime, asil: p.orig, veri: ServerMode.b64(p.bytes) });
+        d.run("INSERT INTO belgeler (id,personel_id,tur,baslik,dosya_adi,mime,boyut,asil_boyut,tarih,yukleyen) VALUES (?,?,?,?,?,?,?,?,?,?)", [r.id, pid, t, title, p.name, p.mime, r.boyut, p.orig, r.tarih, r.yukleyen]);
+        return { name: p.name, before: p.orig, after: r.boyut };
+      };
+      docs.remove = async function (id) {
+        this.access?.require("delete");
+        await srv.b.call("belgeSil", { id });
+        d.run("DELETE FROM belgeler WHERE id=?", [id]);
+      };
+      docs.blob = async function (id) {
+        this.access?.require("reveal");
+        const r = await srv.b.call("belgeVeri", { id });
+        return { bytes: ServerMode.unb64(r.veri), mime: r.mime, name: r.ad, title: r.baslik };
+      };
+      const tur = docs.renameType;
+      if (typeof tur === "function") docs.renameType = function (eski, yeni) {
+        const n = tur.call(this, eski, yeni);
+        srv.b.call("belgeTurDegistir", { eski, yeni: String(yeni).replace(/\s+/g, " ").trim() }).catch((e) => {
+          toast("Belge türü sunucuda değiştirilemedi: " + (e.message || e), "err");
+          srv._load().catch(() => { });
+        });
+        return n;
+      };
+    }
+    // ---- Fotoğraflar: açılıştan sonra arka planda, 50'şer kişi; sürümü değişmeyenler yeniden okunmaz
+    _fotoDurum(n, t) {
+      const el = document.getElementById("srvFoto");
+      if (el) el.textContent = n === null ? "" : ` · fotoğraflar ${n}/${t}`;
+    }
+    async _fotoArka() {
+      const tok = this.fotoTok = (this.fotoTok || 0) + 1, d = this.ctx.database;
+      const need = [...this.rv.keys()].filter((id) => !this.fotoRv.has(id));
+      if (!need.length) return;
+      const surum = new Map(need.map((id) => [id, this.rv.get(id)]));
+      let n = 0;
+      for (let i = 0; i < need.length; i += 50) {
+        const part = need.slice(i, i + 50);
+        let r;
+        try { r = await this.b.call("fotoYukle", { ids: part }); } catch { break; }
+        if (tok !== this.fotoTok) return;   // yeni bir yükleme başladı
+        const var_ = new Map(r.fotolar);
+        const bekleyen = new Set(this.q.filter((o) => o.t === "u" && o.fotoDegis).map((o) => o.id));
+        for (const id of part) {
+          if (this.rv.get(id) !== surum.get(id) || bekleyen.has(id)) continue;   // bu arada değişti
+          const b = var_.get(id);
+          if (b) d.db.run("UPDATE personeller SET foto=? WHERE id=?", [ServerMode.unb64(b), id]);
+          this.fotoRv.set(id, surum.get(id));
+        }
+        n += part.length;
+        this._fotoDurum(n, need.length);
+      }
+      this._fotoDurum(null);
+      if (tok === this.fotoTok) this.ctx.bus.emit("db:changed", {});
     }
     // ---- Özel alanlar: ekleme sunucu-önce (kimlik/sütun adı sunucudan gelir), diğer değişiklikler yerel + kuyruk
     _alanBagla(cf) {
@@ -276,7 +437,7 @@
           } catch (e) {
             this.aq.clear();
             toast("Ayar sunucuya kaydedilemedi, sunucudaki değer yüklenecek: " + (e.message || e), "err");
-            try { await this._load(); } catch (e2) { toast("Yenileme başarısız: " + (e2.message || e2), "err"); }
+            try { this.fotoRv = new Map(); await this._load(); } catch (e2) { toast("Yenileme başarısız: " + (e2.message || e2), "err"); }
             break;
           }
         }
@@ -307,7 +468,7 @@
             } catch (e) {
               this.q.length = 0;
               toast((tur === "o" ? "Organizasyon" : "Özel alan") + " sunucuya kaydedilemedi, yerel değişiklik geri alındı: " + (e.message || e), "err");
-              try { await this._load(); } catch (e2) { toast("Yenileme başarısız: " + (e2.message || e2), "err"); }
+              try { this.fotoRv = new Map(); await this._load(); } catch (e2) { toast("Yenileme başarısız: " + (e2.message || e2), "err"); }
               break;
             }
           }
@@ -321,7 +482,7 @@
             const ayrinti = `deger='${ops.find((o) => !/^[0-9A-Fa-f]{16}$/.test(o.rv))?.rv}', harita=${this.rv.size}, ilk=${JSON.stringify(ilk)}`;
             console.error("[rv]", ayrinti);
             toast(`Kayıt sürümü bilinmiyor (id ${eksik.slice(0, 5).join(", ")}); ${ayrinti}. Sürüm: ${this.ver || "?"}`, "err");
-            try { await this._load(); } catch (e2) { toast("Yenileme başarısız: " + (e2.message || e2), "err"); }
+            try { this.fotoRv = new Map(); await this._load(); } catch (e2) { toast("Yenileme başarısız: " + (e2.message || e2), "err"); }
             break;
           }
           try {
@@ -331,7 +492,7 @@
           } catch (e) {
             this.q.length = 0;
             toast(e.code === "cakisma" ? e.message : "Sunucuya kaydedilemedi, yerel değişiklik geri alındı: " + (e.message || e), e.code === "cakisma" ? "warn" : "err");
-            try { await this._load(); } catch (e2) { toast("Yenileme başarısız: " + (e2.message || e2), "err"); }
+            try { this.fotoRv = new Map(); await this._load(); } catch (e2) { toast("Yenileme başarısız: " + (e2.message || e2), "err"); }
             break;
           }
         }
@@ -461,7 +622,17 @@ body.srv #banner,body.srv #b_connect,body.srv #b_backups,body.srv #pill,body.srv
       const ay = await this.b.call("ayarYukle");
       info("Özel alanlar okunuyor…");
       const alanlar = await this.b.call("alanYukle");
+      info("Belgeler okunuyor…");
+      const bel = [];
+      let bson = 0;
+      for (let k = 0; k < 200; k++) {
+        const g = await this.b.call("belgeMeta", { son: bson, adet: 2000 });
+        bel.push(...g.satirlar);
+        bson = g.son;
+        if (g.bitti) break;
+      }
       info("Arayüze yükleniyor…");
+      const eskiFoto = new Map(database.all("SELECT id,foto FROM personeller WHERE foto IS NOT NULL").map((x) => [x.id, x.foto]));
       database.begin();
       try {
         database.db.run("DELETE FROM alan_tanimlari");
@@ -469,7 +640,7 @@ body.srv #banner,body.srv #b_connect,body.srv #b_backups,body.srv #pill,body.srv
         for (const a of alanlar) sf.run(a);
         sf.free();
         const var_ = new Set(database.all("PRAGMA table_info(personeller)").map((x) => x.name));
-        for (const k of [...cols, ...alanlar.map((a) => "ek_" + a[0])]) if (!var_.has(k)) database.db.run(`ALTER TABLE personeller ADD COLUMN ${k} TEXT`);
+        for (const k of new Set([...cols, ...alanlar.map((a) => "ek_" + a[0])])) if (!var_.has(k)) { database.db.run(`ALTER TABLE personeller ADD COLUMN ${k} TEXT`); var_.add(k); }
         database.db.run("DELETE FROM personeller");
         database.db.run("DELETE FROM organizasyon");
         const so = database.db.prepare("INSERT INTO organizasyon (id,ad,ust_id,sira,ana_hesap,masraf_yeri) VALUES (?,?,?,?,?,?)");
@@ -478,6 +649,20 @@ body.srv #banner,body.srv #b_connect,body.srv #b_backups,body.srv #pill,body.srv
         const sp = database.db.prepare(`INSERT INTO personeller (${cols.join(",")}) VALUES (${cols.map(() => "?").join(",")})`);
         for (const r of rows) sp.run(r);
         sp.free();
+        // Fotoğraf: sürümü değişmemiş kişilerin yerel fotoğrafı korunur, gerisi arka planda yeniden okunur
+        const yeniFotoRv = new Map(), sfo = database.db.prepare("UPDATE personeller SET foto=? WHERE id=?");
+        for (const [id, rv] of this.rv) {
+          if (this.fotoRv.get(id) !== rv) continue;
+          yeniFotoRv.set(id, rv);
+          const f = eskiFoto.get(id);
+          if (f) sfo.run([f, id]);
+        }
+        sfo.free();
+        this.fotoRv = yeniFotoRv;
+        database.db.run("DELETE FROM belgeler");
+        const sb = database.db.prepare("INSERT INTO belgeler (id,personel_id,tur,baslik,dosya_adi,mime,boyut,asil_boyut,tarih,yukleyen) VALUES (?,?,?,?,?,?,?,?,?,?)");
+        for (const b of bel) sb.run(b);
+        sb.free();
         database.db.run("DELETE FROM ayarlar WHERE anahtar NOT IN ('roller','guvenlik_soru','yedek_ayar','kopyalar','kopya_ayar','min_surum') AND anahtar NOT LIKE 'kopya_son_%'");
         const sa = database.db.prepare("INSERT OR REPLACE INTO ayarlar (anahtar,deger) VALUES (?,?)");
         for (const a of (Array.isArray(ay) ? ay : ay.ayarlar || [])) { this.ay.set(a[0], !!a[2]); sa.run([a[0], a[1]]); }
@@ -493,6 +678,7 @@ body.srv #banner,body.srv #b_connect,body.srv #b_backups,body.srv #pill,body.srv
       }
       database.reloadFields();
       bus.emit("db:replaced");
+      this._fotoArka();
       access.role = SRV_ROLE[this.me.rol] || "goruntuleyici";
       // Klasör/dosya kavramı yok: dosya kilidi (readOnly) kullanılmaz; yazma yetkileri aşağıda kapatılır (Dilim 5'e kadar)
       if (!access._ozCan) {
@@ -514,7 +700,7 @@ body.srv #banner,body.srv #b_connect,body.srv #b_backups,body.srv #pill,body.srv
     _bar() {
       document.getElementById("srvBar")?.remove();
       const rolAd = ROLES[SRV_ROLE[this.me.rol]] || this.me.rol;
-      document.body.insertAdjacentHTML("beforeend", `<div id="srvBar"><span>● <b>SQL Server</b> · ${esc(this._host())} · ${esc(this.me.hesap)} · ${esc(rolAd)} · <span id="srvN">${this.n}</span> kayıt<span id="srvPend"></span> · v${esc(this.ver || "?")}</span><button id="srvRf">Yenile</button></div>`);
+      document.body.insertAdjacentHTML("beforeend", `<div id="srvBar"><span>● <b>SQL Server</b> · ${esc(this._host())} · ${esc(this.me.hesap)} · ${esc(rolAd)} · <span id="srvN">${this.n}</span> kayıt<span id="srvPend"></span><span id="srvFoto"></span> · v${esc(this.ver || "?")}</span><button id="srvRf">Yenile</button></div>`);
       document.getElementById("srvRf").onclick = async () => {
         const bt = document.getElementById("srvRf");
         bt.disabled = true;

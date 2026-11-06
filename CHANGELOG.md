@@ -3,6 +3,20 @@
 Biçim: dilim bazlı, en yeni üstte. Sürüm numarası `0.1.<Actions çalışma no>`.
 
 ## [Yayınlanmadı]
+- `docs/YETKI.md`: rol ve kapsam belgesi eklendi.
+### Düzeltme (6c)
+- Bağlanırken "duplicate column name ek_1": özel alan sütunu hem sunucu sütun listesinden hem alan tanımından yerel tabloya iki kez ekleniyordu. Tekilleştirildi; test taklidi ek sütun içerecek şekilde sertleştirildi.
+### Dilim 8b — Mükerrer birleştirme (sunucuda sınanmadı)
+- `Sql/008_birlestirme.sql`: `sp_belge_tasi` (yalnızca yönetici; belgeleri kaynak kayıttan ana kayda taşır, geçmiş + günlük). `BelgeService.TasiAsync`, komut `belgeTasi`.
+- Arayüz: birleştirmede önce belgeler taşınır, sonra diğer kayıtların silinmesi ve ana kaydın güncellenmesi tek işlemde gider (mevcut yazma hattı, satır sürümü). "Mükerrer değil" işaretleme yalnızca yönetici (ortak ayar). Toplu düzenleme zaten Dilim 5'te çalışıyor.
+### Dilim 8a — İçe/dışa aktarma (sunucuda sınanmadı)
+- Şema değişikliği yok. C#: `YazmaService.EkleTopluAsync` (içe aktarmada yeni kayıtlar 50'şerli parçalar hâlinde, her parça tek işlem; geçmiş "ekleme (içe aktarma)"), `GunlukYazAsync` (beyaz liste). Komutlar `personelEkleToplu`, `gunlukYaz`.
+- Arayüz: içe aktarma sunucu-önce (yeni birimler önce oluşturulur, güncellemeler mevcut yazma hattından rv ile, yeni kayıtlar toplu); hata olan parça yazılmaz, önceki parçalar kalır. Dışa aktarma ve içe aktarma özeti sunucu günlüğüne de yazılır. SQLite dışa aktarma sunucu modunda kapalı; eski `ozluk.db` içe aktarma açık (Dilim 10 aktarım yolu). Yönetici ve düzenleyici `import` iznini alır.
+### Dilim 7 — Belge ve fotoğraf (sunucuda sınanmadı)
+- `Sql/007_belge_foto.sql`: `belgeler` tablosuna doğrudan izin yok; `sp_belge_meta/veri/ekle/sil/tur_degistir` (EXECUTE AS OWNER, kapsam ve rol denetimi `ORIGINAL_LOGIN()` ile). İçerik görme yalnızca yönetici/İK ve günlüğe yazılır; ekleme yazma kapsamı ister, geçmiş + günlük aynı işlemde; silme yalnızca yönetici.
+- C# `BelgeService`; komutlar belgeMeta/belgeVeri/belgeEkle/belgeSil/belgeTurDegistir/fotoYukle.
+- Arayüz: belge üst bilgileri açılışta yüklenir, içerik tıklayınca sunucudan (async); ekleme/silme sunucu-önce. Fotoğraflar açılıştan sonra arka planda 50'şer kişi (alt çubukta "fotoğraflar n/N"); satır sürümü değişmeyenlerin fotoğrafı yenilemede yeniden okunmaz. Kart, albüm ve toplu çıktılar yerel fotoğrafı kullanır.
+- Sınır: başkasının eklediği belge, Yenile veya bir sonraki tam yenilemeye kadar görünmez (belge değişimi otomatik yenileme parmak izinde yok).
 ### Dilim 6c — Özel alanlar (sunucuda sınanmadı)
 - `Sql/006_ozel_alanlar.sql`: `sp_alan_yaz` (EXECUTE AS OWNER; yalnızca `ek_<sayı>` adıyla `NVARCHAR(MAX)` sütun ekler; tanım güncelleme/pasife alma; en çok 60 alan; yalnızca tüm kurum kapsamlı yönetici). Kullanıcıya ALTER izni verilmez.
 - C# `AlanService`, komutlar `alanYukle`/`alanYaz`; personel okuma/yazma `ek_N` sütunlarını sunucudan dinamik okur (ad deseni `^ek_\d+$`, yalnızca var olan sütunlar).
