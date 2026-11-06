@@ -4,6 +4,9 @@ Biçim: dilim bazlı, en yeni üstte. Sürüm numarası `0.1.<Actions çalışma
 
 ## [Yayınlanmadı]
 - `docs/YETKI.md`: rol ve kapsam belgesi eklendi.
+### Dilim 9b — Sunucu günlüğü (sunucuda sınanmadı)
+- `Sql/013_log_oku.sql`: `sp_log_liste` (etkin `log` yetkisi; tüm kurum kullanıcısı hepsini, kapsamlı kullanıcı yalnız görebildiği kişilere bağlı kayıtları görür). `LogService`, komut `logYukle`.
+- Arayüz: İşlem günlüğü açılırken son 30 gün, tarih filtresi genişletilince ve denetim raporunda seçilen aralık sunucudan çekilir (en çok 100.000 kayıt).
 ### Dilim 9a — Kullanıcılar ve yetkiler (sunucuda sınanmadı)
 - `Sql/010_kullanici_yetki.sql`: `yetki_kod`, `rol_yetki` (rol varsayılanları), `kullanici_yetki` (kişiye özel ekle/kaldır), `fn_yetki`/`fn_yetki_tum`. Satır düzeyi güvenlik ve 004–009 yordamlarının rol denetimi etkin yetkiye bağlandı (gövdeler aynı). `sp_ben` etkin yetki listesini döner; `sp_kullanici_liste` (kart eşleşmesi dahil), `sp_kullanici_yaz` (ekle/güncelle/toplu, kendini değiştirme ve son yönetici koruması, günlük), `sp_kullanici_rozet`. Eski `sp_kullanici_kaydet` kaldırıldı.
 - C#: `KimlikService.KullaniciYazAsync/KullaniciRozetAsync`, komutlar `kullaniciYaz`/`kullaniciRozet` (`kullaniciKaydet` kalktı), `Yetki.Kodlar`.

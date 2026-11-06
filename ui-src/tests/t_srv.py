@@ -35,6 +35,7 @@ MOCK='''
  if(m.cmd==="kullaniciRozet")return R([{hesap:"ASELSAN\\\\kisi5",rol:"ik",kapsam_org_id:null,aktif:true,ozel:true},{hesap:"ASELSAN\\\\test",rol:"ik",kapsam_org_id:null,aktif:true,ozel:false}]);
  if(m.cmd==="kullaniciListe")return R([{id:1,hesap:"ASELSAN\\\\kisi5",ad:"G",rol:"ik",kapsam_org_id:null,aktif:true,yetkiler:'[{"kod":"export","izin":false}]',kisi_id:5,kisi_adi:"Kişi 5"}]);
  if(m.cmd==="kullaniciYaz"){if(window.__kfail)return E("dogrulama","En az bir etkin, tüm kurum kapsamlı yönetici kalmalıdır.");return R({sayi:m.args.ops.length})}
+ if(m.cmd==="logYukle"){if(window.__lfail)return E("yetki","İşlem günlüğünü görme yetkiniz yok.");window.__lcalls=(window.__lcalls||[]);window.__lcalls.push([m.args.bas,m.args.bit]);return R({satirlar:[[900,"2026-11-05 10:00:00","Erişim","Kart açıldı",5,"ASELSAN\\\\x"],[901,"2026-11-05 11:00:00","Kullanıcı yönetimi","a → ik",null,"ASELSAN\\\\y"]],son:901,bitti:true})}
  if(m.cmd==="personelSurum")return R({sayi:2500,enYuksekRv:5,orgSayi:1,orgHash:window.__oh||7});
  E("komut","bilinmiyor "+m.cmd)}}};})();
 '''
@@ -199,6 +200,17 @@ with sync_playwright() as p:
     pg.evaluate('(()=>{const s=__ozlukApp.ctx.server;s.perms=new Set(["export"]);})()')
     print('ozel yetki seti:',pg.evaluate('JSON.stringify(["export","edit","reveal"].map(p=>__ozlukApp.ctx.access.can(p)))'))
     pg.evaluate('(()=>{const s=__ozlukApp.ctx.server;s.perms=null;s.me={...s.me,rol:"ik"};document.getElementById("srvKul")?.remove();__ozlukApp.ctx.access.role="duzenleyici"})()')
+    # --- sunucu günlüğü (Dilim 9b)
+    pg.evaluate('__ozlukApp.ctx.access.role="yonetici";window.__lcalls=[]')
+    pg.evaluate('__ozlukApp.logs.open()');pg.wait_for_timeout(700)
+    print('gunluk debug:',pg.evaluate('JSON.stringify([document.querySelectorAll(".logroot").length,(document.querySelector(".logroot")||{}).innerHTML?.slice(0,200),(document.body.innerText.match(/Günlük[^\\n]*/)||["-"])[0]])'))
+    print('gunluk satirlari:',pg.evaluate('[...document.querySelectorAll(".logroot tbody tr")].map(r=>r.innerText.replace(/\\s+/g," "))'),'| cagri:',pg.evaluate('JSON.stringify(window.__lcalls)'))
+    pg.evaluate('(()=>{const e=document.querySelector("[data-f=from]");e.value="2025-01-01";e.dispatchEvent(new Event("change",{bubbles:true}))})()');pg.wait_for_timeout(700)
+    print('aralik genisleyince cagri:',pg.evaluate('JSON.stringify(window.__lcalls)'))
+    pg.evaluate('document.querySelectorAll(".modal-x").forEach(b=>b.click());window.__lfail=true')
+    pg.evaluate('__ozlukApp.logs.open()');pg.wait_for_timeout(600)
+    print('yetkisiz: modal acilmadi:',pg.evaluate('!document.querySelector(".logroot")'),'| toast:',pg.evaluate('document.body.innerText.includes("görme yetkiniz yok")'))
+    pg.evaluate('window.__lfail=false;__ozlukApp.ctx.access.role="duzenleyici"')
     # --- otomatik yenileme: başkası organizasyonu değiştirdi
     pg.wait_for_timeout(21000)   # kendi yazımlarımızın izi tazelensin, ilk tur geçsin
     pg.evaluate('window.__oh=99;window.__posted=[]')

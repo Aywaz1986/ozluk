@@ -112,6 +112,7 @@
       this.wizard = new ImportWizard(ctx);
       this.expo = new ExportDialog(ctx);
       this.logs = new LogViewer(ctx);
+      ctx.logs = this.logs;
       this.backups = new BackupManager(ctx);
       this.health = new HealthDialog(ctx);
       this.bdiff = new BackupDiffDialog(ctx);

@@ -67,6 +67,7 @@
       this._birlestirBagla();
       this._talepBagla();
       this._rozetBagla();
+      this._logBagla();
     }
     static unb64(t) {
       const s = atob(t), u = new Uint8Array(s.length);
