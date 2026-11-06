@@ -168,7 +168,7 @@
           await new Promise((r) => setTimeout(r, 0));
           let req = null;
           try {
-            req = requests.create({ personelId: p.id, tur: this.tur, keys, eposta: p.e_mail, sonTarih: due, toplu: true });
+            req = await requests.create({ personelId: p.id, tur: this.tur, keys, eposta: p.e_mail, sonTarih: due, toplu: true });
             let base = btPerson(p);
             const n = (used.get(base) || 0) + 1;
             used.set(base, n);

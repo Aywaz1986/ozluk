@@ -19,12 +19,8 @@ public static class KimlikCommands
             return new { durum = s.Durum, mesaj = s.Mesaj, engelle = s.Engelle, uygulama = AppInfo.Version };
         });
         r.Register("kullaniciListe", async (st, a) => await new KimlikService(st.RequireSql).KullaniciListeAsync());
-        r.Register("kullaniciKaydet", async (st, a) =>
-        {
-            int? org = a.TryGetProperty("kapsamOrgId", out var o) && o.ValueKind == System.Text.Json.JsonValueKind.Number ? o.GetInt32() : null;
-            return await new KimlikService(st.RequireSql).KullaniciKaydetAsync(
-                Args.S(a, "hesap"), Args.S(a, "ad"), Args.S(a, "rol"), org, Args.B(a, "aktif", true));
-        });
+        r.Register("kullaniciRozet", async (st, a) => await new KimlikService(st.RequireSql).KullaniciRozetAsync());
+        r.Register("kullaniciYaz", async (st, a) => new { sayi = await new KimlikService(st.RequireSql).KullaniciYazAsync(a.GetProperty("ops")) });
         r.Register("asgariSurumAyarla", async (st, a) => await new KimlikService(st.RequireSql).AsgariSurumAyarlaAsync(Args.S(a, "surum")));
         r.Register("gorunenPersonel", async (st, a) => new { sayi = await new KimlikService(st.RequireSql).GorunenPersonelAsync() });
     }

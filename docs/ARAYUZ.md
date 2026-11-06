@@ -27,6 +27,12 @@ Her yeni komut bu tabloya eklenir (dilim bitiş şartı).
 | `personelFoto` | id | foto (base64 veya null) | grup üyesi (RLS) | 4 (arayüze Dilim 7'de bağlanır) |
 | `personelEkle` | alanlar {kolon:{v,l}}, foto (base64, ops.) | id, rv | yonetici / ik (RLS) | 5 |
 | `personelYaz` | ops [{t:"u"\|"d", id, rv, alanlar, islem, sebep, fotoDegis, foto}], etiket | sonuc [{id, rv}], guncellenen, silinen; çakışmada `cakisma` hatası (hepsi geri alınır) | yonetici / ik; silme yalnızca yonetici | 5 |
+| `kullaniciListe` | — | kullanıcılar (+ yetkiler JSON, kisi_id, kisi_adi) | yalnızca tüm kurum yöneticisi | 9a |
+| `kullaniciYaz` | ops[] (en çok 200) | sayi | yalnızca tüm kurum yöneticisi; kendini değiştiremez | 9a |
+| `kullaniciRozet` | — | hesap, rol, kapsam, aktif, ozel | kayıtlı kullanıcı | 9a |
+| `ben` | — | …, yetkiler (etkin yetki JSON) | kayıtlı | 9a |
+| `talepYukle` | son, adet | satirlar, son, bitti | kayıtlı kullanıcı; yanıt yalnızca yönetici/İK | 8c |
+| `talepYaz` | ops[] (`a` ekle, `u` güncelle) | harita [[n,id]] | yönetici/İK + yazma kapsamı, en çok 500 işlem | 8c |
 | `belgeTasi` | kaynak, hedef | tasinan | yalnızca yönetici, iki kayıt kapsamda | 8b |
 | `personelEkleToplu` | kayitlar [{alanlar, foto}] (≤200) | sonuc: [{id, rv}] | yazma kapsamı; tek işlemde, hata varsa hiçbiri yazılmaz | 8a |
 | `gunlukYaz` | tur, aciklama, ilgili | tamam | yalnızca beyaz liste türleri (Dışa aktarma, İçe aktarma, Mükerrer, Birleştirme, Erişim) | 8a |

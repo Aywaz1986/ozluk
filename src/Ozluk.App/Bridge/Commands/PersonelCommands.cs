@@ -23,6 +23,8 @@ public static class PersonelCommands
             return new { tamam = true };
         });
         r.Register("belgeTasi", async (st, a) => new { tasinan = await new BelgeService(st.RequireSql).TasiAsync(Args.I(a, "kaynak"), Args.I(a, "hedef")) });
+        r.Register("talepYukle", async (st, a) => await new TalepService(st.RequireSql).ListeAsync(Args.I(a, "son"), Args.I(a, "adet")));
+        r.Register("talepYaz", async (st, a) => await new TalepService(st.RequireSql).YazAsync(a.GetProperty("ops")));
         r.Register("belgeMeta", async (st, a) => await new BelgeService(st.RequireSql).MetaAsync(Args.I(a, "son"), Args.I(a, "adet")));
         r.Register("belgeVeri", async (st, a) => await new BelgeService(st.RequireSql).VeriAsync(Args.I(a, "id")));
         r.Register("belgeEkle", async (st, a) => await new BelgeService(st.RequireSql).EkleAsync(Args.I(a, "pid"),

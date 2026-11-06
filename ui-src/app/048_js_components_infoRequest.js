@@ -107,7 +107,7 @@
       if (this.tur !== "yeni" && !keys.length) return toast("En az bir alan seçin", "warn");
       let req = null;
       try {
-        req = requests.create({ personelId: this.p.id, tur: this.tur, keys, eposta: el.querySelector("#btMail").value, sonTarih: el.querySelector("#btDue").value });
+        req = await requests.create({ personelId: this.p.id, tur: this.tur, keys, eposta: el.querySelector("#btMail").value, sonTarih: el.querySelector("#btDue").value });
         const bytes = await infoForm.build(this.p, req);
         const mail = { to: req.eposta, subject: el.querySelector("#btSubj").value, body: el.querySelector("#btBody").value };
         const filename = infoForm.fileName(this.p, req);

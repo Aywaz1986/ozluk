@@ -9,8 +9,8 @@ MOCK='''
  if(m.cmd==="connect")return m.args.server==="bad"?E("baglanti","sunucu yok"):R({version:"15"});
  if(m.cmd==="ben")return R(window.__me||{hesap:"ASELSAN\\\\test",rol:"ik",kayitli:true,aktif:true});
  if(m.cmd==="organizasyonYukle")return R([[1,"Test Birimi",null,0,null,null]]);
- if(m.cmd==="personelYukle"){const cols=["id","sicil_no","adi_soyadi","bolum","tc_kimlik_no","dogum_tarihi","org_id","ek_3"];
-   const all=[];for(let i=1;i<=2500;i++)all.push([i,"S"+i,"Kişi "+i,"Test Birimi","1"+String(i).padStart(10,"0"),"1990-01-02",1,null]);
+ if(m.cmd==="personelYukle"){const cols=["id","sicil_no","adi_soyadi","bolum","tc_kimlik_no","dogum_tarihi","org_id","ek_3","kullanici_adi"];
+   const all=[];for(let i=1;i<=2500;i++)all.push([i,"S"+i,"Kişi "+i,"Test Birimi","1"+String(i).padStart(10,"0"),"1990-01-02",1,null,i===5?"KİSİ5":null]);
    const s=all.filter(r=>r[0]>m.args.sonId).slice(0,m.args.adet);return R({kolonlar:cols,satirlar:s,rvler:s.map(r=>'00000000000'+String(r[0]).padStart(5,'0')),son:s.length?s[s.length-1][0]:m.args.sonId,bitti:s.length<m.args.adet});}
  window.__posted=(window.__posted||[]).concat([m]);
  if(m.cmd==="personelGecmis")return R({satirlar:[[1,"2024-01-01 10:00:00",5,"S5","Kişi 5","güncelleme","Bölüm","a","b",null,"ASELSAN-x"]],son:1,bitti:true});
@@ -30,6 +30,11 @@ MOCK='''
  if(m.cmd==="alanYukle")return R([[3,"Mevcut Alan","text",null,7,0,0,0,1,1]]);
  if(m.cmd==="alanYaz"){if(window.__afail2)return E("yetki","Özel alanları yalnızca tüm kurum kapsamlı yönetici değiştirebilir.");return R({harita:m.args.ops.filter(o=>o.t==="a").map((o,i)=>[0,10+i])})}
  if(m.cmd==="orgYaz"){if(window.__ofail)return E("dogrulama","Bu ad aynı üst düğümün altında zaten var.");return R({harita:m.args.ops.filter(o=>o.t==="a").map(o=>[o.tmp,o.tmp+100])})}
+ if(m.cmd==="talepYukle")return R({satirlar:[[40,"T-1",5,"yeni","[\\"adi_soyadi\\"]","gonderildi","a@b.co","2026-11-01 10:00:00","2026-11-01 10:00:00","2026-11-15",0,null,null,null,null,null,null]],son:40,bitti:true});
+ if(m.cmd==="talepYaz"){if(window.__tfail2)return E("yetki","Bilgi talebi işlemi için yetkiniz yok.");return R({harita:m.args.ops.map((o,i)=>[i,o.t==="a"?41:o.id]).filter((x,i)=>m.args.ops[i].t==="a")})}
+ if(m.cmd==="kullaniciRozet")return R([{hesap:"ASELSAN\\\\kisi5",rol:"ik",kapsam_org_id:null,aktif:true,ozel:true},{hesap:"ASELSAN\\\\test",rol:"ik",kapsam_org_id:null,aktif:true,ozel:false}]);
+ if(m.cmd==="kullaniciListe")return R([{id:1,hesap:"ASELSAN\\\\kisi5",ad:"G",rol:"ik",kapsam_org_id:null,aktif:true,yetkiler:'[{"kod":"export","izin":false}]',kisi_id:5,kisi_adi:"Kişi 5"}]);
+ if(m.cmd==="kullaniciYaz"){if(window.__kfail)return E("dogrulama","En az bir etkin, tüm kurum kapsamlı yönetici kalmalıdır.");return R({sayi:m.args.ops.length})}
  if(m.cmd==="personelSurum")return R({sayi:2500,enYuksekRv:5,orgSayi:1,orgHash:window.__oh||7});
  E("komut","bilinmiyor "+m.cmd)}}};})();
 '''
@@ -154,6 +159,46 @@ with sync_playwright() as p:
     pg.evaluate('window.__tasifail=false')
     pg.evaluate('__ozlukApp.ctx.access.role="duzenleyici"')
     print('ik mukerrer degil:',pg.evaluate('(()=>{try{__ozlukApp.ctx.repo.dupIgnore("k");return "acildi"}catch(e){return e.message}})()'))
+    # --- bilgi talepleri (Dilim 8c)
+    pg.evaluate('__ozlukApp.ctx.access.role="yonetici";window.__posted=[]')
+    print('talep yuklendi:',pg.evaluate('JSON.stringify(__ozlukApp.ctx.database.all("SELECT id,talep_id,durum FROM bilgi_talepleri"))'))
+    r=pg.evaluate('''(async()=>{const rq=__ozlukApp.ctx.requests;const r=await rq.create({personelId:6,tur:"yeni",keys:rq.keysFor("yeni"),eposta:"x@y.co",sonTarih:"2026-12-01"});
+      return JSON.stringify([r.id,r.durum,__ozlukApp.ctx.database.all("SELECT id FROM bilgi_talepleri ORDER BY id").map(x=>x.id)])})()''')
+    print('talep olustur (beklenen id 41):',r)
+    pg.evaluate('window.__posted=[]')
+    pg.evaluate('__ozlukApp.ctx.requests.remind(41);__ozlukApp.ctx.requests.cancel(40)')
+    pg.wait_for_timeout(600)
+    print('talep senk:',pg.evaluate('JSON.stringify(window.__posted.filter(m=>m.cmd==="talepYaz").map(m=>m.args.ops.map(o=>[o.t,o.id,o.durum,o.hatirlatma])))'))
+    pg.evaluate('window.__tfail2=true;window.__posted=[]')
+    pg.evaluate('__ozlukApp.ctx.requests.cancel(41)')
+    pg.wait_for_timeout(900)
+    print('talep hata -> yenileme:',pg.evaluate('window.__posted.some(m=>m.cmd==="talepYukle")'),'| durum:',pg.evaluate('__ozlukApp.ctx.requests.get(41)?.durum'))
+    print('talep olustur yetkisiz:',pg.evaluate('(async()=>{const rq=__ozlukApp.ctx.requests;try{await rq.create({personelId:6,tur:"yeni",keys:rq.keysFor("yeni"),eposta:"x@y.co"});return "ok"}catch(e){return "hata: "+e.message}})()'),'| yerelde kalan:',pg.evaluate('__ozlukApp.ctx.database.all("SELECT COUNT(*) c FROM bilgi_talepleri")[0].c'))
+    pg.evaluate('window.__tfail2=false;__ozlukApp.ctx.access.role="duzenleyici"')
+    # --- kullanıcılar ve yetkiler (Dilim 9a)
+    pg.evaluate('__ozlukApp.ctx.access.role="yonetici"')
+    print('rozet:',pg.evaluate('__ozlukApp.ctx.kullaniciRozet(__ozlukApp.ctx.repo.get(5))'),'| eslesmeyen:',pg.evaluate('JSON.stringify(__ozlukApp.ctx.kullaniciRozet(__ozlukApp.ctx.repo.get(6)))'))
+    print('kullanici dugmesi (ik icin yok):',pg.evaluate('!!document.getElementById("srvKul")'))
+    pg.evaluate('(()=>{const s=__ozlukApp.ctx.server;s.me={...s.me,rol:"yonetici",kapsam_org_id:null};s._kullaniciDugmesi()})()')
+    print('kullanici dugmesi (yonetici):',pg.evaluate('!!document.getElementById("srvKul")'))
+    pg.click('#srvKul');pg.wait_for_timeout(500)
+    print('liste:',pg.evaluate('[...document.querySelectorAll(".modal-body tbody tr")].map(r=>r.innerText.replace(/\\s+/g," "))'))
+    pg.click('[data-d="1"]');pg.wait_for_timeout(300)
+    print('oz yetki isaretleri:',pg.evaluate('[...document.querySelectorAll("#uaY [data-y]")].filter(c=>c.checked).map(c=>c.dataset.y).join(",")'))
+    pg.evaluate('document.getElementById("uaR").value="goruntuleyici";document.getElementById("uaR").dispatchEvent(new Event("change"))')
+    pg.evaluate('document.querySelector("#uaY [data-y=edit]").click()')
+    print('uyari:',pg.evaluate('document.getElementById("uaU").innerText'),'| ozet:',pg.evaluate('document.getElementById("uaOz").innerText'))
+    pg.evaluate('window.__posted=[]')
+    pg.evaluate('[...document.querySelectorAll(".modal-foot [data-ok]")].pop().click()');pg.wait_for_timeout(700)
+    print('kaydet:',pg.evaluate('JSON.stringify(window.__posted.filter(m=>m.cmd==="kullaniciYaz").map(m=>m.args.ops))'))
+    pg.evaluate('window.__kfail=true;window.__posted=[]')
+    pg.click('[data-d="1"]');pg.wait_for_timeout(300)
+    pg.evaluate('[...document.querySelectorAll(".modal-foot [data-ok]")].pop().click()');pg.wait_for_timeout(600)
+    print('hata toast:',pg.evaluate('document.body.innerText.includes("tüm kurum kapsamlı yönetici kalmalıdır")'),'| modal acik:',pg.evaluate('!!document.getElementById("uaR")'))
+    pg.evaluate('window.__kfail=false;document.querySelectorAll(".modal-x").forEach(b=>b.click())')
+    pg.evaluate('(()=>{const s=__ozlukApp.ctx.server;s.perms=new Set(["export"]);})()')
+    print('ozel yetki seti:',pg.evaluate('JSON.stringify(["export","edit","reveal"].map(p=>__ozlukApp.ctx.access.can(p)))'))
+    pg.evaluate('(()=>{const s=__ozlukApp.ctx.server;s.perms=null;s.me={...s.me,rol:"ik"};document.getElementById("srvKul")?.remove();__ozlukApp.ctx.access.role="duzenleyici"})()')
     # --- otomatik yenileme: başkası organizasyonu değiştirdi
     pg.wait_for_timeout(21000)   # kendi yazımlarımızın izi tazelensin, ilk tur geçsin
     pg.evaluate('window.__oh=99;window.__posted=[]')
