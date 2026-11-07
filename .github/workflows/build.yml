@@ -41,4 +41,4 @@ jobs:
         with:
           name: Ozluk-0.1.${{ github.run_number }}
           path: publish
-          retention-days: 14
+          retention-days: 3
