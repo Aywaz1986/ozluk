@@ -8,6 +8,7 @@ Biçim: dilim bazlı, en yeni üstte. Sürüm numarası `0.1.<Actions çalışma
 - Otomatik yenileme parmak izine belge değişimi eklendi (`sp_belge_imza`, 014): başkası belge ekler/siler/yeniden adlandırırsa 20 sn içinde bellek kopyası yenilenir.
 - Ayarlar > Kullanıcılar ve güvenlik: "Asgari uygulama sürümü" ekranı (`asgariSurumOku`, `asgariSurumAyarla`); çalışan sürümden büyük değer reddedilir.
 - CI: `guvenlik.yml` ile gitleaks gizli bilgi taraması; derlemede .NET güvenlik çözümleyicileri (CodeQL özel depoda ücretli, kullanılmadı).
+- `docs/BELGE-MODULU.md`: Dilim 13 (belge yönetimi) tasarımı ve kararlar; taşıma bu dilimden sonra.
 - `docs/KOD-SAGLIGI.md`: kod sağlığı turu (Dilim 12) hazırlığı; en sona bırakıldı.
 - Belgeler: AD grubu planı iptal, `Authenticated Users` kalıcı karar (CLAUDE.md, README, MIMARI, SQL, YETKI, ARAYUZ); belge güncelliği kalıcı kural.
 ### Dilim 9d — Durum paneli (yalnız arayüz)
