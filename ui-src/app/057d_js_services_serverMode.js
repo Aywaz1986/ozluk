@@ -67,6 +67,7 @@
       this._birlestirBagla();
       this._talepBagla();
       this._rozetBagla();
+      this._logBagla();
     }
     static unb64(t) {
       const s = atob(t), u = new Uint8Array(s.length);
@@ -585,17 +586,27 @@
 #srvOv button{margin-top:14px;padding:8px 16px;border:0;border-radius:6px;background:#0f766e;color:#fff;font-size:14px;cursor:pointer}
 #srvOv button:disabled{opacity:.5;cursor:wait}
 #srvOv .err{color:#b91c1c;font-size:13px;margin-top:10px;white-space:pre-wrap}#srvOv .inf{color:#0f766e;font-size:13px;margin-top:10px}
-#srvBar{position:fixed;left:10px;bottom:10px;z-index:9000;background:#0f172a;color:#e2e8f0;border-radius:999px;padding:5px 12px;font-size:12px;display:flex;gap:10px;align-items:center;box-shadow:0 4px 14px rgba(0,0,0,.3)}
-#srvBar b{color:#5eead4}#srvBar button{background:#334155;color:#fff;border:0;border-radius:999px;padding:2px 10px;cursor:pointer;font-size:12px}
-#srvBar.yeni button{background:#f59e0b;color:#111}
-#srvBar.bekle{background:#92400e}
-body.srv #banner,body.srv #b_connect,body.srv #b_backups,body.srv #pill,body.srv .stabbtn[data-st=guv],body.srv .stabbtn[data-st=talep],body.srv .stabbtn[data-st=veri]{display:none!important}
+#srvBar{position:fixed;left:10px;bottom:10px;z-index:9000;width:214px;box-sizing:border-box;background:#065f46;color:#ecfdf5;transition:background .3s;border-radius:12px;padding:9px 11px 10px;font-size:12px;line-height:1.35;box-shadow:0 4px 14px rgba(0,0,0,.3)}
+#srvBar .h{display:flex;gap:6px;align-items:center}#srvBar .h b{color:#fff;flex:1}#srvBar .h .v{color:#a7f3d0;font-size:11px}
+#srvBar .h .c{background:transparent;border:0;color:#94a3b8;cursor:pointer;font-size:14px;line-height:1;padding:0 2px}
+#srvBar .r{display:flex;gap:6px;margin-top:4px}#srvBar .r span:first-child{color:#a7f3d0;min-width:66px}#srvBar .r span:last-child{flex:1;word-break:break-word}
+#srvBar .gz{color:#a7f3d0;font-style:italic}
+#srvBar button.y{margin-top:8px;width:100%;background:#334155;color:#fff;border:0;border-radius:6px;padding:4px 0;cursor:pointer;font-size:12px}
+#srvBar button.y{background:#047857}#srvBar.yeni #srvRf{background:#f59e0b;color:#111}
+#srvBar.bekle,#srvBar.bagl{background:#92400e}
+#srvBar.kucuk{width:auto}#srvBar.kucuk .b{display:none}
+body.srv #banner,body.srv #b_connect,body.srv #b_backups,body.srv #pill,body.srv .stabbtn[data-st=veri],body.srv [data-local]{display:none!important}body:not(.srv) .srvonly{display:none!important}
 </style>`);
     }
     async open(mesaj = "") {
       this._css();
       let saved = null;
       try { saved = await this.b.call("loadConn"); } catch { }
+      if (saved?.Server && !mesaj && !this.otoDenendi) {
+        this.otoDenendi = true;
+        return this._otoBaglan(saved);
+      }
+      this.otoDenendi = true;
       document.getElementById("srvOv")?.remove();
       const v = (k, d = "") => esc(saved?.[k] ?? d);
       document.body.insertAdjacentHTML("beforeend", `<div id="srvOv"><div class="box">
@@ -605,39 +616,59 @@ body.srv #banner,body.srv #b_connect,body.srv #b_backups,body.srv #pill,body.srv
 <div class="chk"><input type="checkbox" id="srvW" ${saved && !saved.WindowsAuth ? "" : "checked"}><label for="srvW" style="margin:0">Windows kimliği (önerilir)</label></div>
 <div id="srvSql" style="display:none"><label>Kullanıcı</label><input type="text" id="srvU" value="${v("User")}"><label>Parola</label><input type="password" id="srvP"></div>
 <div class="chk"><input type="checkbox" id="srvT" ${saved?.Trust ? "checked" : ""}><label for="srvT" style="margin:0">Sertifikaya güven</label>
-<input type="checkbox" id="srvR" ${saved ? "checked" : ""} style="margin-left:12px"><label for="srvR" style="margin:0">Hatırla</label></div>
-<button id="srvGo">Bağlan</button><div class="err" id="srvE">${esc(mesaj)}</div><div class="inf" id="srvI"></div></div></div>`);
+<input type="checkbox" id="srvR" checked style="margin-left:12px"><label for="srvR" style="margin:0">Hatırla (sonraki açılışta otomatik bağlan)</label></div>
+<button id="srvGo">Bağlan</button>${this.me ? '<button id="srvX" style="background:#64748b;margin-left:8px">Vazgeç</button>' : ""}<div class="err" id="srvE">${esc(mesaj)}</div><div class="inf" id="srvI"></div></div></div>`);
       const q = (id) => document.getElementById(id);
       const sync = () => (q("srvSql").style.display = q("srvW").checked ? "none" : "block");
       q("srvW").onchange = sync;
       sync();
+      if (q("srvX")) q("srvX").onclick = () => q("srvOv").remove();
       q("srvGo").onclick = () => this._connect({
         server: q("srvS").value.trim(), database: q("srvD").value.trim(), windowsAuth: q("srvW").checked,
         user: q("srvU").value.trim(), password: q("srvP").value, encrypt: true, trust: q("srvT").checked, remember: q("srvR").checked
       });
+    }
+    // Kayıtlı bağlantıyla açılışta kendiliğinden bağlanır; olmazsa bağlantı penceresi hata iletisiyle açılır
+    async _otoBaglan(saved) {
+      this._barBagl("Bağlanılıyor…");
+      try {
+        await this._baglan({ server: saved.Server, database: saved.Database, windowsAuth: saved.WindowsAuth !== false, user: saved.User || "", password: "", useSaved: true, encrypt: true, trust: !!saved.Trust, remember: true },
+          (t) => this._barBagl(t));
+      } catch (e) {
+        document.getElementById("srvBar")?.remove();
+        this.open(e.message || String(e));
+      }
+    }
+    _barBagl(t) {
+      const i = document.getElementById("srvInfo");
+      if (i) { i.textContent = t; return; }
+      document.body.insertAdjacentHTML("beforeend", `<div id="srvBar" class="bagl"><div class="h"><span style="color:#fbbf24">●</span><b>SQL Server</b></div><div class="b"><div class="r"><span>Durum</span><span id="srvInfo">${esc(t)}</span></div></div></div>`);
+    }
+    async _baglan(args, info) {
+      info("Bağlanılıyor…");
+      await this.b.call("connect", args);
+      try { this.ver = (await this.b.call("runtime")).uygulamaSurumu; } catch { }
+      const me = await this.b.call("ben");
+      if (!me.kayitli || !me.aktif) {
+        throw new Error(`Hesabınız (${me.hesap}) bu uygulamada ${me.kayitli ? "pasif" : "kayıtlı değil"}. Yöneticiye başvurun.`);
+      }
+      this.me = me;
+      this.args = args;
+      await this.reload(info);
+      document.getElementById("srvOv")?.remove();
+      this._bar();
+      this._poll();
     }
     async _connect(args) {
       const q = (id) => document.getElementById(id);
       q("srvGo").disabled = true;
       q("srvE").textContent = "";
       try {
-        q("srvI").textContent = "Bağlanılıyor…";
-        await this.b.call("connect", args);
-        try { this.ver = (await this.b.call("runtime")).uygulamaSurumu; } catch { }
-        const me = await this.b.call("ben");
-        if (!me.kayitli || !me.aktif) {
-          throw new Error(`Hesabınız (${me.hesap}) bu uygulamada ${me.kayitli ? "pasif" : "kayıtlı değil"}. Yöneticiye başvurun.`);
-        }
-        this.me = me;
-        this.args = args;
-        await this.reload();
-        document.getElementById("srvOv")?.remove();
-        this._bar();
-        this._poll();
+        await this._baglan(args, (t) => { q("srvI") && (q("srvI").textContent = t); });
       } catch (e) {
-        q("srvE").textContent = e.message || String(e);
-        q("srvI").textContent = "";
-        q("srvGo").disabled = false;
+        if (q("srvE")) q("srvE").textContent = e.message || String(e);
+        if (q("srvI")) q("srvI").textContent = "";
+        if (q("srvGo")) q("srvGo").disabled = false;
       }
     }
     // Sunucudaki (yetkiniz dahilindeki) veriyi bellek tablosuna yükler
@@ -759,7 +790,7 @@ body.srv #banner,body.srv #b_connect,body.srv #b_backups,body.srv #pill,body.srv
       }
       document.body.classList.add("srv");
       this._wire();
-      store.set({ readOnly: false, folderName: this._host() });
+      store.set({ readOnly: false, folderName: this._yonetici() ? this._host() : "SQL Server" });
       access.apply();
       this.fp = await this.b.call("personelSurum");
       this.ayIz = JSON.stringify(ay);
@@ -769,11 +800,30 @@ body.srv #banner,body.srv #b_connect,body.srv #b_backups,body.srv #pill,body.srv
     _host() {
       return (this.args?.server || "") + " · " + (this.args?.database || "");
     }
+    // Sunucu adı ve veritabanı hassas bilgidir: yalnızca yönetici görür
+    _yonetici() {
+      return this.me?.rol === "yonetici";
+    }
     _bar() {
       document.getElementById("srvBar")?.remove();
       const rolAd = ROLES[SRV_ROLE[this.me.rol]] || this.me.rol;
-      document.body.insertAdjacentHTML("beforeend", `<div id="srvBar"><span>● <b>SQL Server</b> · ${esc(this._host())} · ${esc(this.me.hesap)} · ${esc(rolAd)} · <span id="srvN">${this.n}</span> kayıt<span id="srvPend"></span><span id="srvFoto"></span> · v${esc(this.ver || "?")}</span><button id="srvRf">Yenile</button></div>`);
-      this._kullaniciDugmesi();
+      const org = this.me.kapsam_org_id ? this.ctx.database.get("SELECT ad FROM organizasyon WHERE id=?", [this.me.kapsam_org_id])?.ad : null;
+      const y = this._yonetici(), gz = '<span class="gz" title="Yalnızca yönetici görür">gizli</span>';
+      const sat = (a, d) => `<div class="r"><span>${a}</span><span>${d}</span></div>`;
+      let kucuk = false;
+      try { kucuk = localStorage.getItem("ozluk_srvbar") === "0"; } catch { }
+      document.body.insertAdjacentHTML("beforeend", `<div id="srvBar" class="${kucuk ? "kucuk" : ""}"><div class="h"><span style="color:#6ee7b7">●</span><b>SQL Server</b><span class="v">v${esc(this.ver || "?")}</span><button class="c" id="srvCol" type="button" title="Küçült / büyüt">${kucuk ? "+" : "–"}</button></div><div class="b">
+        ${sat("Sunucu", y ? esc(this.args?.server || "") : gz)}${sat("Veritabanı", y ? esc(this.args?.database || "") : gz)}
+        ${sat("Kullanıcı", esc(this.me.hesap))}${sat("Rol", esc(rolAd))}${sat("Kapsam", esc(org || "Tüm kurum"))}
+        ${sat("Kayıt", `<span id="srvN">${this.n}</span><span id="srvPend"></span><span id="srvFoto"></span>`)}
+        <button class="y" id="srvRf" type="button">Yenile</button>${y ? '<button class="y" id="srvChg" type="button" style="margin-top:4px;background:#047857">Bağlantıyı değiştir</button>' : ""}</div></div>`);
+      const chg = document.getElementById("srvChg");
+      if (chg) chg.onclick = () => this.open();
+      document.getElementById("srvCol").onclick = () => {
+        const el = document.getElementById("srvBar"), k = el.classList.toggle("kucuk");
+        document.getElementById("srvCol").textContent = k ? "+" : "–";
+        try { localStorage.setItem("ozluk_srvbar", k ? "0" : "1"); } catch { }
+      };
       document.getElementById("srvRf").onclick = async () => {
         const bt = document.getElementById("srvRf");
         bt.disabled = true;

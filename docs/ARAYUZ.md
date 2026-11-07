@@ -16,6 +16,7 @@ Her yeni komut bu tabloya eklenir (dilim bitiş şartı).
 | `ben` | — | hesap, ad, rol, kapsam_org_id, aktif, kayitli | grup üyesi | 3 |
 | `surumKontrol` | — | durum (tamam/semaYok/semaEski/semaYeni/uygulamaEski), mesaj, engelle, uygulama | grup üyesi | 3 |
 | `gorunenPersonel` | — | sayi (satır düzeyi güvenlikle süzülmüş) | grup üyesi | 3 |
+| `logYukle` | bas, bit (yyyy-AA-gg), son, adet | satirlar, son, bitti | etkin `log` yetkisi; kapsam süzgeci | 9b |
 | `kullaniciListe` | — | kullanıcı listesi | yönetici | 3 |
 | `kullaniciKaydet` | hesap, ad, rol, kapsamOrgId, aktif | true (ekler veya günceller; son etkin yönetici kaldırılamaz) | yönetici | 3 |
 | `asgariSurumAyarla` | surum | true (çalışan sürümden büyük olamaz) | yönetici | 3 |

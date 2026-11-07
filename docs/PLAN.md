@@ -31,7 +31,9 @@ SQL gerektirmeyen dilimler sunucudan bağımsız yazılır. Tahmin haftadır, te
 | 7 | Belge ve fotoğraf, albüm, kart ve toplu çıktılar (belge yordamları 007, fotoğraf arka planda sürüm önbellekli) | evet | 2 | [~] dal dilim-7-belge-foto, SQL kısmı SINANMADI |
 | 8 | İçe/dışa aktarma, bilgi talepleri, toplu düzenleme, mükerrer, veri sağlığı, imza föyü, takvim | evet | 3 | [ ] |
 | 9a | Kullanıcılar ve yetkiler ekranı, kişiye özel yetki (sunucuda zorunlu), kartta rol rozeti | evet | 2 | [~] kodlandı, sınama bekliyor |
-| 9b | Yönetici ekranları (günlük/denetim), kalan modüller | evet | 2 | [ ] |
+| 9b | İşlem günlüğü ve denetim raporu sunucudaki `islem_log`'dan (tarih aralığıyla, `log` yetkisi, kapsam süzgeci) | evet | 1 | [~] kodlandı, sınama bekliyor |
+| 9d | Sol alttaki sunucu durum çubuğu kare bilgi kartına çevrildi (sunucu adı/veritabanı yalnızca yönetici; Kullanıcılar düğmesi Ayarlar'da) | evet | 1 | [~] kodlandı, sınama bekliyor |
+| 9c | Ayar sekmeleri: Bilgi talebi şablonu açıldı; "Kullanıcılar ve güvenlik" uyarlandı (PIN/rol/kopya gizli); "Veri koruma" kapalı (yedek ve şifreleme SQL Server tarafında) | evet | 1 | [~] kodlandı, sınama bekliyor |
 | 10 | `ozluk.db` → SQL taşıma aracı, doğrulama (sayı + hash), pilot, geri dönüş planı | evet | 2-3 | [ ] |
 
 Toplam ≈ 17-21 hafta. Dilim 1-2 şimdi yapılabilir, dilim 3 ve sonrası sunucu gerektirir.
