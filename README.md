@@ -22,7 +22,7 @@ Ayrıntı: [`docs/PLAN.md`](docs/PLAN.md). Değişiklik geçmişi: [`CHANGELOG.m
 | 1 / 1b | İskelet, gömülü gerçek arayüz | sınandı, birleşti |
 | 2 | Şema betikleri ve migrator | birleşti, **SQL'de sınanmadı** |
 | 2b | Depo düzeni, C# testleri, belgeler | birleşti |
-| 3 | Kimlik (Windows + AD grubu), roller, kapsam, sunucu kimlikli log, sürüm kontrolü | sınandı (4.11.2026), birleşmeyi bekliyor |
+| 3 | Kimlik (Windows + Authenticated Users bağlantı izni; AD grubu iptal), roller, kapsam, sunucu kimlikli log, sürüm kontrolü | sınandı (4.11.2026), birleşmeyi bekliyor |
 | 4 | Okuma: bellek kopyası ile personel listesi ve kartı | yazıldı, **SQL'de sınanmadı** |
 | 5 | Yazma: ekleme, düzenleme, silme, toplu, çakışma, geçmiş | sınandı, birleşti |
 | 6a | Ayarlar (ortak + kişisel) sunucuda | sınandı, birleşti |
@@ -38,7 +38,8 @@ Ayrıntı: [`docs/PLAN.md`](docs/PLAN.md). Değişiklik geçmişi: [`CHANGELOG.m
 | 9b | İşlem günlüğü ve denetim raporu sunucudan | kodlandı, sunucuda sınanmadı (docs/test-dilim-9b.md) |
 | 9d | Durum paneli: sol altta kare bilgi kartı (bağlanınca yeşil), açılışta otomatik bağlanma, sunucu/veritabanı yalnızca yönetici | kodlandı, yalnız arayüz |
 | 9c | Ayar sekmeleri sunucu moduna uyarlandı (talep şablonu, kullanıcılar ve güvenlik; veri koruma kapalı) | kodlandı, yalnız arayüz (docs/test-dilim-9c.md) |
-| 10 | `ozluk.db` taşıma, pilot, canlıya geçiş | bekliyor |
+| 10 | `ozluk.db` taşıma araçları (temizlik, doğrulama, docs/TASIMA.md) | kodlandı, sınama bekliyor |
+| 11 | Ekler: belge değişimi otomatik yenileme, asgari sürüm ekranı, gitleaks | kodlandı, sunucuda sınanmadı (docs/test-dilim-11.md) |
 
 Dilim içerikleri, bitiş ölçütleri ve modül eşleşmesi: [`docs/DILIMLER.md`](docs/DILIMLER.md).
 

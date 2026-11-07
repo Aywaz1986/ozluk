@@ -5,6 +5,9 @@
     <TargetFramework>net10.0-windows</TargetFramework>
     <UseWindowsForms>true</UseWindowsForms>
     <Nullable>enable</Nullable>
+    <!-- CodeQL yerine: .NET güvenlik çözümleyicileri (SQL enjeksiyonu CA2100 vb.) uyarı olarak açık; derlemeyi bozmaz -->
+    <EnableNETAnalyzers>true</EnableNETAnalyzers>
+    <AnalysisModeSecurity>All</AnalysisModeSecurity>
     <ImplicitUsings>enable</ImplicitUsings>
     <AssemblyName>OzlukDemo</AssemblyName>
     <Version>0.1.0</Version>

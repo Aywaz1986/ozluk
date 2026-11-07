@@ -154,3 +154,27 @@
     foot.querySelector("[data-toplu]").onclick = toplu;
     ciz();
   };
+
+  // Asgari uygulama sürümü: bu sürümden eski exe sunucuya bağlanamaz (yalnızca yönetici; çalışan sürümden büyük olamaz)
+  ServerMode.prototype._asgariEkrani = async function () {
+    let b;
+    try { b = await this.b.call("asgariSurumOku"); } catch (e) { return toast("Okunamadı: " + (e.message || e), "err"); }
+    const fo = document.createElement("div");
+    fo.className = "flex gap-2 justify-end w-full";
+    fo.innerHTML = '<button class="btn" data-x type="button">Kapat</button><button class="btn btn-primary" data-ok type="button">Kaydet</button>';
+    const m = openModal({ title: "Asgari uygulama sürümü", width: 520, footer: fo, content: `
+      <p class="muted sm">Bu sürümden <b>eski</b> exe sunucuya bağlanamaz ve “Güncel exe'yi kullanın” uyarısı alır. Yeni exe'yi herkese dağıttıktan sonra yükseltin.</p>
+      <div class="grid" style="grid-template-columns:1fr 1fr;gap:8px;margin-top:8px">
+        <div><label class="fl">Çalışan sürüm (bu exe)</label><input class="inp" style="width:100%" readonly value="${esc(b.uygulama)}"></div>
+        <div><label class="fl">Şema sürümü</label><input class="inp" style="width:100%" readonly value="${esc(b.sema ?? "-")}"></div>
+        <div style="grid-column:1/3"><label class="fl">Asgari sürüm (örn. 0.1.25)</label><input id="agS" class="inp" style="width:100%" value="${esc(b.asgari || "")}"></div>
+      </div>
+      <p class="muted sm" style="margin-top:8px">Çalışan sürümden büyük bir değer girilemez (kendinizi kilitlersiniz). Geri almak için <b>0.0.0</b> yazın.</p>` });
+    fo.querySelector("[data-x]").onclick = () => m.close();
+    fo.querySelector("[data-ok]").onclick = async () => {
+      const v = m.body.querySelector("#agS").value.trim();
+      if (!/^\d+(\.\d+){1,3}$/.test(v)) return toast("Sürüm biçimi geçersiz (örn. 0.1.25)", "warn");
+      try { await this.b.call("asgariSurumAyarla", { surum: v }); toast("Asgari sürüm kaydedildi: " + v, "ok"); m.close(); }
+      catch (e) { toast("Kaydedilemedi: " + (e.message || e), "err"); }
+    };
+  };
