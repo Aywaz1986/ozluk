@@ -36,6 +36,7 @@ Ayrıntı: [`docs/PLAN.md`](docs/PLAN.md). Değişiklik geçmişi: [`CHANGELOG.m
 | 8 | İçe/dışa aktarma, bilgi talepleri, toplu işlemler | bekliyor |
 | 9a | Kullanıcılar ve yetkiler ekranı, kişiye özel yetki, kartta rol rozeti | kodlandı, sunucuda sınanmadı (docs/test-dilim-9a.md) |
 | 9b | İşlem günlüğü ve denetim raporu sunucudan | kodlandı, sunucuda sınanmadı (docs/test-dilim-9b.md) |
+| 9d | Durum paneli: sol altta kare bilgi kartı, sunucu/veritabanı yalnızca yönetici | kodlandı, yalnız arayüz |
 | 9c | Ayar sekmeleri sunucu moduna uyarlandı (talep şablonu, kullanıcılar ve güvenlik; veri koruma kapalı) | kodlandı, yalnız arayüz (docs/test-dilim-9c.md) |
 | 10 | `ozluk.db` taşıma, pilot, canlıya geçiş | bekliyor |
 

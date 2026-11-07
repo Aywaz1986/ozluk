@@ -35,14 +35,6 @@
       return ` <span class="badge b-on" style="font-size:11px;vertical-align:middle" title="${esc(tip)}">(${esc(ad.toLocaleUpperCase("tr"))})</span>`;
     };
   };
-  ServerMode.prototype._kullaniciDugmesi = function () {
-    const m = this.me;
-    if (!(m.rol === "yonetici" && m.kapsam_org_id == null)) return;
-    const bar = document.getElementById("srvBar");
-    if (!bar || document.getElementById("srvKul")) return;
-    bar.insertAdjacentHTML("beforeend", '<button id="srvKul" type="button">Kullanıcılar</button>');
-    document.getElementById("srvKul").onclick = () => this._kullaniciEkrani();
-  };
   ServerMode.prototype._orgSecenek = function (secili) {
     const o = this.ctx.database.all("SELECT id,ad,ust_id FROM organizasyon ORDER BY sira,ad");
     const ch = new Map();

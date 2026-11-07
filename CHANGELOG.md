@@ -4,6 +4,10 @@ Biçim: dilim bazlı, en yeni üstte. Sürüm numarası `0.1.<Actions çalışma
 
 ## [Yayınlanmadı]
 - `docs/YETKI.md`: rol ve kapsam belgesi eklendi.
+### Dilim 9d — Durum paneli (yalnız arayüz)
+- Sol alttaki hap biçimli sunucu çubuğu kare bilgi kartı oldu: bağlantı noktası, sürüm, sunucu, veritabanı, kullanıcı, rol, kapsam adı, kayıt sayısı, Yenile; "–" ile küçülür (tercih tarayıcıda hatırlanır).
+- Sunucu adı ve veritabanı hassas bilgi sayılır: yalnızca yönetici görür, diğerleri "gizli" görür; üst çubuktaki bağlantı adı da diğerlerinde yalnızca "SQL Server".
+- "Kullanıcılar" düğmesi çubuktan kaldırıldı; Ayarlar > Kullanıcılar ve güvenlik içinde.
 ### Dilim 9c — Ayar sekmeleri (yalnız arayüz)
 - Ayarlar > Bilgi talebi şablonu sunucu modunda açıldı (ayar `bilgi_talebi` zaten ortak ayar olarak sunucuya yazılır; yalnız `admin` yetkisi).
 - Ayarlar > Güvenlik: PIN/rol/güvenlik sorusu ve kullanıcı kopyaları bölümleri gizlendi; maske anahtarı kaldı; "Kullanıcılar ve yetkiler" düğmesi eklendi.

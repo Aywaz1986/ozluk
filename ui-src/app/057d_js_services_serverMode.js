@@ -586,10 +586,15 @@
 #srvOv button{margin-top:14px;padding:8px 16px;border:0;border-radius:6px;background:#0f766e;color:#fff;font-size:14px;cursor:pointer}
 #srvOv button:disabled{opacity:.5;cursor:wait}
 #srvOv .err{color:#b91c1c;font-size:13px;margin-top:10px;white-space:pre-wrap}#srvOv .inf{color:#0f766e;font-size:13px;margin-top:10px}
-#srvBar{position:fixed;left:10px;bottom:10px;z-index:9000;background:#0f172a;color:#e2e8f0;border-radius:999px;padding:5px 12px;font-size:12px;display:flex;gap:10px;align-items:center;box-shadow:0 4px 14px rgba(0,0,0,.3)}
-#srvBar b{color:#5eead4}#srvBar button{background:#334155;color:#fff;border:0;border-radius:999px;padding:2px 10px;cursor:pointer;font-size:12px}
-#srvBar.yeni button{background:#f59e0b;color:#111}
+#srvBar{position:fixed;left:10px;bottom:10px;z-index:9000;width:214px;box-sizing:border-box;background:#0f172a;color:#e2e8f0;border-radius:12px;padding:9px 11px 10px;font-size:12px;line-height:1.35;box-shadow:0 4px 14px rgba(0,0,0,.3)}
+#srvBar .h{display:flex;gap:6px;align-items:center}#srvBar .h b{color:#5eead4;flex:1}#srvBar .h .v{color:#94a3b8;font-size:11px}
+#srvBar .h .c{background:transparent;border:0;color:#94a3b8;cursor:pointer;font-size:14px;line-height:1;padding:0 2px}
+#srvBar .r{display:flex;gap:6px;margin-top:4px}#srvBar .r span:first-child{color:#94a3b8;min-width:66px}#srvBar .r span:last-child{flex:1;word-break:break-word}
+#srvBar .gz{color:#94a3b8;font-style:italic}
+#srvBar button.y{margin-top:8px;width:100%;background:#334155;color:#fff;border:0;border-radius:6px;padding:4px 0;cursor:pointer;font-size:12px}
+#srvBar.yeni button.y{background:#f59e0b;color:#111}
 #srvBar.bekle{background:#92400e}
+#srvBar.kucuk{width:auto}#srvBar.kucuk .b{display:none}
 body.srv #banner,body.srv #b_connect,body.srv #b_backups,body.srv #pill,body.srv .stabbtn[data-st=veri],body.srv [data-local]{display:none!important}body:not(.srv) .srvonly{display:none!important}
 </style>`);
     }
@@ -760,7 +765,7 @@ body.srv #banner,body.srv #b_connect,body.srv #b_backups,body.srv #pill,body.srv
       }
       document.body.classList.add("srv");
       this._wire();
-      store.set({ readOnly: false, folderName: this._host() });
+      store.set({ readOnly: false, folderName: this._yonetici() ? this._host() : "SQL Server" });
       access.apply();
       this.fp = await this.b.call("personelSurum");
       this.ayIz = JSON.stringify(ay);
@@ -770,11 +775,28 @@ body.srv #banner,body.srv #b_connect,body.srv #b_backups,body.srv #pill,body.srv
     _host() {
       return (this.args?.server || "") + " · " + (this.args?.database || "");
     }
+    // Sunucu adı ve veritabanı hassas bilgidir: yalnızca yönetici görür
+    _yonetici() {
+      return this.me?.rol === "yonetici";
+    }
     _bar() {
       document.getElementById("srvBar")?.remove();
       const rolAd = ROLES[SRV_ROLE[this.me.rol]] || this.me.rol;
-      document.body.insertAdjacentHTML("beforeend", `<div id="srvBar"><span>● <b>SQL Server</b> · ${esc(this._host())} · ${esc(this.me.hesap)} · ${esc(rolAd)} · <span id="srvN">${this.n}</span> kayıt<span id="srvPend"></span><span id="srvFoto"></span> · v${esc(this.ver || "?")}</span><button id="srvRf">Yenile</button></div>`);
-      this._kullaniciDugmesi();
+      const org = this.me.kapsam_org_id ? this.ctx.database.get("SELECT ad FROM organizasyon WHERE id=?", [this.me.kapsam_org_id])?.ad : null;
+      const y = this._yonetici(), gz = '<span class="gz" title="Yalnızca yönetici görür">gizli</span>';
+      const sat = (a, d) => `<div class="r"><span>${a}</span><span>${d}</span></div>`;
+      let kucuk = false;
+      try { kucuk = localStorage.getItem("ozluk_srvbar") === "0"; } catch { }
+      document.body.insertAdjacentHTML("beforeend", `<div id="srvBar" class="${kucuk ? "kucuk" : ""}"><div class="h"><span style="color:#34d399">●</span><b>SQL Server</b><span class="v">v${esc(this.ver || "?")}</span><button class="c" id="srvCol" type="button" title="Küçült / büyüt">${kucuk ? "+" : "–"}</button></div><div class="b">
+        ${sat("Sunucu", y ? esc(this.args?.server || "") : gz)}${sat("Veritabanı", y ? esc(this.args?.database || "") : gz)}
+        ${sat("Kullanıcı", esc(this.me.hesap))}${sat("Rol", esc(rolAd))}${sat("Kapsam", esc(org || "Tüm kurum"))}
+        ${sat("Kayıt", `<span id="srvN">${this.n}</span><span id="srvPend"></span><span id="srvFoto"></span>`)}
+        <button class="y" id="srvRf" type="button">Yenile</button></div></div>`);
+      document.getElementById("srvCol").onclick = () => {
+        const el = document.getElementById("srvBar"), k = el.classList.toggle("kucuk");
+        document.getElementById("srvCol").textContent = k ? "+" : "–";
+        try { localStorage.setItem("ozluk_srvbar", k ? "0" : "1"); } catch { }
+      };
       document.getElementById("srvRf").onclick = async () => {
         const bt = document.getElementById("srvRf");
         bt.disabled = true;
