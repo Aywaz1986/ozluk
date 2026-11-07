@@ -3,10 +3,10 @@
 Kaynak: kullanıcının gereksinim dokümanı (7.11.2026). Bu dosya kararları ve dilim planını tutar.
 
 ## Kararlar (kullanıcı onayladı, 7.11.2026)
-- **Zamanlama:** Dilim 9b–11 sınamaları bittikten sonra yapılır. **Eski veri taşıması (Dilim 10 adım 3–11) bu modül bitmeden başlamaz**, çünkü belge türleri ve kuralları taşıma öncesi hazır olmalı. Sıra: sınamalar → Dilim 13 → taşıma ve pilot → Dilim 12 (kod sağlığı) → tam fonksiyon testi → canlı.
+- **Zamanlama:** Dilim 9b–11 sınamaları bittikten sonra yapılır. **Eski veri taşıması (Dilim 10 adım 3–11) bu modül bitmeden başlamaz**, çünkü belge türleri ve kuralları taşıma öncesi hazır olmalı. Sıra: sınamalar → Dilim 13 → taşıma ve pilot; **Dilim 12 (kod sağlığı) her zaman EN SON dilimdir**: yazılacak başka dilim kalmadan başlamaz, sonra tam fonksiyon testi ve canlı.
 - **Sürüm geçmişi:** son 3 sürüm tutulur; daha eskisi otomatik silinir (bilgi kaydı günlükte kalır).
 - **Toplu yükleme eşleştirmesi:** önce **ad-soyad**, bulunamazsa/belirsizse sicil no ile; yeni personelde sicil olmayabilir. Eşleşmeyen veya birden fazla adayı olan dosyalar önizlemede elle seçtirilir; kullanıcı onaylamadan yükleme yapılmaz.
-- **Kapsam:** belge sistemi tüm personelde yok; **durum grubuyla sınırlı kişilerde** uygulanır (hangi durum grupları: Ayarlar'da seçilir). Kapsam dışı kişide zorunlu/eksik rozeti, doluluk çubuğu ve eksik uyarısı gösterilmez. Hacim bu yüzden sınırlı beklenir.
+- **Kapsam:** belge sistemi tüm personelde yok; **durum grubuyla sınırlı kişilerde** uygulanır (ilk grup: eski HTML çalışmasındaki **HASC** durum grubu; kapsamdaki gruplar Ayarlar'da seçilir/değiştirilir). Kapsam dışı kişide zorunlu/eksik rozeti, doluluk çubuğu ve eksik uyarısı gösterilmez. Belge sayısı bu yüzden sınırlı beklenir.
 
 ## Gereksinimler (özet)
 1. Dinamik belge türü: ad, açıklama, sıra, zorunlu (E/H), süreli (geçerlilik tarihi var/yok), aktif/pasif. 15+ tür. Liste biçimi: `N - Ad Soyad - Tür`.

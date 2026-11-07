@@ -1,6 +1,6 @@
 # Dilim 12 — Kod sağlığı (HAZIRLIK; çalıştırma sırası sona bırakıldı)
 
-**Karar (7.11.2026):** Bu dilim şimdi uygulanmaz. Sıra: tüm PR'lar birleşir → kullanıcı sınamaları biter → Dilim 13 (belge modülü) → taşıma ve pilot → **bu dilim (kod sağlığı turu)** → komple fonksiyon testi → canlıya alma. Araçlar önce yalnızca RAPOR üretir; derlemeyi bozmaz.
+**Karar (7.11.2026): bu dilim HER ZAMAN EN SON dilimdir; başka hiçbir dilim kodlanmadan kod sağlığına bakılmaz (yeni dilim eklenirse bu dilim yine sona kalır).** Bu dilim şimdi uygulanmaz. Sıra: tüm PR'lar birleşir → kullanıcı sınamaları biter → Dilim 13 (belge modülü) → taşıma ve pilot → **bu dilim (kod sağlığı turu)** → komple fonksiyon testi → canlıya alma. Araçlar önce yalnızca RAPOR üretir; derlemeyi bozmaz.
 
 ## Kapsam
 | Alan | Araç | Ne arar | Not |

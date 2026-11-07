@@ -36,7 +36,7 @@ SQL gerektirmeyen dilimler sunucudan bağımsız yazılır. Tahmin haftadır, te
 | 9c | Ayar sekmeleri: Bilgi talebi şablonu açıldı; "Kullanıcılar ve güvenlik" uyarlandı (PIN/rol/kopya gizli); "Veri koruma" kapalı (yedek ve şifreleme SQL Server tarafında) | evet | 1 | [~] kodlandı, sınama bekliyor |
 | 10 | `ozluk.db` → SQL taşıma aracı, doğrulama (sayı + hash), pilot, geri dönüş planı | evet | 2-3 | [ ] |
 | 11 | Ekler: belge değişimi otomatik yenileme, asgari sürüm yönetici ekranı, gitleaks (CodeQL özel depoda ücretli: kullanılmaz) | kısmen | 0,5 | [~] kodlandı, sınama bekliyor |
-| 12 | Kod sağlığı turu: ölü kod, ESLint, SonarAnalyzer, NetArchTest, kapsam, Dependabot (docs/KOD-SAGLIGI.md) — **en sona**: birleştirmeler ve kullanıcı sınamaları bittikten sonra, canlıdan önce | hayır | 1 | [ ] hazırlık belgeli, çalıştırılmadı |
+| 12 | **EN SON DİLİM** — Kod sağlığı turu: ölü kod, ESLint, SonarAnalyzer, NetArchTest, kapsam, Dependabot (docs/KOD-SAGLIGI.md) — **en sona**: birleştirmeler ve kullanıcı sınamaları bittikten sonra, canlıdan önce | hayır | 1 | [ ] hazırlık belgeli, çalıştırılmadı |
 | 13 | Özlük dosyası ve belge yönetimi: dinamik belge türleri, sürüm geçmişi (son 3), toplu yükleme/zip indirme, rozetler, önizleme, doluluk çubuğu (docs/BELGE-MODULU.md). **Taşımadan önce** yapılır | evet | 3 | [ ] tasarım onaylandı, kodlanmadı |
 
 Toplam ≈ 17-21 hafta. Dilim 1-2 şimdi yapılabilir, dilim 3 ve sonrası sunucu gerektirir.
