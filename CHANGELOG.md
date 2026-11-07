@@ -4,6 +4,10 @@ Biçim: dilim bazlı, en yeni üstte. Sürüm numarası `0.1.<Actions çalışma
 
 ## [Yayınlanmadı]
 - `docs/YETKI.md`: rol ve kapsam belgesi eklendi.
+### Dilim 10 — Taşıma araçları (sunucuda sınanmadı)
+- `tools/sql/01_temizlik.sql`: test verisini siler (iki onay değişkeni, tek işlem, hata olursa geri alır); şema, kullanıcılar ve ortak ayarlar kalır; kapsamlı kullanıcıları pasife alır; numaraları 1'den başlatır.
+- `tools/sql/02_dogrulama.sql`: kişi/fotoğraf/birim sayıları, bozuk ve küçük fotoğraf kontrolü (yalnız okur).
+- `docs/TASIMA.md`: adım adım taşıma, geri dönüş planı, dikkat edilecekler.
 ### Dilim 9a — Kullanıcılar ve yetkiler (sunucuda sınanmadı)
 - `Sql/010_kullanici_yetki.sql`: `yetki_kod`, `rol_yetki` (rol varsayılanları), `kullanici_yetki` (kişiye özel ekle/kaldır), `fn_yetki`/`fn_yetki_tum`. Satır düzeyi güvenlik ve 004–009 yordamlarının rol denetimi etkin yetkiye bağlandı (gövdeler aynı). `sp_ben` etkin yetki listesini döner; `sp_kullanici_liste` (kart eşleşmesi dahil), `sp_kullanici_yaz` (ekle/güncelle/toplu, kendini değiştirme ve son yönetici koruması, günlük), `sp_kullanici_rozet`. Eski `sp_kullanici_kaydet` kaldırıldı.
 - C#: `KimlikService.KullaniciYazAsync/KullaniciRozetAsync`, komutlar `kullaniciYaz`/`kullaniciRozet` (`kullaniciKaydet` kalktı), `Yetki.Kodlar`.

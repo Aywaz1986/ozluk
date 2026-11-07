@@ -36,7 +36,7 @@ Ayrıntı: [`docs/PLAN.md`](docs/PLAN.md). Değişiklik geçmişi: [`CHANGELOG.m
 | 8 | İçe/dışa aktarma, bilgi talepleri, toplu işlemler | bekliyor |
 | 9a | Kullanıcılar ve yetkiler ekranı, kişiye özel yetki, kartta rol rozeti | kodlandı, sunucuda sınanmadı (docs/test-dilim-9a.md) |
 | 9b | Yönetici ekranları (günlük/denetim), kalan modüller | bekliyor |
-| 10 | `ozluk.db` taşıma, pilot, canlıya geçiş | bekliyor |
+| 10 | `ozluk.db` taşıma, pilot, canlıya geçiş | araçlar hazır (tools/sql, docs/TASIMA.md), sunucuda sınanmadı; taşıma bekliyor |
 
 Dilim içerikleri, bitiş ölçütleri ve modül eşleşmesi: [`docs/DILIMLER.md`](docs/DILIMLER.md).
 

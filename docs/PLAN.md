@@ -32,7 +32,7 @@ SQL gerektirmeyen dilimler sunucudan bağımsız yazılır. Tahmin haftadır, te
 | 8 | İçe/dışa aktarma, bilgi talepleri, toplu düzenleme, mükerrer, veri sağlığı, imza föyü, takvim | evet | 3 | [ ] |
 | 9a | Kullanıcılar ve yetkiler ekranı, kişiye özel yetki (sunucuda zorunlu), kartta rol rozeti | evet | 2 | [~] kodlandı, sınama bekliyor |
 | 9b | Yönetici ekranları (günlük/denetim), kalan modüller | evet | 2 | [ ] |
-| 10 | `ozluk.db` → SQL taşıma aracı, doğrulama (sayı + hash), pilot, geri dönüş planı | evet | 2-3 | [ ] |
+| 10 | `ozluk.db` → SQL taşıma: içe aktarma sihirbazıyla (SQLite + fotoğraf), temizlik ve doğrulama betikleri, pilot, geri dönüş planı (docs/TASIMA.md) | evet | 2-3 | [~] araçlar hazır, taşıma bekliyor |
 
 Toplam ≈ 17-21 hafta. Dilim 1-2 şimdi yapılabilir, dilim 3 ve sonrası sunucu gerektirir.
 
