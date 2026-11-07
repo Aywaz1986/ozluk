@@ -18,6 +18,8 @@ SET NOCOUNT ON;
 
 DECLARE @yedek_alindi NVARCHAR(10) = N'HAYIR';   -- yedek aldıysanız  EVET  yazın
 DECLARE @onay         NVARCHAR(20) = N'';        -- silmek için  EVET-SIL  yazın
+DECLARE @kullanici_temizle BIT = 0;              -- 1 yaparsanız, bu betiği çalıştıran hesap DIŞINDAKİ tüm kullanıcılar (ve özel yetkileri) silinir
+                                                 -- (deneme hesapları için; kişileri sonra Kullanıcılar ekranından yeniden eklersiniz)
 
 PRINT N'--- Mevcut durum ---';
 SELECT N'personeller' AS tablo, COUNT(*) AS satir FROM dbo.personeller
@@ -30,7 +32,7 @@ UNION ALL SELECT N'organizasyon', COUNT(*) FROM dbo.organizasyon
 UNION ALL SELECT N'alan_tanimlari', COUNT(*) FROM dbo.alan_tanimlari
 UNION ALL SELECT N'ayarlar', COUNT(*) FROM dbo.ayarlar
 UNION ALL SELECT N'kullanici_ayar', COUNT(*) FROM dbo.kullanici_ayar
-UNION ALL SELECT N'kullanicilar (korunur)', COUNT(*) FROM dbo.kullanicilar;
+UNION ALL SELECT N'kullanicilar (korunur; @kullanici_temizle=1 ise yalnız siz kalırsınız)', COUNT(*) FROM dbo.kullanicilar;
 
 IF @yedek_alindi <> N'EVET' OR @onay <> N'EVET-SIL'
 BEGIN
@@ -59,6 +61,15 @@ BEGIN TRY
     DELETE FROM dbo.ayarlar;
     DELETE FROM dbo.kullanici_ayar;
 
+    IF @kullanici_temizle = 1
+    BEGIN
+        -- kendinizi kilitlememek için: çalıştıran hesap etkin, tüm kurum kapsamlı yönetici olmalı
+        IF NOT EXISTS (SELECT 1 FROM dbo.kullanicilar WHERE hesap = ORIGINAL_LOGIN() AND rol = N'yonetici' AND kapsam_org_id IS NULL)
+            THROW 50002, N'@kullanici_temizle için kendi hesabınız tüm kurum kapsamlı yönetici olarak kayıtlı olmalı.', 1;
+        UPDATE dbo.kullanicilar SET aktif = 1 WHERE hesap = ORIGINAL_LOGIN();
+        DELETE FROM dbo.kullanicilar WHERE hesap <> ORIGINAL_LOGIN();   -- kullanici_yetki satırları zincirleme silinir
+    END;
+
     -- özel alan sütunları (ek_N)
     DECLARE @s NVARCHAR(MAX) = N'';
     SELECT @s += N'ALTER TABLE dbo.personeller DROP COLUMN ' + QUOTENAME(name) + N';'
@@ -84,7 +95,7 @@ BEGIN TRY
     COMMIT;
     ALTER SECURITY POLICY dbo.pol_personeller WITH (STATE = ON);
 
-    PRINT N'--- Pasife alınan kullanıcılar (Kullanıcılar ekranından kapsamı seçip etkinleştirin) ---';
+    PRINT N'--- Pasife alınan kullanıcılar (varsa) (Kullanıcılar ekranından kapsamı seçip etkinleştirin) ---';
     SELECT hesap FROM @pasif;
     PRINT N'TAMAM: test verisi temizlendi. Şimdi docs/TASIMA.md adım 4 (içe aktarma).';
 END TRY
