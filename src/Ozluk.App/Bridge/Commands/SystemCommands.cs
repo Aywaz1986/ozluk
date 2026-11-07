@@ -24,6 +24,19 @@ public static class SystemCommands
                 yonetici = new WindowsPrincipal(WindowsIdentity.GetCurrent()).IsInRole(WindowsBuiltInRole.Administrator),
             }));
 
+        // Klasik Outlook ile taslak (Dilim 11b): pencereyi açar veya Taslaklar'a kaydeder; mail otomatik gönderilmez
+        r.Register("outlookVar", (st, a) =>
+            Task.FromResult<object?>(new { var = Type.GetTypeFromProgID("Outlook.Application") is not null }));
+        r.Register("outlookTaslak", async (st, a) =>
+        {
+            var ekler = new List<OutlookService.Ek>();
+            if (a.ValueKind == System.Text.Json.JsonValueKind.Object && a.TryGetProperty("ek", out var ea) && ea.ValueKind == System.Text.Json.JsonValueKind.Array)
+                foreach (var e in ea.EnumerateArray())
+                    ekler.Add(new(Args.S(e, "ad"), Convert.FromBase64String(Args.S(e, "veri"))));
+            await OutlookService.TaslakAsync(Args.S(a, "to"), Args.S(a, "subject"), Args.S(a, "body"), ekler, Args.B(a, "kaydet"));
+            return new { tamam = true };
+        });
+
         r.Register("loadConn", (st, a) =>
         {
             var c = ConnectionStore.Load();

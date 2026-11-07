@@ -26,7 +26,8 @@
         <div class="bt-row mt-2"><label class="fl" for="bkDue">Son tarih</label><input id="bkDue" class="inp ft-form" type="date" value="${btAddDays(btToday(), days)}">
           <label class="opt"><input type="checkbox" id="bkLeft"> Ayrılanları da dahil et</label>
           <label class="opt"><input type="checkbox" id="bkSkip" checked> Açık talebi olanları atla</label>
-          <label class="opt"><input type="checkbox" id="bkEml" checked> Outlook taslaklarını (.eml) da pakete ekle</label></div>
+          <label class="opt"><input type="checkbox" id="bkEml" checked> Outlook taslaklarını (.eml) da pakete ekle</label>
+          <label class="opt" id="bkOlW" style="display:none"><input type="checkbox" id="bkOl"> Outlook <b>Taslaklar</b> klasörüne kaydet <span class="muted sm">(gönderilmez; Outlook'ta Taslaklar'dan ekli olarak gözden geçirip gönderirsiniz)</span></label></div>
         <div class="note mt-2" id="bkSum"></div><div id="bkProg" class="progress hidden"><i></i><span></span></div></div>`;
       const foot = document.createElement("div");
       foot.className = "flex gap-2 justify-end w-full flex-wrap";
@@ -34,6 +35,7 @@
       this.m = openModal({ title: "Toplu ek bilgi talebi", width: 980, content: body, footer: foot, cls: "modal-bt", onRequestClose: () => this.busy ? null : this.m.close() });
       this.el = this.m.el;
       this.go = foot.querySelector("[data-bkgo]");
+      this.c.server?.b?.call("outlookVar").then((r) => { if (r?.var) this.el.querySelector("#bkOlW").style.display = ""; }).catch(() => { });
       foot.querySelector("[data-x]").onclick = () => this.busy || this.m.close();
       this.go.onclick = () => this.run();
       this.el.addEventListener("change", (e) => this.onChange(e));
@@ -106,6 +108,7 @@
         this.drawPeople();
       } else if (t.id === "bkSkip") this.skipOpen = t.checked;
       else if (t.id === "bkEml") this.eml = t.checked;
+      else if (t.id === "bkOl") this.ol = t.checked;
       this.update();
     }
     // Seçimden kişi listesi: birim alt dalları + durum grupları + tek tek seçilenler
@@ -158,7 +161,7 @@
       this.busy = true;
       this.go.disabled = true;
       let zip; const used = /* @__PURE__ */ new Map(), sum = [["Sicil", "Adı soyadı", "E-posta", "Tür", "Alan sayısı", "Son tarih", "Dosya"]], made = [];
-      const errs = [];
+      const errs = []; let olOk = true, olSay = 0;
       try {
         if (!globalThis.JSZip) throw new Error("Zip kütüphanesi yüklenemedi");
         zip = new globalThis.JSZip();
@@ -174,9 +177,13 @@
             used.set(base, n);
             if (n > 1) base += "_" + n;
             const name = base + ".xlsx";
-            if (this.eml) {
+            if (this.eml || this.ol) {
               const d = await infoForm.draft(p, req);
               zip.file(name, d.bytes);
+              if (this.ol && olOk) {
+                try { await this.c.server.b.call("outlookTaslak", { to: req.eposta, subject: d.mail.subject, body: d.mail.body, kaydet: true, ek: [{ ad: name, veri: ServerMode.b64(d.bytes) }] }); olSay++; }
+                catch (e) { olOk = false; errs.push("Outlook: " + humanErr(e) + " (kalan taslaklar yalnızca zip içindedir)"); }
+              }
               zip.file(`Outlook-taslaklari/${base}.eml`, await buildEml({ to: req.eposta, subject: d.mail.subject, body: d.mail.body, filename: name, bytes: d.bytes }).arrayBuffer());
             } else zip.file(name, await infoForm.build(p, req));
             sum.push([p.sicil_no, p.adi_soyadi, req.eposta, BT_TUR[this.tur], keys.length, due, name]);
@@ -195,7 +202,7 @@
         this.status("Arşiv hazırlanıyor…", 1);
         download(await zip.generateAsync({ type: "blob" }), `Ozluk-bilgi-formlari_${todayIso()}.zip`);
         this.c.audit.log("Bilgi talebi", `Toplu talep: ${made.length} kişi (${BT_TUR[this.tur]})`);
-        toast(`${made.length} talep oluşturuldu ve arşiv indirildi${errs.length ? `; ${errs.length} kişi atlandı` : ""}`, errs.length ? "warn" : "ok");
+        toast(`${made.length} talep oluşturuldu ve arşiv indirildi${olSay ? `; ${olSay} taslak Outlook Taslaklar'a kaydedildi` : ""}${errs.length ? `; ${errs.length} kişi atlandı` : ""}`, errs.length ? "warn" : "ok");
         if (errs.length) console.warn(errs);
         this.busy = false;
         this.m.close();
