@@ -88,6 +88,13 @@ public class KimlikService
         return Convert.ToInt32(await cmd.ExecuteScalarAsync());
     });
 
+    /// <summary>Asgari sürüm ekranı için: veritabanındaki asgari sürüm, çalışan sürüm ve şema sürümü.</summary>
+    public async Task<object> AsgariSurumOkuAsync()
+    {
+        var b = await SurumBilgiAsync();
+        return new { asgari = b.Asgari, uygulama = AppInfo.Version, sema = b.Sema };
+    }
+
     public Task<bool> AsgariSurumAyarlaAsync(string surum) => Sarmala(async () =>
     {
         if (!Surum.TryParse(surum, out _)) throw new OzlukException("dogrulama", "Sürüm biçimi geçersiz (örn. 0.1.25).");

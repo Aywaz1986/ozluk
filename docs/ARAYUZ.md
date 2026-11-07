@@ -13,18 +13,19 @@ Her yeni komut bu tabloya eklenir (dilim bitiş şartı).
 | `initSchema`, `dropSchema`, `addPerson`, `listPeople`, `updateBolum`, `blobTest` | — | kanıt çalışması komutları (demo tabloları) | db_owner | 0 |
 | `semaDurum` | — | harmanlama, uygulanan/bekleyen betikler | db_owner | 2 |
 | `semaUygula` | zorla | uygulanan betik adları | db_owner | 2 |
-| `ben` | — | hesap, ad, rol, kapsam_org_id, aktif, kayitli | grup üyesi | 3 |
-| `surumKontrol` | — | durum (tamam/semaYok/semaEski/semaYeni/uygulamaEski), mesaj, engelle, uygulama | grup üyesi | 3 |
-| `gorunenPersonel` | — | sayi (satır düzeyi güvenlikle süzülmüş) | grup üyesi | 3 |
+| `ben` | — | hesap, ad, rol, kapsam_org_id, aktif, kayitli | bağlanabilen kişi | 3 |
+| `surumKontrol` | — | durum (tamam/semaYok/semaEski/semaYeni/uygulamaEski), mesaj, engelle, uygulama | bağlanabilen kişi | 3 |
+| `gorunenPersonel` | — | sayi (satır düzeyi güvenlikle süzülmüş) | bağlanabilen kişi | 3 |
 | `logYukle` | bas, bit (yyyy-AA-gg), son, adet | satirlar, son, bitti | etkin `log` yetkisi; kapsam süzgeci | 9b |
 | `kullaniciListe` | — | kullanıcı listesi | yönetici | 3 |
 | `kullaniciKaydet` | hesap, ad, rol, kapsamOrgId, aktif | true (ekler veya günceller; son etkin yönetici kaldırılamaz) | yönetici | 3 |
+| `asgariSurumOku` | — | asgari, uygulama (çalışan sürüm), sema | bağlanabilen kişi | 11 |
 | `asgariSurumAyarla` | surum | true (çalışan sürümden büyük olamaz) | yönetici | 3 |
 
 `connect` artık sürüm denetimi yapar: eski exe veya exe'nin bilmediği yeni şemada `surum` hatası verir, bağlantı kurulmaz.
 | `personelYukle` | sonId, adet (varsayılan 1000, en çok 2000) | kolonlar, satirlar (diziler), son, bitti — yalnızca yetkili satırlar | grup üyesi (RLS) | 4 |
-| `organizasyonYukle` | — | [id, ad, ust_id, sira, ana_hesap, masraf_yeri] | grup üyesi | 4 |
-| `personelSurum` | — | sayi, enYuksekRv (yenileme denetimi) | grup üyesi | 4 |
+| `organizasyonYukle` | — | [id, ad, ust_id, sira, ana_hesap, masraf_yeri] | bağlanabilen kişi | 4 |
+| `personelSurum` | — | sayi, enYuksekRv, orgSayi, orgHash, alanHash, belgeSayi, belgeHash (yenileme denetimi; belge değişimi dahil) | bağlanabilen kişi | 4 |
 | `personelFoto` | id | foto (base64 veya null) | grup üyesi (RLS) | 4 (arayüze Dilim 7'de bağlanır) |
 | `personelEkle` | alanlar {kolon:{v,l}}, foto (base64, ops.) | id, rv | yonetici / ik (RLS) | 5 |
 | `personelYaz` | ops [{t:"u"\|"d", id, rv, alanlar, islem, sebep, fotoDegis, foto}], etiket | sonuc [{id, rv}], guncellenen, silinen; çakışmada `cakisma` hatası (hepsi geri alınır) | yonetici / ik; silme yalnızca yonetici | 5 |
@@ -48,4 +49,4 @@ Her yeni komut bu tabloya eklenir (dilim bitiş şartı).
 | `orgYaz` | ops (a/u/d/l dizisi) | harita: [geçici id, gerçek id][] | yönetici, tüm kurum kapsamlı | 6b |
 | `ayarYukle` | – | ayarlar: [anahtar, deger, kisisel][] | kayıtlı kullanıcı | 6a |
 | `ayarYaz` | anahtar, deger (null=sil), kisisel | tamam | kişisel: kayıtlı kullanıcı; ortak: yönetici | 6a |
-| `personelGecmis` | sonId, adet | satirlar, son, bitti (yetkili değişiklik geçmişi) | grup üyesi | 5 |
+| `personelGecmis` | sonId, adet | satirlar, son, bitti (yetkili değişiklik geçmişi) | bağlanabilen kişi | 5 |

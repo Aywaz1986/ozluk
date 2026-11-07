@@ -4,6 +4,17 @@ Biçim: dilim bazlı, en yeni üstte. Sürüm numarası `0.1.<Actions çalışma
 
 ## [Yayınlanmadı]
 - `docs/YETKI.md`: rol ve kapsam belgesi eklendi.
+### Dilim 11 — Ekler
+- Otomatik yenileme parmak izine belge değişimi eklendi (`sp_belge_imza`, 014): başkası belge ekler/siler/yeniden adlandırırsa 20 sn içinde bellek kopyası yenilenir.
+- Ayarlar > Kullanıcılar ve güvenlik: "Asgari uygulama sürümü" ekranı (`asgariSurumOku`, `asgariSurumAyarla`); çalışan sürümden büyük değer reddedilir.
+- CI: `guvenlik.yml` ile gitleaks gizli bilgi taraması; derlemede .NET güvenlik çözümleyicileri (CodeQL özel depoda ücretli, kullanılmadı).
+- `docs/BELGE-MODULU.md`: Dilim 13 (belge yönetimi) tasarımı ve kararlar; taşıma bu dilimden sonra.
+- `docs/KOD-SAGLIGI.md`: kod sağlığı turu (Dilim 12) hazırlığı; en sona bırakıldı.
+- Belgeler: AD grubu planı iptal, `Authenticated Users` kalıcı karar (CLAUDE.md, README, MIMARI, SQL, YETKI, ARAYUZ); belge güncelliği kalıcı kural.
+### Dilim 10 — Taşıma araçları (sunucuda sınanmadı)
+- `tools/sql/01_temizlik.sql`: test verisini siler (iki onay değişkeni, tek işlem, hata olursa geri alır); şema, kullanıcılar ve ortak ayarlar kalır; kapsamlı kullanıcıları pasife alır; numaraları 1'den başlatır.
+- `tools/sql/02_dogrulama.sql`: kişi/fotoğraf/birim sayıları, bozuk ve küçük fotoğraf kontrolü (yalnız okur).
+- `docs/TASIMA.md`: adım adım taşıma, geri dönüş planı, dikkat edilecekler.
 ### Dilim 9d — Durum paneli (yalnız arayüz)
 - Sol alttaki hap biçimli sunucu çubuğu kare bilgi kartı oldu: bağlantı noktası, sürüm, sunucu, veritabanı, kullanıcı, rol, kapsam adı, kayıt sayısı, Yenile; "–" ile küçülür (tercih tarayıcıda hatırlanır).
 - Sunucu adı ve veritabanı hassas bilgi sayılır: yalnızca yönetici görür, diğerleri "gizli" görür; üst çubuktaki bağlantı adı da diğerlerinde yalnızca "SQL Server".
