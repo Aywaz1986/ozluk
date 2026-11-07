@@ -1,5 +1,7 @@
 # Eski veriyi taşıma (Dilim 10) — SINANMADI
 
+Sunucuda kullanıcılar dışında her şey temizlenir (kişi, fotoğraf, birim, özel alan, ortak ayar, günlük); alanlar, birimler ve ayarlar eski veri dosyasıyla birlikte içe aktarılır.
+
 Kapsam: eski `ozluk.db` (SQLite) içindeki **personel listesi ve fotoğraflar**. Belge yok. Yöntem: uygulamanın **İçe aktar** sihirbazı, SQLite dosyasını doğrudan seçerek. Excel'e çevirmeye gerek yok.
 
 ## Sıra

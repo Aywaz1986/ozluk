@@ -1,9 +1,11 @@
 /* =====================================================================
    Özlük — TEST VERİSİNİ TEMİZLE (taşıma öncesi, bir kez)             SINANMADI
    ---------------------------------------------------------------------
-   Siler : personeller (fotoğraflar dahil), belgeler, bilgi talepleri, değişiklik geçmişi,
-           işlem günlüğü, organizasyon birimleri, özel alan tanımları ve ek_N sütunları.
-   Korur : şema, kullanıcılar ve yetkileri (dbo.kullanicilar, kullanici_yetki), ortak ayarlar, kişisel tercihler.
+   Siler : personeller (fotoğraflar dahil), belgeler, bilgi talepleri, değişiklik geçmişi, işlem günlüğü,
+           organizasyon birimleri, özel alan tanımları ve ek_N sütunları, ortak ayarlar (dbo.ayarlar),
+           kişisel tercihler (dbo.kullanici_ayar). Alanlar, birimler ve ayarlar içe aktarma ile yeniden gelir.
+   Korur : kullanıcılar ve yetkileri (dbo.kullanicilar, kullanici_yetki), rol/yetki tanımları, şema ve sürüm kayıtları
+           (sema_surumleri, uygulama_ayar).
    Kapsamı silinen birimlere bağlı kullanıcılar PASİFE alınır (yetkisiz görmesin diye);
    Kullanıcılar ekranından kapsamı yeniden seçip etkinleştirirsiniz.
 
@@ -26,6 +28,8 @@ UNION ALL SELECT N'personel_degisiklik', COUNT(*) FROM dbo.personel_degisiklik
 UNION ALL SELECT N'islem_log', COUNT(*) FROM dbo.islem_log
 UNION ALL SELECT N'organizasyon', COUNT(*) FROM dbo.organizasyon
 UNION ALL SELECT N'alan_tanimlari', COUNT(*) FROM dbo.alan_tanimlari
+UNION ALL SELECT N'ayarlar', COUNT(*) FROM dbo.ayarlar
+UNION ALL SELECT N'kullanici_ayar', COUNT(*) FROM dbo.kullanici_ayar
 UNION ALL SELECT N'kullanicilar (korunur)', COUNT(*) FROM dbo.kullanicilar;
 
 IF @yedek_alindi <> N'EVET' OR @onay <> N'EVET-SIL'
@@ -52,6 +56,8 @@ BEGIN TRY
     UPDATE dbo.kullanicilar SET kapsam_org_id = NULL WHERE kapsam_org_id IS NOT NULL;   -- pasif oldukları için erişim yok
     DELETE FROM dbo.organizasyon;
     DELETE FROM dbo.alan_tanimlari;
+    DELETE FROM dbo.ayarlar;
+    DELETE FROM dbo.kullanici_ayar;
 
     -- özel alan sütunları (ek_N)
     DECLARE @s NVARCHAR(MAX) = N'';
