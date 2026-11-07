@@ -8,6 +8,18 @@ Biçim: dilim bazlı, en yeni üstte. Sürüm numarası `0.1.<Actions çalışma
 - `tools/sql/01_temizlik.sql`: test verisini siler (iki onay değişkeni, tek işlem, hata olursa geri alır); şema, kullanıcılar ve ortak ayarlar kalır; kapsamlı kullanıcıları pasife alır; numaraları 1'den başlatır.
 - `tools/sql/02_dogrulama.sql`: kişi/fotoğraf/birim sayıları, bozuk ve küçük fotoğraf kontrolü (yalnız okur).
 - `docs/TASIMA.md`: adım adım taşıma, geri dönüş planı, dikkat edilecekler.
+### Dilim 9d — Durum paneli (yalnız arayüz)
+- Sol alttaki hap biçimli sunucu çubuğu kare bilgi kartı oldu: bağlantı noktası, sürüm, sunucu, veritabanı, kullanıcı, rol, kapsam adı, kayıt sayısı, Yenile; "–" ile küçülür (tercih tarayıcıda hatırlanır).
+- Sunucu adı ve veritabanı hassas bilgi sayılır: yalnızca yönetici görür, diğerleri "gizli" görür; üst çubuktaki bağlantı adı da diğerlerinde yalnızca "SQL Server".
+- Otomatik bağlanma: kayıtlı bağlantı varsa açılışta bağlantı penceresi gösterilmez; sol alttaki kart "Bağlanılıyor…" (kahverengi) ile başlar, veri okunurken adım adım ilerler, bağlanınca yeşile döner. Bağlanamazsa pencere hata iletisiyle açılır. İlk bağlanışta "Hatırla" varsayılan işaretli. Yönetici kartta "Bağlantıyı değiştir" düğmesini görür (pencerede Vazgeç var).
+- "Kullanıcılar" düğmesi çubuktan kaldırıldı; Ayarlar > Kullanıcılar ve güvenlik içinde.
+### Dilim 9c — Ayar sekmeleri (yalnız arayüz)
+- Ayarlar > Bilgi talebi şablonu sunucu modunda açıldı (ayar `bilgi_talebi` zaten ortak ayar olarak sunucuya yazılır; yalnız `admin` yetkisi).
+- Ayarlar > Güvenlik: PIN/rol/güvenlik sorusu ve kullanıcı kopyaları bölümleri gizlendi; maske anahtarı kaldı; "Kullanıcılar ve yetkiler" düğmesi eklendi.
+- Ayarlar > Veri koruma kapalı kalır: yedekleme, şifreleme ve dosya boyutu SQL Server/DBA tarafındadır (TLS + yetki kararı).
+### Dilim 9b — Sunucu günlüğü (sunucuda sınanmadı)
+- `Sql/013_log_oku.sql`: `sp_log_liste` (etkin `log` yetkisi; tüm kurum kullanıcısı hepsini, kapsamlı kullanıcı yalnız görebildiği kişilere bağlı kayıtları görür). `LogService`, komut `logYukle`.
+- Arayüz: İşlem günlüğü açılırken son 30 gün, tarih filtresi genişletilince ve denetim raporunda seçilen aralık sunucudan çekilir (en çok 100.000 kayıt).
 ### Dilim 9a — Kullanıcılar ve yetkiler (sunucuda sınanmadı)
 - `Sql/010_kullanici_yetki.sql`: `yetki_kod`, `rol_yetki` (rol varsayılanları), `kullanici_yetki` (kişiye özel ekle/kaldır), `fn_yetki`/`fn_yetki_tum`. Satır düzeyi güvenlik ve 004–009 yordamlarının rol denetimi etkin yetkiye bağlandı (gövdeler aynı). `sp_ben` etkin yetki listesini döner; `sp_kullanici_liste` (kart eşleşmesi dahil), `sp_kullanici_yaz` (ekle/güncelle/toplu, kendini değiştirme ve son yönetici koruması, günlük), `sp_kullanici_rozet`. Eski `sp_kullanici_kaydet` kaldırıldı.
 - C#: `KimlikService.KullaniciYazAsync/KullaniciRozetAsync`, komutlar `kullaniciYaz`/`kullaniciRozet` (`kullaniciKaydet` kalktı), `Yetki.Kodlar`.

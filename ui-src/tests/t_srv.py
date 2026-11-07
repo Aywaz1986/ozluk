@@ -5,7 +5,7 @@ MOCK='''
  const R=(d)=>setTimeout(()=>window.__f({data:{id:m.id,ok:true,ms:1,data:d}}),5);
  const E=(c,e)=>setTimeout(()=>window.__f({data:{id:m.id,ok:false,code:c,error:e}}),5);
  window.__calls=(window.__calls||[]).concat([m.cmd]);
- if(m.cmd==="loadConn")return R(null);
+ if(m.cmd==="loadConn")return R(window.__saved||null);
  if(m.cmd==="connect")return m.args.server==="bad"?E("baglanti","sunucu yok"):R({version:"15"});
  if(m.cmd==="ben")return R(window.__me||{hesap:"ASELSAN\\\\test",rol:"ik",kayitli:true,aktif:true});
  if(m.cmd==="organizasyonYukle")return R([[1,"Test Birimi",null,0,null,null]]);
@@ -35,6 +35,7 @@ MOCK='''
  if(m.cmd==="kullaniciRozet")return R([{hesap:"ASELSAN\\\\kisi5",rol:"ik",kapsam_org_id:null,aktif:true,ozel:true},{hesap:"ASELSAN\\\\test",rol:"ik",kapsam_org_id:null,aktif:true,ozel:false}]);
  if(m.cmd==="kullaniciListe")return R([{id:1,hesap:"ASELSAN\\\\kisi5",ad:"G",rol:"ik",kapsam_org_id:null,aktif:true,yetkiler:'[{"kod":"export","izin":false}]',kisi_id:5,kisi_adi:"Kişi 5"}]);
  if(m.cmd==="kullaniciYaz"){if(window.__kfail)return E("dogrulama","En az bir etkin, tüm kurum kapsamlı yönetici kalmalıdır.");return R({sayi:m.args.ops.length})}
+ if(m.cmd==="logYukle"){if(window.__lfail)return E("yetki","İşlem günlüğünü görme yetkiniz yok.");window.__lcalls=(window.__lcalls||[]);window.__lcalls.push([m.args.bas,m.args.bit]);return R({satirlar:[[900,"2026-11-05 10:00:00","Erişim","Kart açıldı",5,"ASELSAN\\\\x"],[901,"2026-11-05 11:00:00","Kullanıcı yönetimi","a → ik",null,"ASELSAN\\\\y"]],son:901,bitti:true})}
  if(m.cmd==="personelSurum")return R({sayi:2500,enYuksekRv:5,orgSayi:1,orgHash:window.__oh||7});
  E("komut","bilinmiyor "+m.cmd)}}};})();
 '''
@@ -178,10 +179,7 @@ with sync_playwright() as p:
     # --- kullanıcılar ve yetkiler (Dilim 9a)
     pg.evaluate('__ozlukApp.ctx.access.role="yonetici"')
     print('rozet:',pg.evaluate('__ozlukApp.ctx.kullaniciRozet(__ozlukApp.ctx.repo.get(5))'),'| eslesmeyen:',pg.evaluate('JSON.stringify(__ozlukApp.ctx.kullaniciRozet(__ozlukApp.ctx.repo.get(6)))'))
-    print('kullanici dugmesi (ik icin yok):',pg.evaluate('!!document.getElementById("srvKul")'))
-    pg.evaluate('(()=>{const s=__ozlukApp.ctx.server;s.me={...s.me,rol:"yonetici",kapsam_org_id:null};s._kullaniciDugmesi()})()')
-    print('kullanici dugmesi (yonetici):',pg.evaluate('!!document.getElementById("srvKul")'))
-    pg.click('#srvKul');pg.wait_for_timeout(500)
+    pg.evaluate('(()=>{const s=__ozlukApp.ctx.server;s.me={...s.me,rol:"yonetici",kapsam_org_id:null};s._kullaniciEkrani()})()');pg.wait_for_timeout(500)
     print('liste:',pg.evaluate('[...document.querySelectorAll(".modal-body tbody tr")].map(r=>r.innerText.replace(/\\s+/g," "))'))
     pg.click('[data-d="1"]');pg.wait_for_timeout(300)
     print('oz yetki isaretleri:',pg.evaluate('[...document.querySelectorAll("#uaY [data-y]")].filter(c=>c.checked).map(c=>c.dataset.y).join(",")'))
@@ -198,7 +196,41 @@ with sync_playwright() as p:
     pg.evaluate('window.__kfail=false;document.querySelectorAll(".modal-x").forEach(b=>b.click())')
     pg.evaluate('(()=>{const s=__ozlukApp.ctx.server;s.perms=new Set(["export"]);})()')
     print('ozel yetki seti:',pg.evaluate('JSON.stringify(["export","edit","reveal"].map(p=>__ozlukApp.ctx.access.can(p)))'))
-    pg.evaluate('(()=>{const s=__ozlukApp.ctx.server;s.perms=null;s.me={...s.me,rol:"ik"};document.getElementById("srvKul")?.remove();__ozlukApp.ctx.access.role="duzenleyici"})()')
+    pg.evaluate('(()=>{const s=__ozlukApp.ctx.server;s.perms=null;s.me={...s.me,rol:"ik"};__ozlukApp.ctx.access.role="duzenleyici"})()')
+    # --- sunucu günlüğü (Dilim 9b)
+    pg.evaluate('__ozlukApp.ctx.access.role="yonetici";window.__lcalls=[]')
+    pg.evaluate('__ozlukApp.logs.open()');pg.wait_for_timeout(700)
+    print('gunluk debug:',pg.evaluate('JSON.stringify([document.querySelectorAll(".logroot").length,(document.querySelector(".logroot")||{}).innerHTML?.slice(0,200),(document.body.innerText.match(/Günlük[^\\n]*/)||["-"])[0]])'))
+    print('gunluk satirlari:',pg.evaluate('[...document.querySelectorAll(".logroot tbody tr")].map(r=>r.innerText.replace(/\\s+/g," "))'),'| cagri:',pg.evaluate('JSON.stringify(window.__lcalls)'))
+    pg.evaluate('(()=>{const e=document.querySelector("[data-f=from]");e.value="2025-01-01";e.dispatchEvent(new Event("change",{bubbles:true}))})()');pg.wait_for_timeout(700)
+    print('aralik genisleyince cagri:',pg.evaluate('JSON.stringify(window.__lcalls)'))
+    pg.evaluate('document.querySelectorAll(".modal-x").forEach(b=>b.click());window.__lfail=true')
+    pg.evaluate('__ozlukApp.logs.open()');pg.wait_for_timeout(600)
+    print('yetkisiz: modal acilmadi:',pg.evaluate('!document.querySelector(".logroot")'),'| toast:',pg.evaluate('document.body.innerText.includes("görme yetkiniz yok")'))
+    pg.evaluate('window.__lfail=false;__ozlukApp.ctx.access.role="duzenleyici"')
+    # --- ayar sekmeleri (Dilim 9c)
+    pg.evaluate('(()=>{const s=__ozlukApp.ctx.server;s.me={...s.me,rol:"yonetici",kapsam_org_id:null};__ozlukApp.ctx.access.role="yonetici";window.__posted=[]})()')
+    pg.evaluate('__ozlukApp.ctx.access.apply()')
+    pg.evaluate('__ozlukApp.fonts.open()');pg.wait_for_timeout(500)
+    print('sekmeler (gorunen):',pg.evaluate('[...document.querySelectorAll(".stabbtn")].filter(b=>b.offsetParent).map(b=>b.dataset.st).join(",")'))
+    pg.evaluate('document.querySelector(".stabbtn[data-st=guv]").click()');pg.wait_for_timeout(300)
+    print('guv: PIN bolumu gizli:',pg.evaluate('!document.querySelector("[data-p=guv] .encbox").offsetParent'),'| kopya gizli:',pg.evaluate('[...document.querySelectorAll("[data-p=guv] section[data-local]")].every(x=>!x.offsetParent)'),'| maske kutusu gorunur:',pg.evaluate('!!document.getElementById("maskOn").offsetParent'),'| kullanici dugmesi gorunur:',pg.evaluate('!!document.querySelector("[data-a=srv-users]").offsetParent'))
+    pg.evaluate('document.querySelector("[data-a=srv-users]").click()');pg.wait_for_timeout(600)
+    print('kullanici ekrani acildi:',pg.evaluate('document.body.innerText.includes("Kullanıcılar ve yetkiler")&&!!document.querySelector("[data-d]")'))
+    pg.evaluate('document.querySelectorAll(".modal-x").forEach(b=>b.click())')
+    pg.evaluate('__ozlukApp.fonts.open()');pg.wait_for_timeout(400)
+    pg.evaluate('document.querySelector(".stabbtn[data-st=talep]").click()');pg.wait_for_timeout(300)
+    print('talep sablon sekmesi gorunur:',pg.evaluate('!!document.getElementById("btKY").offsetParent'))
+    pg.evaluate('(()=>{__ozlukApp.ctx.requests.setAyar({gun:11})})()');pg.wait_for_timeout(700)
+    print('talep ayari sunucuya:',pg.evaluate('JSON.stringify(window.__posted.filter(m=>m.cmd==="ayarYaz").map(m=>[m.args.anahtar,m.args.kisisel]))'))
+    pg.evaluate('document.querySelectorAll(".modal-x").forEach(b=>b.click());__ozlukApp.ctx.access.role="duzenleyici"')
+    # --- durum paneli (Dilim 9d)
+    pg.evaluate('(()=>{const s=__ozlukApp.ctx.server;s.args={server:"SRV01,1433",database:"SST_Ozluk"};s.me={...s.me,rol:"ik"};s._bar()})()')
+    print('panel (duzenleyici) sunucu/veritabani gizli:',pg.evaluate('!document.getElementById("srvBar").innerText.includes("SRV01")&&!document.getElementById("srvBar").innerText.includes("SST_Ozluk")'),'| kullanici/rol var:',pg.evaluate('/Rol/.test(document.getElementById("srvBar").innerText)'),'| kullanici butonu yok:',pg.evaluate('!document.getElementById("srvKul")'))
+    pg.evaluate('(()=>{const s=__ozlukApp.ctx.server;s.me={...s.me,rol:"yonetici"};s._bar()})()')
+    print('panel (yonetici) sunucu/veritabani gorunur:',pg.evaluate('document.getElementById("srvBar").innerText.includes("SRV01,1433")&&document.getElementById("srvBar").innerText.includes("SST_Ozluk")'),'| boyut:',pg.evaluate('JSON.stringify([document.getElementById("srvBar").offsetWidth,document.getElementById("srvBar").offsetHeight])'))
+    pg.click('#srvCol');print('kucultme:',pg.evaluate('document.getElementById("srvBar").classList.contains("kucuk")'),'| buyut:',pg.evaluate('(()=>{document.getElementById("srvCol").click();return !document.getElementById("srvBar").classList.contains("kucuk")})()'))
+    pg.evaluate('(()=>{const s=__ozlukApp.ctx.server;s.me={...s.me,rol:"ik"};s._bar()})()')
     # --- otomatik yenileme: başkası organizasyonu değiştirdi
     pg.wait_for_timeout(21000)   # kendi yazımlarımızın izi tazelensin, ilk tur geçsin
     pg.evaluate('window.__oh=99;window.__posted=[]')
@@ -210,4 +242,11 @@ with sync_playwright() as p:
     pg.evaluate('document.getElementById("mw").remove()')
     pg.wait_for_timeout(22000)
     print('pencere kapaninca yeniler:',pg.evaluate('window.__posted.filter(m=>m.cmd==="personelGecmis").length>0'))
+    # --- otomatik bağlanma (kayıtlı bağlantı)
+    for srv,ad in (('toka03,1','basarili'),('bad','hatali')):
+        p2=b.new_page(viewport={'width':1200,'height':800});e2=[];p2.on('pageerror',lambda e:e2.append(str(e)[:200]))
+        p2.add_init_script("window.__saved={Server:'%s',Database:'SST_Ozluk',WindowsAuth:true,Trust:true}"%srv);p2.add_init_script(MOCK)
+        p2.goto('file:///tmp/idx.html');p2.wait_for_timeout(2500)
+        print('oto',ad,'| pencere acik:',p2.evaluate('!!document.getElementById("srvOv")'),'| kart yesil:',p2.evaluate('!!document.getElementById("srvBar")&&getComputedStyle(document.getElementById("srvBar")).backgroundColor'),'| kayit:',p2.evaluate('document.getElementById("srvN")?.textContent'),'| hata:',p2.evaluate('document.getElementById("srvE")?.textContent||""')[:70],'| connect args:',p2.evaluate('JSON.stringify(window.__posted?.filter(m=>m.cmd==="connect").map(m=>[m.args.server,m.args.useSaved]))'),e2)
+        p2.close()
     print('errs',errs)

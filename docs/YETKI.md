@@ -55,7 +55,8 @@ Ekran: alt çubuktaki **Kullanıcılar** düğmesi (yalnızca kapsamı olmayan y
 | `admin` | Evet | ortak ayar yazma |
 | `reveal` | Kısmen | belge içeriği ve bilgi talebi yanıtı sunucuda; hassas alan maskesi yalnızca arayüz |
 | `import`, `bulk` | Dolaylı | arayüz düğmesi; kayıt yazma `edit`'e bağlı |
-| `export`, `exportSensitive`, `bulkout`, `album`, `log`, `backup` | Hayır | yalnızca arayüz |
+| `log` | Evet | sunucu günlüğünü okuma (kapsamlı kullanıcı yalnızca görebildiği kişilerin kayıtlarını görür) |
+| `export`, `exportSensitive`, `bulkout`, `album`, `backup` | Hayır | yalnızca arayüz |
 
 Kapsam kuralı değişmez: `org` yetkisi verilse bile kapsamı olan kullanıcıda çalışmaz.
 Kural: kullanıcı kendi hesabını değiştiremez; son etkin tüm-kurum yöneticisi kaldırılamaz.

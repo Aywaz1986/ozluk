@@ -138,7 +138,7 @@ ${(() => { const a = this.c.requests.ayar(), ta = (id, v, r) => `<textarea id="$
         <div class="mt-1"><button class="btn btn-sm" data-a="bt-hat-reset" type="button">Hatırlatma şablonunu varsayılana döndür</button></div>
         <b>İmza</b>${ta("btIm", a.imza, 2)}</section></div>`; })()}
       ${P("guv", "admin")}<section><h4 class="sec ft-baslik">Hassas veri</h4><label class="opt" data-need="admin"><input type="checkbox" id="maskOn" ${mask.enabled ? "checked" : ""}> Hassas alanları maskele (TC kimlik, sağlık, adres, pasaport, klerans…). Gösterme ve kart açma işlemleri günlüğe yazılır.</label>
-        <div class="mt-3 encbox" data-need="admin"><b>Kullanıcı rolleri ve PIN</b>
+        <div class="mt-3 encbox" data-need="admin" data-local="1"><b>Kullanıcı rolleri ve PIN</b>
           <p class="muted sm">PIN tanımlanınca araç her açılışta rol ve PIN ister; ${RULES.kilitDk} dakika işlem yapılmazsa otomatik kilitlenir. İlk olarak Yönetici PIN’i belirlenir. Rol yetkileri arayüz düzeyindedir; dosyanın kendisini korumak için veritabanı şifrelemesini de açın.</p>
           ${Object.keys(ROLES).map((r) => {
         const on = !!this.c.access.cfg[r], can = on || this.c.access.configured || r === "yonetici";
@@ -146,7 +146,8 @@ ${(() => { const a = this.c.requests.ayar(), ta = (id, v, r) => `<textarea id="$
       }).join("")}
           <div class="setrow"><div><b>Güvenlik sorusu</b> ${this.c.access.hasQuestion ? '<span class="tag t-ok">tanımlı</span>' : '<span class="tag">tanımsız</span>'}<div class="muted sm">Giriş ekranında “Şifremi unuttum”: soru doğru cevaplanırsa yeni PIN belirlenebilir. Soru ve cevap özeti veritabanında (ozluk.db) saklanır.</div></div><div class="flex gap-2"><button class="btn btn-sm" data-a="sq-set" ${this.c.access.cfg.yonetici ? "" : "disabled"} type="button">${this.c.access.hasQuestion ? "Değiştir" : "Soru belirle"}</button>${this.c.access.hasQuestion ? '<button class="btn btn-sm" data-a="sq-del" type="button">Kaldır</button>' : ""}</div></div>
         </div></section>
-      <section class="mt-4" data-need="admin"><h4 class="sec ft-baslik">Kullanıcı kopyaları</h4><p class="muted sm">Kullanıcılara verilecek tek dosyalık kopyalar. Her kopyanın <b>kendi kimliği, kapsamı</b> (belirli birimler ve/veya durum grupları) ve <b>sürüm kuralı</b> vardır; hepsi bu veritabanındaki kayıt defterinden yönetilir. Kopya masaüstünde kendi sekmesinde açılır ve yalnızca ortak veritabanı klasörüne bağlanır. <b>Hangi işlevlerin açık olacağını</b> (silme, içe/dışa aktarma, toplu düzenleme, hassas alan, günlük vb.) her kopya için siz seçersiniz; yedek, ayarlar ve rol/PIN hiçbir kopyada yoktur. Kısıtlar arayüz düzeyindedir; gerçek koruma için klasör izinlerini de ayarlayın.</p>
+      <section class="mt-4 srvonly" data-need="admin"><h4 class="sec ft-baslik">Kullanıcılar ve yetkiler (SQL Server)</h4><p class="muted sm">Uygulamaya girebilen kişiler, rolleri, kapsamları ve kişiye özel yetkiler sunucuda tutulur. Bağlantı izni AD grubundan gelir; kişinin rolü ve kapsamı burada tanımlanır. Yalnızca kapsamı olmayan yönetici düzenleyebilir.</p><button class="btn btn-sm btn-primary" data-a="srv-users" type="button">Kullanıcılar ve yetkiler…</button></section>
+      <section class="mt-4" data-need="admin" data-local="1"><h4 class="sec ft-baslik">Kullanıcı kopyaları</h4><p class="muted sm">Kullanıcılara verilecek tek dosyalık kopyalar. Her kopyanın <b>kendi kimliği, kapsamı</b> (belirli birimler ve/veya durum grupları) ve <b>sürüm kuralı</b> vardır; hepsi bu veritabanındaki kayıt defterinden yönetilir. Kopya masaüstünde kendi sekmesinde açılır ve yalnızca ortak veritabanı klasörüne bağlanır. <b>Hangi işlevlerin açık olacağını</b> (silme, içe/dışa aktarma, toplu düzenleme, hassas alan, günlük vb.) her kopya için siz seçersiniz; yedek, ayarlar ve rol/PIN hiçbir kopyada yoktur. Kısıtlar arayüz düzeyindedir; gerçek koruma için klasör izinlerini de ayarlayın.</p>
         <div class="mt-1"><button class="btn btn-sm btn-primary" data-a="ucopy" type="button">Kopyaları yönet…</button> <span class="muted sm">${this.c.copies.read().length} kopya tanımlı · Sürüm: ${esc(APP_BUILD)}</span></div></section></div>
       ${P("sg", "admin")}<div id="sgHost"></div></div>
       ${P("belge", "admin")}<div id="bgHost"></div></div>
@@ -412,6 +413,9 @@ ${(() => { const a = this.c.requests.ayar(), ta = (id, v, r) => `<textarea id="$
           toast(e.message, "err");
         }
         if (this.m?.el?.isConnected) this.render();
+      } else if (a === "srv-users") {
+        if (this.c.server?._kullaniciEkrani && this.c.server.me?.rol === "yonetici" && this.c.server.me.kapsam_org_id == null) this.c.server._kullaniciEkrani();
+        else toast("Kullanıcı yönetimi için tüm kurum kapsamlı yönetici olmalısınız", "warn");
       } else if (a.startsWith("role-")) {
         try {
           const [k, r] = a.split(":");
