@@ -39,6 +39,7 @@ Ayrıntı: [`docs/PLAN.md`](docs/PLAN.md). Değişiklik geçmişi: [`CHANGELOG.m
 | 9d | Durum paneli: sol altta kare bilgi kartı (bağlanınca yeşil), açılışta otomatik bağlanma, sunucu/veritabanı yalnızca yönetici | kodlandı, yalnız arayüz |
 | 9c | Ayar sekmeleri sunucu moduna uyarlandı (talep şablonu, kullanıcılar ve güvenlik; veri koruma kapalı) | kodlandı, yalnız arayüz (docs/test-dilim-9c.md) |
 | 10 | `ozluk.db` taşıma araçları (temizlik, doğrulama, docs/TASIMA.md) | kodlandı, sınama bekliyor |
+| 12 | Kod sağlığı turu (ölü kod, mimari testler); birleştirme ve kullanıcı sınamalarından sonra, canlıdan önce | hazırlık belgeli (docs/KOD-SAGLIGI.md), çalıştırılmadı |
 | 11 | Ekler: belge değişimi otomatik yenileme, asgari sürüm ekranı, gitleaks | kodlandı, sunucuda sınanmadı (docs/test-dilim-11.md) |
 
 Dilim içerikleri, bitiş ölçütleri ve modül eşleşmesi: [`docs/DILIMLER.md`](docs/DILIMLER.md).

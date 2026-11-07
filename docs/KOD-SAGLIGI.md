@@ -1,0 +1,34 @@
+# Dilim 12 — Kod sağlığı (HAZIRLIK; çalıştırma sırası sona bırakıldı)
+
+**Karar (7.11.2026):** Bu dilim şimdi uygulanmaz. Sıra: tüm PR'lar birleşir → kullanıcı sınamaları biter → taşıma/pilot hazırlığı → **bu dilim (kod sağlığı turu)** → komple fonksiyon testi → canlıya alma. Araçlar önce yalnızca RAPOR üretir; derlemeyi bozmaz.
+
+## Kapsam
+| Alan | Araç | Ne arar | Not |
+|---|---|---|---|
+| C# | Roslyn çözümleyicileri (`IDE0051/0052/0059`, `CS0169`, `CA*`) | kullanılmayan özel üye/alan/değişken (ölü kod) | `EnforceCodeStyleInBuild` açılır; Dilim 11'de güvenlik çözümleyicileri zaten açık (CA2100: 16 uyarı, hepsi sütun beyaz listesi nedeniyle yanlış alarm; `.editorconfig` ile bastırılacak) |
+| C# | SonarAnalyzer.CSharp (NuGet) | hata kokusu, güvenlik, karmaşıklık | sunucu gerekmez |
+| C# mimari | NetArchTest.Rules (xUnit) | katman kuralları | örnek kurallar aşağıda |
+| C# | coverlet | testlerin hiç dokunmadığı kod | ölü kod adayı listesi |
+| Arayüz | ESLint (`no-unused-vars`, `no-undef`), jscpd | kullanılmayan işlev, tanımsız ad, kopya kod | `ui-src/app/*.js` birleşik tek betik; global listesi gerekir |
+| SQL | SQLFluff (tsql) | biçim ve yaygın hatalar | sunucu sınaması yerine geçmez |
+| Bağımlılık | Dependabot (+ `dotnet list package --vulnerable`) | eski/açıklı paket | özel depoda ücretsiz |
+| Gizli bilgi | gitleaks | — | Dilim 11'de kuruldu |
+
+## Önerilen mimari kuralları (NetArchTest)
+1. `Bridge.Commands` doğrudan `SqlCommand` kullanmaz; yalnızca `Services` kullanır.
+2. Kayıtlı her köprü komutu `docs/ARAYUZ.md` tablosunda geçer.
+3. Hiçbir SQL betiği tablolara doğrudan `GRANT SELECT/INSERT/UPDATE/DELETE` vermez (RLS'li `personeller` hariç, belgelenmiş).
+4. Her `sp_*` yordamı `GRANT EXECUTE ... TO ozluk_kullanici` alır; `WITH EXECUTE AS OWNER` varsa ilk satırlarda yetki denetimi bulunur.
+5. Uygulanmış numaralı betik değiştirilmez (betik özetleri sabit tutulur).
+6. `Security` ad alanı `Services`/`Bridge`'e bağımlı olmaz.
+
+## Çalıştırma adımları (zamanı gelince)
+1. Yeni dal `dilim-12-kod-sagligi`; araçlar yalnız rapor modunda eklenir (`continue-on-error`).
+2. İlk rapor: ölü kod adayları, ESLint bulguları, kapsam yüzdesi → `docs/kod-sagligi-rapor.md`.
+3. Bulgular birlikte ayıklanır: ölü kod silinir, yanlış alarm `.editorconfig`/`.eslintrc` ile bastırılır.
+4. Mimari kuralları xUnit testi olarak kalıcı eklenir (bunlar baştan kırmızı olabilir, düzeltme sonrası zorunlu).
+5. Rapor modu kaldırılır; yeni uyarı derlemeyi kırar.
+6. Her silme sonrası tam test: C# testleri, Playwright mock testi, kullanıcı sınama listesinden duman turu.
+
+## Tam fonksiyon testi (bu dilimden sonra)
+Tüm sınama listeleri (`docs/test-dilim-*.md`) yeni exe ile baştan, iki bilgisayar ve üç rolle (yönetici / düzenleyici / görüntüleyici, biri kapsamlı) yürütülür; sonra pilot ve canlıya geçiş (`docs/TASIMA.md`).
