@@ -7,6 +7,7 @@ Biçim: dilim bazlı, en yeni üstte. Sürüm numarası `0.1.<Actions çalışma
 ### Dilim 9d — Durum paneli (yalnız arayüz)
 - Sol alttaki hap biçimli sunucu çubuğu kare bilgi kartı oldu: bağlantı noktası, sürüm, sunucu, veritabanı, kullanıcı, rol, kapsam adı, kayıt sayısı, Yenile; "–" ile küçülür (tercih tarayıcıda hatırlanır).
 - Sunucu adı ve veritabanı hassas bilgi sayılır: yalnızca yönetici görür, diğerleri "gizli" görür; üst çubuktaki bağlantı adı da diğerlerinde yalnızca "SQL Server".
+- Otomatik bağlanma: kayıtlı bağlantı varsa açılışta bağlantı penceresi gösterilmez; sol alttaki kart "Bağlanılıyor…" (kahverengi) ile başlar, veri okunurken adım adım ilerler, bağlanınca yeşile döner. Bağlanamazsa pencere hata iletisiyle açılır. İlk bağlanışta "Hatırla" varsayılan işaretli. Yönetici kartta "Bağlantıyı değiştir" düğmesini görür (pencerede Vazgeç var).
 - "Kullanıcılar" düğmesi çubuktan kaldırıldı; Ayarlar > Kullanıcılar ve güvenlik içinde.
 ### Dilim 9c — Ayar sekmeleri (yalnız arayüz)
 - Ayarlar > Bilgi talebi şablonu sunucu modunda açıldı (ayar `bilgi_talebi` zaten ortak ayar olarak sunucuya yazılır; yalnız `admin` yetkisi).

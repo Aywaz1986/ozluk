@@ -5,7 +5,7 @@ MOCK='''
  const R=(d)=>setTimeout(()=>window.__f({data:{id:m.id,ok:true,ms:1,data:d}}),5);
  const E=(c,e)=>setTimeout(()=>window.__f({data:{id:m.id,ok:false,code:c,error:e}}),5);
  window.__calls=(window.__calls||[]).concat([m.cmd]);
- if(m.cmd==="loadConn")return R(null);
+ if(m.cmd==="loadConn")return R(window.__saved||null);
  if(m.cmd==="connect")return m.args.server==="bad"?E("baglanti","sunucu yok"):R({version:"15"});
  if(m.cmd==="ben")return R(window.__me||{hesap:"ASELSAN\\\\test",rol:"ik",kayitli:true,aktif:true});
  if(m.cmd==="organizasyonYukle")return R([[1,"Test Birimi",null,0,null,null]]);
@@ -242,4 +242,11 @@ with sync_playwright() as p:
     pg.evaluate('document.getElementById("mw").remove()')
     pg.wait_for_timeout(22000)
     print('pencere kapaninca yeniler:',pg.evaluate('window.__posted.filter(m=>m.cmd==="personelGecmis").length>0'))
+    # --- otomatik bağlanma (kayıtlı bağlantı)
+    for srv,ad in (('toka03,1','basarili'),('bad','hatali')):
+        p2=b.new_page(viewport={'width':1200,'height':800});e2=[];p2.on('pageerror',lambda e:e2.append(str(e)[:200]))
+        p2.add_init_script("window.__saved={Server:'%s',Database:'SST_Ozluk',WindowsAuth:true,Trust:true}"%srv);p2.add_init_script(MOCK)
+        p2.goto('file:///tmp/idx.html');p2.wait_for_timeout(2500)
+        print('oto',ad,'| pencere acik:',p2.evaluate('!!document.getElementById("srvOv")'),'| kart yesil:',p2.evaluate('!!document.getElementById("srvBar")&&getComputedStyle(document.getElementById("srvBar")).backgroundColor'),'| kayit:',p2.evaluate('document.getElementById("srvN")?.textContent'),'| hata:',p2.evaluate('document.getElementById("srvE")?.textContent||""')[:70],'| connect args:',p2.evaluate('JSON.stringify(window.__posted?.filter(m=>m.cmd==="connect").map(m=>[m.args.server,m.args.useSaved]))'),e2)
+        p2.close()
     print('errs',errs)
