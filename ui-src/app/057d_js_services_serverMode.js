@@ -590,7 +590,7 @@
 #srvBar b{color:#5eead4}#srvBar button{background:#334155;color:#fff;border:0;border-radius:999px;padding:2px 10px;cursor:pointer;font-size:12px}
 #srvBar.yeni button{background:#f59e0b;color:#111}
 #srvBar.bekle{background:#92400e}
-body.srv #banner,body.srv #b_connect,body.srv #b_backups,body.srv #pill,body.srv .stabbtn[data-st=guv],body.srv .stabbtn[data-st=talep],body.srv .stabbtn[data-st=veri]{display:none!important}
+body.srv #banner,body.srv #b_connect,body.srv #b_backups,body.srv #pill,body.srv .stabbtn[data-st=veri],body.srv [data-local]{display:none!important}body:not(.srv) .srvonly{display:none!important}
 </style>`);
     }
     async open(mesaj = "") {

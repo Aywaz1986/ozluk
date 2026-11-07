@@ -4,6 +4,10 @@ Biçim: dilim bazlı, en yeni üstte. Sürüm numarası `0.1.<Actions çalışma
 
 ## [Yayınlanmadı]
 - `docs/YETKI.md`: rol ve kapsam belgesi eklendi.
+### Dilim 9c — Ayar sekmeleri (yalnız arayüz)
+- Ayarlar > Bilgi talebi şablonu sunucu modunda açıldı (ayar `bilgi_talebi` zaten ortak ayar olarak sunucuya yazılır; yalnız `admin` yetkisi).
+- Ayarlar > Güvenlik: PIN/rol/güvenlik sorusu ve kullanıcı kopyaları bölümleri gizlendi; maske anahtarı kaldı; "Kullanıcılar ve yetkiler" düğmesi eklendi.
+- Ayarlar > Veri koruma kapalı kalır: yedekleme, şifreleme ve dosya boyutu SQL Server/DBA tarafındadır (TLS + yetki kararı).
 ### Dilim 9b — Sunucu günlüğü (sunucuda sınanmadı)
 - `Sql/013_log_oku.sql`: `sp_log_liste` (etkin `log` yetkisi; tüm kurum kullanıcısı hepsini, kapsamlı kullanıcı yalnız görebildiği kişilere bağlı kayıtları görür). `LogService`, komut `logYukle`.
 - Arayüz: İşlem günlüğü açılırken son 30 gün, tarih filtresi genişletilince ve denetim raporunda seçilen aralık sunucudan çekilir (en çok 100.000 kayıt).
