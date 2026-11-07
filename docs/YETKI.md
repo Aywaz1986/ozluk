@@ -42,10 +42,11 @@ FROM dbo.kullanicilar k LEFT JOIN dbo.organizasyon o ON o.id = k.kapsam_org_id;
 | Ortak ayarlar (kurallar, durum grupları vb.) | ✔ | ✘ | ✘ |
 | Kullanıcı ve kapsam yönetimi | ✔ | ✘ | ✘ |
 | Organizasyon, özel alan, belge türü değiştirme | ✔ yalnızca kapsamı NULL (tüm kurum) | ✘ | ✘ |
+| Asgari uygulama sürümü (Ayarlar > Kullanıcılar ve güvenlik; Dilim 11) | ✔ (çalışan sürümden büyük olamaz) | ✘ | ✘ |
 
 ## Kişiye özel yetki (Dilim 9a)
 Rol tablosu **varsayılan**dır (`dbo.rol_yetki`, 13 yetki kodu: `dbo.yetki_kod`). Yönetici bir kişi için tek tek yetki **ekleyebilir veya kaldırabilir** (`dbo.kullanici_yetki`, izin 1/0). Etkin yetki = kişiye özel kayıt varsa o, yoksa rolün varsayılanı (`fn_yetki`).
-Ekran: alt çubuktaki **Kullanıcılar** düğmesi (yalnızca kapsamı olmayan yönetici). Kullanıcı yönetimi yetkisi rolden gelir, kişiye özel değiştirilemez.
+Ekran: **Ayarlar > Kullanıcılar ve güvenlik > Kullanıcılar ve yetkiler…** (yalnızca kapsamı olmayan yönetici; 9d'de alt çubuktan buraya taşındı). Kullanıcı yönetimi yetkisi rolden gelir, kişiye özel değiştirilemez.
 
 | Yetki kodu | Sunucuda zorunlu mu? | Nerede |
 |---|---|---|
@@ -61,6 +62,9 @@ Ekran: alt çubuktaki **Kullanıcılar** düğmesi (yalnızca kapsamı olmayan y
 Kapsam kuralı değişmez: `org` yetkisi verilse bile kapsamı olan kullanıcıda çalışmaz.
 Kural: kullanıcı kendi hesabını değiştiremez; son etkin tüm-kurum yöneticisi kaldırılamaz.
 Kartta rozet: kartın "Kullanıcı adı" alanı bir kullanıcının hesap adıyla (`ALAN\ad` → `ad`, büyük/küçük harf ve ı/İ fark etmez) eşleşirse ad yanında `(DÜZENLEYİCİ)` görünür.
+
+## Bağlantı izni ve kimlik
+Bağlantı izni `NT AUTHORITY\Authenticated Users` girişinden gelir (AD güvenlik grubu planı 7.11.2026'da iptal edildi). Bu yüzden sunucuya bağlanabilmek yetki değildir: `dbo.kullanicilar`'da kaydı olmayan veya pasif kişi hiçbir satır, belge veya ayar göremez.
 
 ## Bilinen sınır
 Hassas alanların gizlenmesi şu an yalnızca arayüzdedir. Sunucu, kapsamdaki satırların tüm sütunlarını programa gönderir. Sütun düzeyinde sunucu gizlemesi yoktur (ileri bir dilimde eklenebilir).

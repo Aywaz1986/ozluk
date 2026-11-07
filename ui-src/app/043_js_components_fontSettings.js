@@ -147,6 +147,7 @@ ${(() => { const a = this.c.requests.ayar(), ta = (id, v, r) => `<textarea id="$
           <div class="setrow"><div><b>Güvenlik sorusu</b> ${this.c.access.hasQuestion ? '<span class="tag t-ok">tanımlı</span>' : '<span class="tag">tanımsız</span>'}<div class="muted sm">Giriş ekranında “Şifremi unuttum”: soru doğru cevaplanırsa yeni PIN belirlenebilir. Soru ve cevap özeti veritabanında (ozluk.db) saklanır.</div></div><div class="flex gap-2"><button class="btn btn-sm" data-a="sq-set" ${this.c.access.cfg.yonetici ? "" : "disabled"} type="button">${this.c.access.hasQuestion ? "Değiştir" : "Soru belirle"}</button>${this.c.access.hasQuestion ? '<button class="btn btn-sm" data-a="sq-del" type="button">Kaldır</button>' : ""}</div></div>
         </div></section>
       <section class="mt-4 srvonly" data-need="admin"><h4 class="sec ft-baslik">Kullanıcılar ve yetkiler (SQL Server)</h4><p class="muted sm">Uygulamaya girebilen kişiler, rolleri, kapsamları ve kişiye özel yetkiler sunucuda tutulur. Bağlantı izni AD grubundan gelir; kişinin rolü ve kapsamı burada tanımlanır. Yalnızca kapsamı olmayan yönetici düzenleyebilir.</p><button class="btn btn-sm btn-primary" data-a="srv-users" type="button">Kullanıcılar ve yetkiler…</button></section>
+      <section class="mt-4 srvonly" data-need="admin"><h4 class="sec ft-baslik">Asgari uygulama sürümü (SQL Server)</h4><p class="muted sm">Bu sürümden eski exe sunucuya bağlanamaz. Yeni sürümü dağıttıktan sonra eskilerin kapanması için yükseltin.</p><button class="btn btn-sm" data-a="srv-asgari" type="button">Asgari sürümü görüntüle / değiştir…</button></section>
       <section class="mt-4" data-need="admin" data-local="1"><h4 class="sec ft-baslik">Kullanıcı kopyaları</h4><p class="muted sm">Kullanıcılara verilecek tek dosyalık kopyalar. Her kopyanın <b>kendi kimliği, kapsamı</b> (belirli birimler ve/veya durum grupları) ve <b>sürüm kuralı</b> vardır; hepsi bu veritabanındaki kayıt defterinden yönetilir. Kopya masaüstünde kendi sekmesinde açılır ve yalnızca ortak veritabanı klasörüne bağlanır. <b>Hangi işlevlerin açık olacağını</b> (silme, içe/dışa aktarma, toplu düzenleme, hassas alan, günlük vb.) her kopya için siz seçersiniz; yedek, ayarlar ve rol/PIN hiçbir kopyada yoktur. Kısıtlar arayüz düzeyindedir; gerçek koruma için klasör izinlerini de ayarlayın.</p>
         <div class="mt-1"><button class="btn btn-sm btn-primary" data-a="ucopy" type="button">Kopyaları yönet…</button> <span class="muted sm">${this.c.copies.read().length} kopya tanımlı · Sürüm: ${esc(APP_BUILD)}</span></div></section></div>
       ${P("sg", "admin")}<div id="sgHost"></div></div>
@@ -416,6 +417,9 @@ ${(() => { const a = this.c.requests.ayar(), ta = (id, v, r) => `<textarea id="$
       } else if (a === "srv-users") {
         if (this.c.server?._kullaniciEkrani && this.c.server.me?.rol === "yonetici" && this.c.server.me.kapsam_org_id == null) this.c.server._kullaniciEkrani();
         else toast("Kullanıcı yönetimi için tüm kurum kapsamlı yönetici olmalısınız", "warn");
+      } else if (a === "srv-asgari") {
+        if (this.c.server?._asgariEkrani && this.c.server.me?.rol === "yonetici") this.c.server._asgariEkrani();
+        else toast("Yalnızca yönetici değiştirebilir", "warn");
       } else if (a.startsWith("role-")) {
         try {
           const [k, r] = a.split(":");

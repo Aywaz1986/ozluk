@@ -36,7 +36,9 @@ MOCK='''
  if(m.cmd==="kullaniciListe")return R([{id:1,hesap:"ASELSAN\\\\kisi5",ad:"G",rol:"ik",kapsam_org_id:null,aktif:true,yetkiler:'[{"kod":"export","izin":false}]',kisi_id:5,kisi_adi:"Kişi 5"}]);
  if(m.cmd==="kullaniciYaz"){if(window.__kfail)return E("dogrulama","En az bir etkin, tüm kurum kapsamlı yönetici kalmalıdır.");return R({sayi:m.args.ops.length})}
  if(m.cmd==="logYukle"){if(window.__lfail)return E("yetki","İşlem günlüğünü görme yetkiniz yok.");window.__lcalls=(window.__lcalls||[]);window.__lcalls.push([m.args.bas,m.args.bit]);return R({satirlar:[[900,"2026-11-05 10:00:00","Erişim","Kart açıldı",5,"ASELSAN\\\\x"],[901,"2026-11-05 11:00:00","Kullanıcı yönetimi","a → ik",null,"ASELSAN\\\\y"]],son:901,bitti:true})}
- if(m.cmd==="personelSurum")return R({sayi:2500,enYuksekRv:5,orgSayi:1,orgHash:window.__oh||7});
+ if(m.cmd==="personelSurum")return R({sayi:2500,enYuksekRv:5,orgSayi:1,orgHash:window.__oh||7,belgeSayi:3,belgeHash:window.__bh||11});
+ if(m.cmd==="asgariSurumOku")return R({asgari:"0.1.5",uygulama:"0.1.30",sema:14});
+ if(m.cmd==="asgariSurumAyarla"){window.__asg=m.args.surum;if(window.__asgfail)return E("dogrulama","Asgari sürüm çalışan sürümden (0.1.30) büyük olamaz; kendinizi kilitlersiniz.");return R(true)}
  E("komut","bilinmiyor "+m.cmd)}}};})();
 '''
 with sync_playwright() as p:
@@ -242,6 +244,16 @@ with sync_playwright() as p:
     pg.evaluate('document.getElementById("mw").remove()')
     pg.wait_for_timeout(22000)
     print('pencere kapaninca yeniler:',pg.evaluate('window.__posted.filter(m=>m.cmd==="personelGecmis").length>0'))
+    # --- belge değişimi parmak izi: başkası belge eklerse otomatik yenilenir
+    pg.evaluate('window.__bh=77;window.__posted=[]');pg.wait_for_timeout(22000)
+    print('belge degisimi yeniler:',pg.evaluate('window.__posted.filter(m=>m.cmd==="belgeMeta").length>0'))
+    # --- asgari sürüm ekranı
+    pg.evaluate('__ozlukApp.ctx.access.role="yonetici";__ozlukApp.ctx.server._asgariEkrani()');pg.wait_for_selector('#agS',timeout=5000)
+    print('asgari alan degeri:',pg.evaluate('document.getElementById("agS").value'))
+    pg.fill('#agS','abc');pg.click('.modal-wrap [data-ok]');pg.wait_for_timeout(300)
+    print('gecersiz biçim gonderilmedi:',pg.evaluate('window.__asg===undefined'))
+    pg.fill('#agS','0.1.20');pg.click('.modal-wrap [data-ok]');pg.wait_for_timeout(500)
+    print('kaydedildi:',pg.evaluate('window.__asg'),'| modal kapandi:',pg.evaluate('!document.getElementById("agS")'))
     # --- otomatik bağlanma (kayıtlı bağlantı)
     for srv,ad in (('toka03,1','basarili'),('bad','hatali')):
         p2=b.new_page(viewport={'width':1200,'height':800});e2=[];p2.on('pageerror',lambda e:e2.append(str(e)[:200]))

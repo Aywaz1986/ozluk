@@ -118,7 +118,12 @@ public class PersonelService
                 "FROM dbo.personeller", cn);
             await using var r = await cmd.ExecuteReaderAsync();
             await r.ReadAsync();
-            return new { sayi = r.GetInt32(0), enYuksekRv = r.GetInt64(1), orgSayi = r.GetInt32(2), orgHash = r.GetInt32(3), alanHash = r.GetInt32(4) };
+            var (sayi, rv, orgSayi, orgHash, alanHash) = (r.GetInt32(0), r.GetInt64(1), r.GetInt32(2), r.GetInt32(3), r.GetInt32(4));
+            await r.DisposeAsync();
+            await using var bc = new SqlCommand("dbo.sp_belge_imza", cn) { CommandType = System.Data.CommandType.StoredProcedure };
+            await using var br = await bc.ExecuteReaderAsync();
+            await br.ReadAsync();
+            return new { sayi, enYuksekRv = rv, orgSayi, orgHash, alanHash, belgeSayi = br.GetInt32(0), belgeHash = br.GetInt32(1) };
         }
         catch (SqlException e) when (KimlikService.Cevir(e) is { } oe) { throw oe; }
     }

@@ -8,16 +8,18 @@ Proje: Özlük personel uygulamasının SQL Server'a doğrudan bağlanan tek dos
 - Sohbette kısa yaz. Uzun açıklama `docs/` içine gider.
 - Her dilimi tek seferde bitir: yaz → dalda commit → `gh run watch` → yalnızca hata satırlarını oku.
 - Derleme loglarını tamamını okuma: `gh run view --log-failed | tail -40`.
+- Belgeler (CLAUDE.md, README.md, docs/YETKI.md dahil) her zaman güncel olur: karar, yetki, komut veya durum değişince aynı dalda, aynı commit'te güncelle; kullanıcı bunu kalıcı kural olarak istedi (7.11.2026).
 - Dilim bitince güncelle: `docs/PLAN.md` durumu, `CHANGELOG.md`, `README.md` durum tablosu, yeni komutlar `docs/ARAYUZ.md`, mimari değişirse `docs/MIMARI.md`.
 - Word/artifact/rapor yalnızca istenirse.
 - Dilim teslim mesajına sınama listesini (madde madde, kim/ne yapar/beklenen) sohbette yaz; kullanıcı birleştirmeden önce depodaki belgeleri göremiyor.
 
 ## Kararlar (değişmez, kullanıcı onayladı)
-- Kimlik: Windows kimliği; bağlantı izni AD güvenlik grubundan (`ASELSAN\SST-KYD-ABRM`, IT açar). Kişi başı rol ve kapsam uygulama tablosunda (`dbo.kullanicilar`, anahtar `ORIGINAL_LOGIN()`), satır düzeyi güvenlik sunucuda. Grup alınamazsa Plan B: sunucuda var olan `NT AUTHORITY\Authenticated Users` girişi (başka kullanıcıyla 4.11.2026'da sınandı, çalışıyor); kod değişmez, yalnızca `CREATE USER` adındaki ilke değişir. (Önceki "kullanıcı başına SQL girişi" kararı bununla değişti.)
+- Kimlik: Windows kimliği; bağlantı izni `NT AUTHORITY\Authenticated Users` girişinden (AD grubu planı 7.11.2026'da İPTAL: IT grup açmıyor; sunucuda var olan giriş, 4.11.2026'da sınandı, çalışıyor). Kişi başı rol ve kapsam uygulama tablosunda (`dbo.kullanicilar`, anahtar `ORIGINAL_LOGIN()`), satır düzeyi güvenlik sunucuda. Yetkiyi bağlantı izni değil `dbo.kullanicilar` kaydı verir: tabloda olmayan kişi bağlansa da satır görmez. (Önceki "kullanıcı başına SQL girişi" kararı bununla değişti.)
 - Log: işlemi yapan kişiyi sunucu yazar (`SUSER_SNAME()`), kullanıcıda yalnızca INSERT yetkisi.
 - Belge ve fotoğraf veritabanında (varbinary). Şifreleme: TLS + yetki.
 - Güncelleme: veritabanında asgari uygulama sürümü ve şema sürümü; kontrol ilk sürümden itibaren vardır.
 - Arayüz ham SQL göndermez; C# tarafında adlandırılmış komutlar (`Bridge`).
+- CI: `build.yml` (derleme+test) ve `guvenlik.yml` (gitleaks). CodeQL özel depoda ücretli (Advanced Security), kullanılmaz; derlemede .NET güvenlik çözümleyicileri açıktır.
 - Arayüz exe içine gömülür (disk klasörü değil).
 - Veritabanı harmanlaması Turkish_CI_AS. SQL Server en az 2016 SP2, hedef 2019/2022.
 - WebView2: sistemde varsa o, yoksa exe yanındaki sabit sürüm; ağ yolundaysa yerel kopya (`WebViewLocator`).
