@@ -78,6 +78,21 @@
       ["tarih", "TEXT"],
       ["yukleyen", "TEXT"],
       ["gecerlilik", "TEXT"],
+      ["surum", "INTEGER", "DEFAULT 1"],
+      ["veri", "BLOB"]
+    ] },
+    // Belgenin eski sürümleri (güncel + en çok 2 eski)
+    belge_surumleri: { cols: [
+      ["id", "INTEGER", "PRIMARY KEY AUTOINCREMENT"],
+      ["belge_id", "INTEGER", "NOT NULL"],
+      ["surum", "INTEGER", "NOT NULL"],
+      ["dosya_adi", "TEXT"],
+      ["mime", "TEXT"],
+      ["boyut", "INTEGER"],
+      ["asil_boyut", "INTEGER"],
+      ["tarih", "TEXT"],
+      ["yukleyen", "TEXT"],
+      ["gecerlilik", "TEXT"],
       ["veri", "BLOB"]
     ] },
     islem_log: { cols: [

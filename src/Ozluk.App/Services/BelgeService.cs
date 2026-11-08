@@ -30,8 +30,8 @@ public class BelgeService
             var s2 = son;
             while (await r.ReadAsync())
             {
-                var s = new object?[11];
-                for (var i = 0; i < 11; i++) s[i] = r.IsDBNull(i) ? null : r.GetValue(i);
+                var s = new object?[12];
+                for (var i = 0; i < 12; i++) s[i] = r.IsDBNull(i) ? null : r.GetValue(i);
                 s2 = Convert.ToInt32(s[0]);
                 l.Add(s);
             }
@@ -78,6 +78,66 @@ public class BelgeService
             await using var r = await c.ExecuteReaderAsync();
             await r.ReadAsync();
             return new { id = r.GetInt32(0), tarih = r.GetString(1), yukleyen = r.GetString(2), boyut = r.GetInt32(3) };
+        }
+        catch (SqlException e) when (YazmaService.SqlHata(e) is { } oe) { throw oe; }
+    }
+
+    public async Task<object> SurumEkleAsync(int id, string dosyaAdi, string mime, int asil, string veriB64, string? gecerlilik)
+    {
+        if (!GecerliMime(mime)) throw new OzlukException("dogrulama", "Yalnızca PDF, JPG, PNG veya WEBP eklenebilir.");
+        if (string.IsNullOrEmpty(veriB64)) throw new OzlukException("dogrulama", "Belge boş.");
+        if (CokBuyuk(veriB64)) throw new OzlukException("dogrulama", "Belge çok büyük (en çok 6 MB).");
+        byte[] veri;
+        try { veri = Convert.FromBase64String(veriB64); }
+        catch (FormatException) { throw new OzlukException("dogrulama", "Belge verisi bozuk."); }
+        try
+        {
+            await using var cn = await _sql.OpenAsync();
+            await using var c = new SqlCommand("dbo.sp_belge_surum_ekle", cn) { CommandType = System.Data.CommandType.StoredProcedure, CommandTimeout = 120 };
+            c.Parameters.AddWithValue("@id", id);
+            c.Parameters.AddWithValue("@dosya_adi", dosyaAdi ?? "");
+            c.Parameters.AddWithValue("@mime", mime);
+            c.Parameters.AddWithValue("@asil_boyut", asil);
+            c.Parameters.Add("@veri", System.Data.SqlDbType.VarBinary, -1).Value = veri;
+            c.Parameters.AddWithValue("@gecerlilik", string.IsNullOrWhiteSpace(gecerlilik) ? DBNull.Value : gecerlilik);
+            await using var r = await c.ExecuteReaderAsync();
+            await r.ReadAsync();
+            return new { surum = r.GetInt32(0), tarih = r.GetString(1), yukleyen = r.GetString(2), boyut = r.GetInt32(3) };
+        }
+        catch (SqlException e) when (YazmaService.SqlHata(e) is { } oe) { throw oe; }
+    }
+
+    public async Task<object> SurumlerAsync(int id)
+    {
+        try
+        {
+            await using var cn = await _sql.OpenAsync();
+            await using var c = new SqlCommand("dbo.sp_belge_surumler", cn) { CommandType = System.Data.CommandType.StoredProcedure };
+            c.Parameters.AddWithValue("@id", id);
+            await using var r = await c.ExecuteReaderAsync();
+            var l = new List<object?[]>();
+            while (await r.ReadAsync())
+            {
+                var s = new object?[8];
+                for (var i = 0; i < 8; i++) s[i] = r.IsDBNull(i) ? null : r.GetValue(i);
+                l.Add(s);
+            }
+            return new { satirlar = l };
+        }
+        catch (SqlException e) when (YazmaService.SqlHata(e) is { } oe) { throw oe; }
+    }
+
+    public async Task<object> SurumVeriAsync(int sid)
+    {
+        try
+        {
+            await using var cn = await _sql.OpenAsync();
+            await using var c = new SqlCommand("dbo.sp_belge_surum_veri", cn) { CommandType = System.Data.CommandType.StoredProcedure };
+            c.Parameters.AddWithValue("@sid", sid);
+            await using var r = await c.ExecuteReaderAsync();
+            if (!await r.ReadAsync()) throw new OzlukException("hata", "Sürüm bulunamadı.");
+            var b = r.IsDBNull(0) ? Array.Empty<byte>() : (byte[])r.GetValue(0);
+            return new { veri = Convert.ToBase64String(b), mime = r.GetString(1), ad = r.IsDBNull(2) ? "" : r.GetString(2), baslik = r.IsDBNull(3) ? "" : r.GetString(3) };
         }
         catch (SqlException e) when (YazmaService.SqlHata(e) is { } oe) { throw oe; }
     }
