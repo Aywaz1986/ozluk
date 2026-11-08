@@ -32,7 +32,7 @@
       <input class="inp ft-form" id="bgBas" placeholder="Başlık (isteğe bağlı, örn. Lisans diploması)">
       <label class="opt" id="bgGecW" ${sureli.has(DOC_TYPES[0]) ? "" : "hidden"}>Geçerlilik: <input type="date" class="inp ft-form" id="bgGec"></label>
       <label class="btn btn-primary">＋ Belge yükle<input type="file" id="bgFile" data-bg-file accept="${DOC_ACCEPT}" multiple hidden></label></div>
-      <div class="bgdrop" id="bgDrop">Dosyaları buraya <b>sürükleyip bırakın</b> (yukarıda seçili türle eklenir) · PDF en çok ${fmtBytes(LIMITS.pdf)}, JPG/PNG/WEBP otomatik küçültülür · kayıt başına en çok ${LIMITS.perRec} belge</div>` : "";
+      <div class="bgdrop" id="bgDrop">Dosyaları buraya <b>sürükleyip bırakın</b> (yukarıda seçili türle eklenir) · PDF en çok ${fmtBytes(LIMITS.pdf)}, JPG/PNG/WEBP olduğu gibi saklanır (küçültülmez) · kayıt başına en çok ${LIMITS.perRec} belge</div>` : "";
       return `<div class="bgroot">${sum}<div class="bglist">${rows.join("") || '<p class="muted" style="padding:14px">Gösterilecek belge yok.</p>'}</div>${add}<p class="muted sm mt-2">${list.length} belge, toplam ${fmtBytes(total)}. Belgeler veritabanında saklanır; açma/indirme işlemleri günlüğe yazılır.</p></div>`;
     }
     setFilter(v) {

@@ -161,11 +161,9 @@ ${(() => { const a = this.c.requests.ayar(), ta = (id, v, r) => `<textarea id="$
         <section class="mt-4"><h4 class="sec ft-baslik">Yeni personel ve dosya sınırları</h4>
         <div class="setrow"><div><b>Yeni personel en küçük yaş</b><div class="muted sm">Yeni personel sihirbazındaki doğum tarihi ve işe başlama denetimi.</div></div>${num("rlYeni", R.yeniYasMin, 0, 60, 70)}</div>
         <div class="setrow"><div><b>Profil fotoğrafı en büyük boyut (MB)</b></div>${num("rlFoto", R.fotoMB, 1, 50, 70)}</div>
-        <div class="setrow"><div><b>Belge: PDF en büyük boyut (MB)</b></div>${num("rlPdf", R.pdfMB, 1, 100, 70)}</div>
-        <div class="setrow"><div><b>Belge: sıkıştırma sonrası en büyük boyut (MB)</b></div>${num("rlBMB", R.belgeMB, 1, 100, 70)}</div>
+        <div class="setrow"><div><b>Belge: PDF en büyük boyut (MB)</b></div>${num("rlPdf", R.pdfMB, 1, 6, 70)}</div>
+        <div class="setrow"><div><b>Belge: resim dosyası en büyük boyut (MB)</b><div class="muted sm">Resimler küçültülmez, olduğu gibi saklanır; bu sınırı aşan dosya reddedilir (en çok 6 MB).</div></div>${num("rlBMB", R.belgeMB, 1, 6, 70)}</div>
         <div class="setrow"><div><b>Kayıt başına en çok belge</b></div>${num("rlBAd", R.belgeAdet, 1, 500, 70)}</div>
-        <div class="setrow"><div><b>Resim belge: en uzun kenar (piksel)</b><div class="muted sm">Resimler yüklenirken bu ölçüye küçültülür.</div></div>${num("rlBKe", R.belgeKenar, 600, 8000, 80)}</div>
-        <div class="setrow"><div><b>Resim belge: JPEG kalitesi (%)</b></div>${num("rlBKa", R.belgeKalite, 30, 100, 70)}</div>
         <div class="setrow"><div><b>En çok özel alan sayısı</b></div>${num("rlOz", R.ozelMax, 1, 500, 70)}</div></section>
         <section class="mt-4"><h4 class="sec ft-baslik">Liste ve rapor sınırları</h4>
         <div class="setrow"><div><b>Analiz dağılım listelerinde gösterilecek satır</b><div class="muted sm">Fazlası “+N diğer” olarak özetlenir.</div></div>${num("rlAnS", R.analizSatir, 3, 100, 70)}</div>
@@ -221,7 +219,7 @@ ${(() => { const a = this.c.requests.ayar(), ta = (id, v, r) => `<textarea id="$
       if (e.type === "change" && (/^rl(Msb|Kilit|YMin|YMax|Ise|AdB|AdK|Yeni|Foto|Pdf|BMB|BAd|BKe|BKa|Oz|AnS|FS|DMax)$/.test(t.id || "") || t.dataset.rlchk)) {
         const q = (id) => this.root.querySelector(id);
         try {
-          const v = this.c.rules.save({ msbGun: q("#rlMsb").value, kilitDk: q("#rlKilit").value, yasMin: q("#rlYMin").value, yasMax: q("#rlYMax").value, iseYasMin: q("#rlIse").value, yeniYasMin: q("#rlYeni").value, fotoMB: q("#rlFoto").value, pdfMB: q("#rlPdf").value, belgeMB: q("#rlBMB").value, belgeAdet: q("#rlBAd").value, belgeKenar: q("#rlBKe").value, belgeKalite: q("#rlBKa").value, ozelMax: q("#rlOz").value, analizSatir: q("#rlAnS").value, farkSatir: q("#rlFS").value, dogumMaxYas: q("#rlDMax").value, adBuyuk: q("#rlAdB").checked, adKucuk: q("#rlAdK").checked, kapali: [...this.root.querySelectorAll("[data-rlchk]")].filter((x) => !x.checked).map((x) => x.dataset.rlchk) });
+          const v = this.c.rules.save({ msbGun: q("#rlMsb").value, kilitDk: q("#rlKilit").value, yasMin: q("#rlYMin").value, yasMax: q("#rlYMax").value, iseYasMin: q("#rlIse").value, yeniYasMin: q("#rlYeni").value, fotoMB: q("#rlFoto").value, pdfMB: q("#rlPdf").value, belgeMB: q("#rlBMB").value, belgeAdet: q("#rlBAd").value, belgeKenar: RULE_DEFAULTS.belgeKenar, belgeKalite: RULE_DEFAULTS.belgeKalite, ozelMax: q("#rlOz").value, analizSatir: q("#rlAnS").value, farkSatir: q("#rlFS").value, dogumMaxYas: q("#rlDMax").value, adBuyuk: q("#rlAdB").checked, adKucuk: q("#rlAdK").checked, kapali: [...this.root.querySelectorAll("[data-rlchk]")].filter((x) => !x.checked).map((x) => x.dataset.rlchk) });
           q("#rlMsb").value = v.msbGun;
           q("#rlKilit").value = v.kilitDk;
           q("#rlYMin").value = v.yasMin;
@@ -232,8 +230,6 @@ ${(() => { const a = this.c.requests.ayar(), ta = (id, v, r) => `<textarea id="$
           q("#rlPdf").value = v.pdfMB;
           q("#rlBMB").value = v.belgeMB;
           q("#rlBAd").value = v.belgeAdet;
-          q("#rlBKe").value = v.belgeKenar;
-          q("#rlBKa").value = v.belgeKalite;
           q("#rlOz").value = v.ozelMax;
           q("#rlAnS").value = v.analizSatir;
           q("#rlFS").value = v.farkSatir;
