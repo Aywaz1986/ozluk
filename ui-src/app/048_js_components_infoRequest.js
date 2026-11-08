@@ -117,15 +117,24 @@
         const bytes = await infoForm.build(this.p, req);
         const mail = { to: req.eposta, subject: el.querySelector("#btSubj").value, body: el.querySelector("#btBody").value };
         const filename = infoForm.fileName(this.p, req);
-        if (mode === "outlook") await this.c.server.b.call("outlookTaslak", { to: mail.to, subject: mail.subject, body: mail.body, kaydet: false, ek: [{ ad: filename, veri: ServerMode.b64(bytes) }] });
-        else if (mode === "eml") download(buildEml({ ...mail, filename, bytes }), `Ozluk-Bilgi-Talebi_${btAscii(this.p.sicil_no)}.eml`);
+        let olHata = null;
+        if (mode === "outlook") {
+          try {
+            await this.c.server.b.call("outlookTaslak", { to: mail.to, subject: mail.subject, body: mail.body, kaydet: false, ek: [{ ad: filename, veri: ServerMode.b64(bytes) }] });
+          } catch (e) {
+            olHata = humanErr(e);
+            download(new Blob([bytes], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }), filename);
+            download(buildEml({ ...mail, filename, bytes }), `Ozluk-Bilgi-Talebi_${btAscii(this.p.sicil_no)}.eml`);
+          }
+        } else if (mode === "eml") download(buildEml({ ...mail, filename, bytes }), `Ozluk-Bilgi-Talebi_${btAscii(this.p.sicil_no)}.eml`);
         else {
           download(new Blob([bytes], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }), filename);
           const a = document.createElement("a");
           a.href = mailtoHref(mail);
           a.click();
         }
-        toast(mode === "outlook" ? "Talep kaydedildi; Outlook'ta mail açıldı — Gönder'e basın" : mode === "eml" ? "Talep kaydedildi; .eml taslağı indirildi — açıp Gönder'e basın" : "Talep kaydedildi; form indirildi, mail taslağı açıldı — formu maile ekleyin");
+        if (olHata) toast("Talep kaydedildi ama Outlook açılamadı: " + olHata + " — Excel formu ve .eml taslağı indirildi; .eml dosyasını açıp Gönder'e basın.", "warn");
+        else toast(mode === "outlook" ? "Talep kaydedildi; Outlook'ta mail açıldı — Gönder'e basın" : mode === "eml" ? "Talep kaydedildi; .eml taslağı indirildi — açıp Gönder'e basın" : "Talep kaydedildi; form indirildi, mail taslağı açıldı — formu maile ekleyin");
         this.m.close();
         this.opts.onDone?.(req);
       } catch (e) {

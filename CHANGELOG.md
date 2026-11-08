@@ -14,6 +14,9 @@ Biçim: dilim bazlı, en yeni üstte. Sürüm numarası `0.1.<Actions çalışma
 - Kart 180 px'e daraltıldı (kenar çubuğundan taşmasın), ilk satır "Sunucu tipi: SQL Server".
 - Başlık durumu gösterir: Bağlanıyor… / Bağlandı / Kaydediliyor… / Kaydedilemedi (kırmızı, 8 sn) / Bağlanamadı (kırmızı; otomatik bağlanma veya yoklama başarısız).
 - Yönetici dışında Sunucu ve Veritabanı satırları hiç gösterilmez ("gizli" yazısı da yok).
+### Dilim 11d — Outlook hata yedeği
+- Bilgi talebinde Outlook taslağı oluşturulamazsa talep kaydı korunur; Excel formu ve .eml taslağı otomatik indirilir, ekranda gerçek hata (HRESULT dahil) gösterilir. Eskiden talep geri alınıp form kayboluyordu. Sınanmadı (Outlook gerekir).
+
 ### Dilim 11b — Outlook bağlantısı (sunucuda/Outlook ile sınanmadı)
 - `Services/OutlookService.cs`: klasik Outlook'ı COM ile kullanır (STA iş parçacığı, geçici ek dosyaları temizlenir). Adres, ek sayısı/boyutu doğrulanır. `Send` hiçbir yerde yok: mail kullanıcı onayıyla gider.
 - Komutlar `outlookVar`, `outlookTaslak`.

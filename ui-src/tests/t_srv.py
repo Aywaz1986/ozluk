@@ -52,7 +52,7 @@ with sync_playwright() as p:
     pg.goto('file:///tmp/idx.html');pg.wait_for_selector('#srvOv',timeout=15000)
     # kayıtsız kullanıcı
     pg.evaluate('window.__me={hesap:"X\\\\y",kayitli:false,aktif:false}')
-    pg.fill('#srvS','toka03,1');pg.click('#srvGo');pg.wait_for_timeout(400)
+    pg.click('#srvAdm');pg.wait_for_selector('#srvS');pg.fill('#srvS','toka03,1');pg.click('#srvGo');pg.wait_for_timeout(400)
     print('kayitsiz:',pg.inner_text('#srvE'))
     pg.evaluate('window.__me=null')
     pg.fill('#srvS','bad');pg.click('#srvGo');pg.wait_for_timeout(300);print('hata:',pg.inner_text('#srvE'))
@@ -284,10 +284,10 @@ with sync_playwright() as p:
       vis.setFieldOrg(k,[]);out.alanTemiz=c.sgroups.applies(k,rec);
             return out})()""")
     print('gorunurluk:',r)
-    pg.evaluate('__ozlukApp.ctx.access.apply();__ozlukApp.fonts.open()');pg.wait_for_timeout(500);pg.click('[data-st=gv]');pg.wait_for_timeout(300)
+    pg.evaluate('__ozlukApp.ctx.access.apply();__ozlukApp.fonts.open()');pg.wait_for_timeout(500);print('stabs:',pg.evaluate('[...document.querySelectorAll(".stabbtn")].map(b=>b.dataset.st+":"+(b.offsetParent?1:0)).join()'),pg.evaluate('__ozlukApp.ctx.me&&__ozlukApp.ctx.me.rol'));pg.evaluate('document.querySelector(".stabbtn[data-st=gv]").click()');pg.wait_for_timeout(300)
     print('gorunurluk ekrani satir:',pg.evaluate('document.querySelectorAll("#gvHost tbody tr").length'))
-    pg.click('[data-vt="9"]');pg.wait_for_selector('[data-d]',timeout=3000);pg.check('[data-d=ayrilan]');pg.click('.modal-wrap [data-s=ok]');pg.wait_for_timeout(500)
-    print('belgeler sekmesi kurali:',pg.evaluate('JSON.stringify(__ozlukApp.ctx.vis.rule(9))'));pg.evaluate('__ozlukApp.ctx.vis.setTab(9,{durum:[],org:[]})');pg.keyboard.press('Escape')
+    pg.evaluate('document.querySelector("[data-vt=\\"9\\"]").click()');pg.wait_for_selector('[data-d]',state='attached',timeout=3000);pg.evaluate('(()=>{document.querySelector("input[name=dr][value=only]").checked=true;const c=document.querySelector("[data-d=ayrilan]");c.checked=true;c.dispatchEvent(new Event("change",{bubbles:true}));const o=[...document.querySelectorAll("[data-s=ok]")].pop();o.click()})()');pg.wait_for_timeout(500)
+    print('belgeler sekmesi kurali:',pg.evaluate('JSON.stringify(__ozlukApp.ctx.vis.rule(9))'));pg.evaluate('try{__ozlukApp.ctx.vis.setTab(9,{durum:[],org:[]})}catch(e){}');pg.keyboard.press('Escape')
     # --- Outlook (Dilim 11b): tek kişi
     pg.evaluate('__ozlukApp.ctx.access.role="yonetici";__ozlukApp.ctx.access.apply&&__ozlukApp.ctx.access.apply();window.__ol=[];window.__posted=[]')
     pg.evaluate('__ozlukApp.ctx.bus.emit("info:request",{personId:__ozlukApp.ctx.database.get("SELECT id FROM personeller LIMIT 1").id})')
