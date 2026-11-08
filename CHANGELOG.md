@@ -4,6 +4,12 @@ Biçim: dilim bazlı, en yeni üstte. Sürüm numarası `0.1.<Actions çalışma
 
 ## [Yayınlanmadı]
 - `docs/YETKI.md`: rol ve kapsam belgesi eklendi.
+### Dilim 11d — Görünürlük, sessiz bağlanma, kullanıcı seçici
+- **Görünürlük (Ayarlar › Görünürlük):** kart sekmeleri ve özel alanlar için durum + birim (alt birimler dahil) kuralı; ikisi birlikte aranır, boş = herkes. Belgeler sekmesi de buradan yönetilir (Dilim 13 kapsamı için). Kural dışında ama dolu veri varsa sekme/alan yine görünür. Yeni tablo yok (`gorunum_alan_org`, `gorunum_sekme` ortak ayarları).
+- **Sessiz bağlanma:** bağlantı penceresi artık kullanıcıya gösterilmez. Yönetici bağlantıyı bir kez girip "varsayılan olarak kaydet" der → exe klasöründe `Ozluk.baglanti.json` (yalnızca sunucu/veritabanı/Windows kimliği; parola yok). Açılışta sırayla: sunucuya bağlan → kullanıcıyı doğrula → sürüm denetimi → yetkiler → veri. Bağlanamazsa sade hata ekranı ("Yeniden dene"; yönetici bağlantısı küçük linkle).
+- Bilgi talepleri rozeti: kırmızı = yanıt gelen + süresi geçen; yalnızca bekleyen varsa turuncu rozet açık talep sayısını gösterir. Durum kartı kenarlardan 18 px içeride.
+- Kullanıcı ekle: Ad soyad kutusu personel listesinden arayarak seçilir (combobox); Windows hesabı kartın "Kullanıcı adı" alanından (yoksa ad-soyaddan) otomatik gelir, elle değiştirilebilir.
+- `tools/sql/03_dogrula-sil.sql` kaldırıldı (01_temizlik.sql ile aynı; güvenlik değerleri hazır yazılıydı). 01'de silme sonrası hata mesajları düzeltildi.
 ### Dilim 11c — Durum kartı düzeltmeleri
 - Kart 180 px'e daraltıldı (kenar çubuğundan taşmasın), ilk satır "Sunucu tipi: SQL Server".
 - Başlık durumu gösterir: Bağlanıyor… / Bağlandı / Kaydediliyor… / Kaydedilemedi (kırmızı, 8 sn) / Bağlanamadı (kırmızı; otomatik bağlanma veya yoklama başarısız).

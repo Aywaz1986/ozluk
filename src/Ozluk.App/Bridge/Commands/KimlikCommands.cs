@@ -16,6 +16,7 @@ public static class KimlikCommands
         r.Register("surumKontrol", async (st, a) =>
         {
             var s = await SurumDenetleAsync(st.RequireSql);
+            if (s.Engelle) st.Sql = null;   // engellenen sürüm sunucudan veri okuyamaz
             return new { durum = s.Durum, mesaj = s.Mesaj, engelle = s.Engelle, uygulama = AppInfo.Version };
         });
         r.Register("kullaniciListe", async (st, a) => await new KimlikService(st.RequireSql).KullaniciListeAsync());

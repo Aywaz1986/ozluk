@@ -17,7 +17,7 @@
 .albroot .stage::-webkit-scrollbar-track{background:#e3e0d6}
 .albroot .stage::-webkit-scrollbar-thumb{background:#5c6f52;border-radius:8px;border:3px solid #e3e0d6}
 .albroot .stage>*{flex:none}
-.albroot .albtool{position:sticky;top:0;z-index:5;background:var(--card,#f4f7fb)}.navbadge{background:#dc2626;color:#fff;border-radius:999px;padding:0 6px;font-size:0.846em;margin-left:4px}
+.albroot .albtool{position:sticky;top:0;z-index:5;background:var(--card,#f4f7fb)}.navbadge{background:#dc2626;color:#fff;border-radius:999px;padding:0 6px;font-size:0.846em;margin-left:4px}.navbadge.navwait{background:#b45309}
 .kpi .ks{display:block;font-size:0.786em;opacity:.75;margin-top:2px}
 .bt-strip{margin:6px 0;display:flex;flex-direction:column;gap:4px}
 .bt-sr{display:flex;justify-content:space-between;align-items:center;gap:8px;background:#fef9c3;border:1px solid #facc15;border-radius:6px;padding:6px 10px;font-size:0.929em;color:#422006}

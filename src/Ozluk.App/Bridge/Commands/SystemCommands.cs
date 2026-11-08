@@ -39,14 +39,32 @@ public static class SystemCommands
 
         r.Register("loadConn", (st, a) =>
         {
-            var c = ConnectionStore.Load();
+            // Ortak varsayılan (exe klasöründeki Ozluk.baglanti.json) önce gelir: yönetici sunucuyu değiştirirse herkes yeni bilgiyle bağlanır
+            var ortak = SharedConnection.Load();
+            var c = ortak ?? ConnectionStore.Load();
             if (c is null) return Task.FromResult<object?>(null);
             return Task.FromResult<object?>(new
             {
                 c.Server, c.Database, c.WindowsAuth, c.User, c.Encrypt, c.Trust,
                 hasPassword = !string.IsNullOrEmpty(c.Password),
+                kaynak = ortak is not null ? "ortak" : "yerel",
             });
         });
+
+        // Yönetici (bağlıyken) bağlantı bilgisini exe klasörüne varsayılan olarak yazar / siler
+        r.Register("varsayilanBaglantiYaz", async (st, a) =>
+        {
+            var ben = await new KimlikService(st.RequireSql).BenAsync();
+            var aktif = ben.TryGetValue("aktif", out var av) && (av is true || (av is not null && av is not false && Convert.ToInt32(av) == 1));
+            if (!aktif || ben.GetValueOrDefault("rol") as string != "yonetici") throw new OzlukException("yetki", "Varsayılan bağlantıyı yalnızca yönetici kaydedebilir.");
+            var yol = SharedConnection.DefaultPath;
+            try { SharedConnection.Write(yol, Args.S(a, "server"), Args.S(a, "database"), Args.B(a, "encrypt", true), Args.B(a, "trust")); }
+            catch (UnauthorizedAccessException) { throw new OzlukException("dosya", "Klasöre yazma izniniz yok: " + Path.GetDirectoryName(yol)); }
+            catch (IOException ex) { throw new OzlukException("dosya", "Dosya yazılamadı: " + ex.Message); }
+            return new { yol };
+        });
+        r.Register("varsayilanBaglantiDurum", (st, a) =>
+            Task.FromResult<object?>(new { var = SharedConnection.Load() is not null, yol = SharedConnection.DefaultPath }));
 
         r.Register("clearConn", (st, a) =>
         {

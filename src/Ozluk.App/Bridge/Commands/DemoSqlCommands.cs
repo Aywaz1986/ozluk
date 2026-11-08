@@ -16,8 +16,12 @@ public static class DemoSqlCommands
                 Args.S(a, "user"), pwd, Args.B(a, "encrypt", true), Args.B(a, "trust"));
             var svc = new SqlService(c);
             var info = await svc.InfoAsync();          // bağlantı sınaması
-            var sv = await KimlikCommands.SurumDenetleAsync(svc);
-            if (sv.Engelle) { st.Sql = null; throw new OzlukException("surum", sv.Mesaj); }
+            // surumAyri=true: arayüz sırayla bağlan → kullanıcıyı doğrula → sürümü denetle (surumKontrol) → yetkileri yükle adımlarını izler
+            if (!Args.B(a, "surumAyri"))
+            {
+                var sv = await KimlikCommands.SurumDenetleAsync(svc);
+                if (sv.Engelle) { st.Sql = null; throw new OzlukException("surum", sv.Mesaj); }
+            }
             st.Sql = svc;
             if (Args.B(a, "remember")) ConnectionStore.Save(c);
             return info;
