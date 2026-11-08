@@ -41,6 +41,8 @@ Ayrıntı: [`docs/PLAN.md`](docs/PLAN.md). Değişiklik geçmişi: [`CHANGELOG.m
 | 10 | `ozluk.db` taşıma araçları (temizlik, doğrulama, docs/TASIMA.md) | kodlandı, sınama bekliyor |
 | 11b | Outlook bağlantısı: bilgi talebi maili Outlook'ta ekli açılır / Taslaklar'a kaydedilir (otomatik gönderim yok) | kodlandı, Outlook ile sınanmadı (docs/test-dilim-11b.md) |
 | 13 | Özlük dosyası ve belge yönetimi (dinamik türler, sürüm geçmişi, toplu yükleme/zip); taşımadan önce | tasarım onaylandı (docs/BELGE-MODULU.md), kodlanmadı |
+| 13a | Belge türleri (açıklama, sıra, zorunlu, süreli, aktif) ve belgeye geçerlilik tarihi; kapsam Görünürlük › Belgeler | kodlandı; SQL (şema 015) sınanmadı; docs/test-dilim-13a.md |
+| 13b | Belge sürüm geçmişi (güncel + 2 eski), sürüm denetim izi | kodlandı; SQL (şema 016) sınanmadı; docs/test-dilim-13b.md |
 | 12 | EN SON dilim: kod sağlığı turu (ölü kod, mimari testler); birleştirme ve kullanıcı sınamalarından sonra, canlıdan önce | hazırlık belgeli (docs/KOD-SAGLIGI.md), çalıştırılmadı |
 | 11 | Ekler: belge değişimi otomatik yenileme, asgari sürüm ekranı, gitleaks | kodlandı, sunucuda sınanmadı (docs/test-dilim-11.md) |
 

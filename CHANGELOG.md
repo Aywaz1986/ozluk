@@ -4,6 +4,17 @@ Biçim: dilim bazlı, en yeni üstte. Sürüm numarası `0.1.<Actions çalışma
 
 ## [Yayınlanmadı]
 - `docs/YETKI.md`: rol ve kapsam belgesi eklendi.
+### Dilim 13b — Belge sürüm geçmişi (SQL sınanmadı)
+- Şema 016: `belgeler.surum`, `belge_surumleri` (doğrudan izin yok), `sp_belge_surum_ekle/surumler/surum_veri`. `sp_belge_meta` 12. sütun: surum.
+- Belge satırında "Yeni sürüm" ve "Geçmiş": eski içerik arşive alınır, güncel + en çok 2 eski sürüm tutulur, fazlası otomatik silinir.
+- Yeni sürüm ve eski sürüm görüntüleme sunucuda günlüğe/değişiklik kaydına yazılır (kim, ne zaman).
+
+### Dilim 13a — Belge türleri ve geçerlilik tarihi (SQL sınanmadı)
+- Şema 015: `belgeler.gecerlilik`; `sp_belge_ekle` (@gecerlilik, YYYY-AA-GG denetimi) ve `sp_belge_meta` (11. sütun) güncellendi.
+- Ayarlar › Belge kontrol listesi: tür başına açıklama, sıra (↑↓), zorunlu, süreli, aktif. Pasif tür ekleme listesinde görünmez, eski belgeler durur.
+- Belge ekleme: süreli türde geçerlilik tarihi zorunlu; listede Geçerli / Yakında dolar (30 gün) / Süresi doldu rozeti.
+- Zorunlu/eksik rozeti yalnızca Görünürlük › Belgeler kuralındaki (durum grubu/birim) kişilerde gösterilir.
+
 ### Dilim 11d — Görünürlük, sessiz bağlanma, kullanıcı seçici
 - **Görünürlük (Ayarlar › Görünürlük):** kart sekmeleri ve özel alanlar için durum + birim (alt birimler dahil) kuralı; ikisi birlikte aranır, boş = herkes. Belgeler sekmesi de buradan yönetilir (Dilim 13 kapsamı için). Kural dışında ama dolu veri varsa sekme/alan yine görünür. Yeni tablo yok (`gorunum_alan_org`, `gorunum_sekme` ortak ayarları).
 - **Sessiz bağlanma:** bağlantı penceresi artık kullanıcıya gösterilmez. Yönetici bağlantıyı bir kez girip "varsayılan olarak kaydet" der → exe klasöründe `Ozluk.baglanti.json` (yalnızca sunucu/veritabanı/Windows kimliği; parola yok). Açılışta sırayla: sunucuya bağlan → kullanıcıyı doğrula → sürüm denetimi → yetkiler → veri. Bağlanamazsa sade hata ekranı ("Yeniden dene"; yönetici bağlantısı küçük linkle).

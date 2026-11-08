@@ -48,6 +48,8 @@
       this.root.addEventListener("change", (e) => {
         if (e.target.id === "photoIn") this.pickPhoto(e.target.files[0]);
         else if (e.target.dataset?.bgFile != null) this.belge.addFiles(e.target);
+        else if (e.target.dataset?.bgVer != null) this.belge.addVersion(e.target);
+        else if (e.target.id === "bgTur") this.belge.tarSecim();
       });
       this.render();
       return this;

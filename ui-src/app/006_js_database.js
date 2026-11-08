@@ -558,7 +558,10 @@
       if (!old) throw new Error("Kayıt bulunamadı");
       this.d.tx(() => {
         const nb = this.d.get("SELECT COUNT(*) c FROM belgeler WHERE personel_id=?", [id]).c;
-        if (nb) this.d.run("DELETE FROM belgeler WHERE personel_id=?", [id]);
+        if (nb) {
+          this.d.run("DELETE FROM belge_surumleri WHERE belge_id IN (SELECT id FROM belgeler WHERE personel_id=?)", [id]);
+          this.d.run("DELETE FROM belgeler WHERE personel_id=?", [id]);
+        }
         this.audit.change({ personel_id: id, sicil_no: old.sicil_no, adi_soyadi: old.adi_soyadi, islem: "silme", alan: "(kayıt silindi)", eski: JSON.stringify(old) });
         this.d.run("DELETE FROM personeller WHERE id=?", [id]);
         this.audit.log("Personel silme", `${old.sicil_no} ${old.adi_soyadi}${nb ? ` (${nb} belge de silindi)` : ""}`, id);
