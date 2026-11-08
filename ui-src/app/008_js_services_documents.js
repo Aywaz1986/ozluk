@@ -1,7 +1,7 @@
   // src/js/services/documents.js
   var MB = 1048576;
   var DOC_TYPES = ["Diploma", "Sertifika", "Sözleşme", "Kimlik / nüfus", "Sağlık raporu", "Diğer"];
-  var LIMITS = { imgIn: 20 * MB, pdf: 5 * MB, out: 5 * MB, perRec: 25, maxEdge: 2e3, quality: 0.82 };
+  var LIMITS = { img: 6 * MB, pdf: 6 * MB, perRec: 25 };
   var DOC_ACCEPT = ".pdf,.jpg,.jpeg,.png,.webp,application/pdf,image/jpeg,image/png,image/webp";
   var COLS = "id,personel_id,tur,baslik,dosya_adi,mime,boyut,asil_boyut,tarih,yukleyen,gecerlilik,surum";
   var DocumentService = class {
@@ -37,28 +37,11 @@
         if (buf.length > LIMITS.pdf) throw new Error(`${file.name}: PDF en çok ${fmtBytes(LIMITS.pdf)} olabilir (bu dosya ${fmtBytes(buf.length)}). Önce PDF’i küçültün.`);
         return { bytes: buf, mime: "application/pdf", name: file.name, orig: buf.length };
       }
-      if (buf.length > LIMITS.imgIn) throw new Error(`${file.name}: resim en çok ${fmtBytes(LIMITS.imgIn)} olabilir`);
-      let bmp;
-      try {
-        bmp = await createImageBitmap(file);
-      } catch {
-        throw new Error(`${file.name}: resim okunamadı`);
-      }
-      const sc = Math.min(1, LIMITS.maxEdge / Math.max(bmp.width, bmp.height));
-      const cv = document.createElement("canvas");
-      cv.width = Math.max(1, Math.round(bmp.width * sc));
-      cv.height = Math.max(1, Math.round(bmp.height * sc));
-      const cx = cv.getContext("2d");
-      cx.fillStyle = "#fff";
-      cx.fillRect(0, 0, cv.width, cv.height);
-      cx.drawImage(bmp, 0, 0, cv.width, cv.height);
-      bmp.close?.();
-      const blob = await new Promise((r) => cv.toBlob(r, "image/jpeg", LIMITS.quality));
-      const out = new Uint8Array(await blob.arrayBuffer());
-      const name = file.name.replace(/\.[^.]+$/, "") + ".jpg";
-      if (out.length >= buf.length && file.type === "image/jpeg" && sc === 1) return { bytes: buf, mime: "image/jpeg", name: file.name, orig: buf.length };
-      if (out.length > LIMITS.out) throw new Error(`${file.name}: sıkıştırmadan sonra bile çok büyük (${fmtBytes(out.length)})`);
-      return { bytes: out, mime: "image/jpeg", name, orig: buf.length };
+      // Önemli evrak olabileceğinden resimler küçültülmez/yeniden kodlanmaz: dosya olduğu gibi saklanır
+      if (buf.length > LIMITS.img) throw new Error(`${file.name}: resim en çok ${fmtBytes(LIMITS.img)} olabilir (bu dosya ${fmtBytes(buf.length)}). Görüntü bozulmasın diye otomatik küçültülmez; dosyayı kendiniz küçültün veya PDF’e çevirin.`);
+      const mime = buf[0] === 255 && buf[1] === 216 ? "image/jpeg" : buf[0] === 137 && buf[1] === 80 && buf[2] === 78 && buf[3] === 71 ? "image/png" : String.fromCharCode(...buf.slice(0, 4)) === "RIFF" && String.fromCharCode(...buf.slice(8, 12)) === "WEBP" ? "image/webp" : null;
+      if (!mime) throw new Error(`${file.name}: dosya içeriği geçerli bir JPG, PNG veya WEBP değil`);
+      return { bytes: buf, mime, name: file.name, orig: buf.length };
     }
     // Geçerlilik tarihi: yalnızca YYYY-AA-GG biçimi ve gerçek bir gün kabul edilir; boşsa null
     normGecerlilik(v) {

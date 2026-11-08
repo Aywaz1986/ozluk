@@ -4,6 +4,11 @@ Biçim: dilim bazlı, en yeni üstte. Sürüm numarası `0.1.<Actions çalışma
 
 ## [Yayınlanmadı]
 - `docs/YETKI.md`: rol ve kapsam belgesi eklendi.
+### Dilim 13f — Belge resimleri özgün haliyle (yeni SQL yok)
+- Yüklenen JPG/PNG/WEBP artık küçültülmez, JPEG'e çevrilmez; bayt bayt aynı saklanır (uzantı ve tür korunur). İçerik imzası kontrol edilir (uzantısı resim olan sahte dosya reddedilir).
+- Sınır: dosya başına en çok 6 MB (sunucu sınırı); aşan resim "kendiniz küçültün veya PDF'e çevirin" uyarısıyla reddedilir.
+- Ayarlar › Kurallar: belge resim kenarı/kalitesi ayarları kaldırıldı; PDF ve resim boyut sınırı en çok 6 MB. Profil fotoğrafları bu değişikliğin dışındadır.
+
 ### Dilim 13e — Belge numarası ve standart dosya adı (yeni SQL yok)
 - Ayarlar › Belge kontrol listesi: her türün numarası (1-99, benzersiz) düzenlenir.
 - Her yükleme (tek, yeni sürüm, toplu) dosyayı otomatik `NN - Ad Soyad - Tür.uzantı` diye adlandırır (örn. `01 - Gamze Şerefoğlu - Kimlik Fotokopisi.pdf`); aynı adda ikinci dosya için ` (2)` eklenir. “Diğer” türü 00 alır.

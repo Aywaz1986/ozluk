@@ -1,14 +1,12 @@
   // src/js/services/rules.js
   // Ayarlar › "Kurallar ve eşikler": kod içine gömülü sayısal eşikler ve kontrol kuralları burada tutulur, kullanıcı tarafından değiştirilir
-  var RULE_DEFAULTS = { msbGun: 90, kilitDk: 15, yasMin: 16, yasMax: 80, iseYasMin: 16, yeniYasMin: 18, fotoMB: 5, pdfMB: 5, belgeMB: 5, belgeAdet: 25, belgeKenar: 2000, belgeKalite: 82, ozelMax: 60, analizSatir: 14, dogumMaxYas: 100, farkSatir: 300, icsAlarmYil: 1, icsAlarmSure: 14, adBuyuk: true, adKucuk: true, kapali: [] };
+  var RULE_DEFAULTS = { msbGun: 90, kilitDk: 15, yasMin: 16, yasMax: 80, iseYasMin: 16, yeniYasMin: 18, fotoMB: 5, pdfMB: 6, belgeMB: 6, belgeAdet: 25, belgeKenar: 2000, belgeKalite: 82, ozelMax: 60, analizSatir: 14, dogumMaxYas: 100, farkSatir: 300, icsAlarmYil: 1, icsAlarmSure: 14, adBuyuk: true, adKucuk: true, kapali: [] };
   var RULES = { ...RULE_DEFAULTS, kapali: [] };
   var applyRuleLimits = () => {
     const MBn = 1048576;
-    LIMITS.pdf = RULES.pdfMB * MBn;
-    LIMITS.out = RULES.belgeMB * MBn;
+    LIMITS.pdf = Math.min(RULES.pdfMB, 6) * MBn;
+    LIMITS.img = Math.min(RULES.belgeMB, 6) * MBn;
     LIMITS.perRec = RULES.belgeAdet;
-    LIMITS.maxEdge = RULES.belgeKenar;
-    LIMITS.quality = RULES.belgeKalite / 100;
     PHOTO_MAX = RULES.fotoMB * MBn;
     MAX_CUSTOM = RULES.ozelMax;
   };
@@ -34,8 +32,8 @@
         iseYasMin: n(o.iseYasMin, D.iseYasMin, 0, 60),
         yeniYasMin: n(o.yeniYasMin, D.yeniYasMin, 0, 60),
         fotoMB: n(o.fotoMB, D.fotoMB, 1, 50),
-        pdfMB: n(o.pdfMB, D.pdfMB, 1, 100),
-        belgeMB: n(o.belgeMB, D.belgeMB, 1, 100),
+        pdfMB: n(o.pdfMB, D.pdfMB, 1, 6),
+        belgeMB: n(o.belgeMB, D.belgeMB, 1, 6),
         belgeAdet: n(o.belgeAdet, D.belgeAdet, 1, 500),
         belgeKenar: n(o.belgeKenar, D.belgeKenar, 600, 8000),
         belgeKalite: n(o.belgeKalite, D.belgeKalite, 30, 100),
