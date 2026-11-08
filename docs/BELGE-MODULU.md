@@ -1,4 +1,4 @@
-# Dilim 13 — Özlük dosyası ve belge yönetimi (TASARIM; kodlanmadı)
+# Dilim 13 — Özlük dosyası ve belge yönetimi (13a kodlandı; 13b–13d sırada)
 
 Kaynak: kullanıcının gereksinim dokümanı (7.11.2026). Bu dosya kararları ve dilim planını tutar.
 
@@ -27,3 +27,6 @@ Kaynak: kullanıcının gereksinim dokümanı (7.11.2026). Bu dosya kararları v
 - "Onay bekliyor" için onay akışı kurulmaz; sarı = süresi dolan veya 30 gün içinde dolacak belge (günler ayarlanabilir).
 - Zip kayıtları bilgisayarda oluşturulur; belge içeriği yalnızca `reveal` yetkisiyle okunur; ilerleme göstergesi olur.
 - Uygulanmış betikler değiştirilmez; her şema değişikliği yeni numaralı betik (015+) olur.
+
+## Durum
+- 13a: kodlandı (şema 015). Kapsam ayrı bir ayar değil, Ayarlar › Görünürlük › Belgeler kuralıdır. Tasarım taslağı kullanıcı tarafından onaylandı (8.11.2026): kart personel kartının Belgeler sekmesinde durur.

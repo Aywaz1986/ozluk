@@ -77,6 +77,7 @@
       ["asil_boyut", "INTEGER"],
       ["tarih", "TEXT"],
       ["yukleyen", "TEXT"],
+      ["gecerlilik", "TEXT"],
       ["veri", "BLOB"]
     ] },
     islem_log: { cols: [

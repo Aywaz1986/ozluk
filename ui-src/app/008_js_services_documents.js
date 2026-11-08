@@ -3,7 +3,7 @@
   var DOC_TYPES = ["Diploma", "Sertifika", "Sözleşme", "Kimlik / nüfus", "Sağlık raporu", "Diğer"];
   var LIMITS = { imgIn: 20 * MB, pdf: 5 * MB, out: 5 * MB, perRec: 25, maxEdge: 2e3, quality: 0.82 };
   var DOC_ACCEPT = ".pdf,.jpg,.jpeg,.png,.webp,application/pdf,image/jpeg,image/png,image/webp";
-  var COLS = "id,personel_id,tur,baslik,dosya_adi,mime,boyut,asil_boyut,tarih,yukleyen";
+  var COLS = "id,personel_id,tur,baslik,dosya_adi,mime,boyut,asil_boyut,tarih,yukleyen,gecerlilik";
   var DocumentService = class {
     constructor({ database, audit, access, repo }) {
       Object.assign(this, { d: database, audit, access, repo });
@@ -60,15 +60,23 @@
       if (out.length > LIMITS.out) throw new Error(`${file.name}: sıkıştırmadan sonra bile çok büyük (${fmtBytes(out.length)})`);
       return { bytes: out, mime: "image/jpeg", name, orig: buf.length };
     }
-    async add(pid, file, { tur, baslik }) {
+    // Geçerlilik tarihi: yalnızca YYYY-AA-GG biçimi ve gerçek bir gün kabul edilir; boşsa null
+    normGecerlilik(v) {
+      const s = String(v || "").trim();
+      if (!s) return null;
+      const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s), d = m && new Date(+m[1], +m[2] - 1, +m[3]);
+      if (!d || d.getFullYear() !== +m[1] || d.getMonth() !== +m[2] - 1 || d.getDate() !== +m[3]) throw new Error("Geçerlilik tarihi geçersiz (YYYY-AA-GG)");
+      return s;
+    }
+    async add(pid, file, { tur, baslik, gecerlilik }) {
       this.access?.require("edit");
       if (this.count(pid) >= LIMITS.perRec) throw new Error(`Bir kayda en çok ${LIMITS.perRec} belge eklenebilir`);
       const rec = this.repo.get(pid);
       if (!rec) throw new Error("Kayıt bulunamadı");
       const p = await this.prepare(file);
-      const t = DOC_TYPES.includes(tur) ? tur : "Diğer", title = (baslik || "").trim() || p.name.replace(/\.[^.]+$/, "");
+      const t = DOC_TYPES.includes(tur) ? tur : "Diğer", title = (baslik || "").trim() || p.name.replace(/\.[^.]+$/, ""), gec = this.normGecerlilik(gecerlilik);
       this.d.tx(() => {
-        this.d.run("INSERT INTO belgeler (personel_id,tur,baslik,dosya_adi,mime,boyut,asil_boyut,tarih,yukleyen,veri) VALUES (?,?,?,?,?,?,?,?,?,?)", [pid, t, title, p.name, p.mime, p.bytes.length, p.orig, nowStamp(), this.audit.who(), p.bytes]);
+        this.d.run("INSERT INTO belgeler (personel_id,tur,baslik,dosya_adi,mime,boyut,asil_boyut,tarih,yukleyen,gecerlilik,veri) VALUES (?,?,?,?,?,?,?,?,?,?,?)", [pid, t, title, p.name, p.mime, p.bytes.length, p.orig, nowStamp(), this.audit.who(), gec, p.bytes]);
         this.audit.change({ personel_id: pid, sicil_no: rec.sicil_no, adi_soyadi: rec.adi_soyadi, islem: "belge", alan: "Belge eklendi: " + t, yeni: `${title} (${p.name}, ${fmtBytes(p.bytes.length)})` });
         this.audit.log("Belge ekleme", `${rec.sicil_no} ${rec.adi_soyadi}: ${t} — ${title}`, pid);
       });

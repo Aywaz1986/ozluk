@@ -60,6 +60,7 @@
       ctx.cfields = new CustomFieldService(ctx);
       ctx.sgroups = new StatusGroups(ctx);
       ctx.vis = new Visibility(ctx);
+      docs.vis = ctx.vis;
       ctx.copies = new CopyService(ctx);
       ctx.copies.manager = new CopyManager(ctx);
       fileStore.copies = ctx.copies;
