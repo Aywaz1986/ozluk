@@ -74,7 +74,9 @@
       const rec = this.repo.get(pid);
       if (!rec) throw new Error("Kayıt bulunamadı");
       const p = await this.prepare(file);
-      const t = DOC_TYPES.includes(tur) ? tur : "Diğer", title = (baslik || "").trim() || p.name.replace(/\.[^.]+$/, ""), gec = this.normGecerlilik(gecerlilik);
+      const t = DOC_TYPES.includes(tur) ? tur : "Diğer", gec = this.normGecerlilik(gecerlilik);
+      p.name = this.stdName(rec, t, p.name, pid);
+      const title = (baslik || "").trim() || p.name.replace(/\.[^.]+$/, "");
       this.d.tx(() => {
         this.d.run("INSERT INTO belgeler (personel_id,tur,baslik,dosya_adi,mime,boyut,asil_boyut,tarih,yukleyen,gecerlilik,veri) VALUES (?,?,?,?,?,?,?,?,?,?,?)", [pid, t, title, p.name, p.mime, p.bytes.length, p.orig, nowStamp(), this.audit.who(), gec, p.bytes]);
         this.audit.change({ personel_id: pid, sicil_no: rec.sicil_no, adi_soyadi: rec.adi_soyadi, islem: "belge", alan: "Belge eklendi: " + t, yeni: `${title} (${p.name}, ${fmtBytes(p.bytes.length)})` });
@@ -88,6 +90,7 @@
       const r = this.d.get("SELECT personel_id,tur,baslik,surum FROM belgeler WHERE id=?", [id]);
       if (!r) throw new Error("Belge bulunamadı");
       const rec = this.repo.get(r.personel_id), p = await this.prepare(file), gec = this.normGecerlilik(gecerlilik), yeni = (r.surum || 1) + 1;
+      p.name = this.stdName(rec, r.tur, p.name, r.personel_id, id);
       this.d.tx(() => {
         this.d.run("INSERT INTO belge_surumleri (belge_id,surum,dosya_adi,mime,boyut,asil_boyut,tarih,yukleyen,gecerlilik,veri) SELECT id,COALESCE(surum,1),dosya_adi,mime,boyut,asil_boyut,tarih,yukleyen,gecerlilik,veri FROM belgeler WHERE id=?", [id]);
         this.d.run("UPDATE belgeler SET dosya_adi=?,mime=?,boyut=?,asil_boyut=?,tarih=?,yukleyen=?,gecerlilik=?,veri=?,surum=? WHERE id=?", [p.name, p.mime, p.bytes.length, p.orig, nowStamp(), this.audit.who(), gec, p.bytes, yeni, id]);

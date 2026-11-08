@@ -37,7 +37,13 @@
     }
     // ---- Eşleştirme: önce ad-soyad, bulunamazsa/belirsizse sicil
     match(fileName) {
-      const base = trFold(fileName.replace(/\.[^.]+$/, "").replace(/[_\-.]+/g, " ")).replace(/\s+/g, " ").trim(), padded = " " + base + " ";
+      let base = trFold(fileName.replace(/\.[^.]+$/, "").replace(/[_\-.]+/g, " ")).replace(/\s+/g, " ").trim(), numTur = "";
+      const mn = /^(\d{1,2})(?=\s|$)/.exec(base);
+      if (mn) {
+        numTur = this.c.docs.typeByNo(+mn[1]);
+        if (numTur) base = base.slice(mn[0].length).trim();
+      }
+      const padded = " " + base + " ";
       let cand = this.people.filter((p) => p.adi_soyadi && padded.includes(" " + trFold(p.adi_soyadi).replace(/\s+/g, " ").trim() + " "));
       let how = "ad-soyad", rest = base;
       if (cand.length > 1) {
@@ -62,7 +68,7 @@
       if (p) rest = base.replace(trFold(p.adi_soyadi).replace(/\s+/g, " ").trim(), " ").replace(new RegExp("\\b" + trFold(String(p.sicil_no || "#")).replace(/[^a-z0-9]/g, "") + "\\b"), " ");
       const turler = [...this.c.docs.typeCfg().filter((t) => t.aktif).map((t) => t.ad), "Diğer"].sort((a, b) => b.length - a.length);
       const t = turler.find((x) => (" " + rest + " ").includes(" " + trFold(x) + " ")) || turler.find((x) => rest.includes(trFold(x)));
-      return { p, cand: cand.length > 1 ? cand : [], how: p ? how : cand.length > 1 ? "belirsiz" : "yok", tur: t || "" };
+      return { p, cand: cand.length > 1 ? cand : [], how: p ? how : cand.length > 1 ? "belirsiz" : "yok", tur: numTur || t || "", byNo: !!numTur };
     }
     addFiles(files) {
       for (const f of files) {
@@ -71,7 +77,7 @@
           break;
         }
         const m = this.match(f.name);
-        this.rows.push({ f, pid: m.p?.id ?? null, how: m.how, cand: m.cand, tur: m.tur, gec: "", durum: "" });
+        this.rows.push({ f, pid: m.p?.id ?? this.defPid ?? null, how: m.p ? m.how : this.defPid ? "varsayılan" : m.how, cand: m.cand, tur: m.tur, gec: "", durum: "" });
       }
       this.draw();
     }
@@ -86,15 +92,16 @@
       const { access, docs } = this.c;
       if (!access.can("edit")) return '<p class="muted">Belge yükleme yetkiniz yok.</p>';
       const turler = [...docs.typeCfg().filter((t) => t.aktif).map((t) => t.ad), "Diğer"], sureli = docs.sureliTurler();
+      const defP = this.defPid ? this.people.find((x) => x.id === this.defPid) : null;
       const dl = `<datalist id="bdPL">${this.people.map((p) => `<option value="${esc(this.label(p))}">`).join("")}</datalist>`;
       const body = this.rows.map((r, i) => {
         const p = r.pid ? this.people.find((x) => x.id === r.pid) : null;
         const chip = r.durum ? `<span class="tag ${r.durum.startsWith("✓") ? "t-ok" : "t-amb"}">${esc(r.durum)}</span>` : this.ok(r) ? `<span class="tag t-ok">${r.how === "sicil" ? "Eşleşti (sicil)" : "Eşleşti (ad-soyad)"}</span>` : r.how === "belirsiz" ? '<span class="tag t-amb">Birden fazla aday</span>' : '<span class="tag" style="background:#fee2e2;color:#991b1b">Eşleşmedi / eksik</span>';
-        return `<tr><td class="xs">${esc(r.f.name)}</td><td><input class="inp ft-form" list="bdPL" data-bk="${i}" value="${esc(p ? this.label(p) : "")}" placeholder="${r.cand.length ? r.cand.length + " aday: yazarak seçin" : "Kişi seçin"}" style="width:230px"></td><td><select class="sel ft-form" data-bt="${i}"><option value="">Seçin…</option>${turler.map((t) => `<option ${t === r.tur ? "selected" : ""}>${esc(t)}</option>`).join("")}</select>${sureli.has(r.tur) ? `<input type="date" class="inp ft-form" data-bg="${i}" value="${esc(r.gec)}" title="Geçerlilik tarihi" style="margin-left:4px">` : ""}</td><td>${chip}</td><td><button class="btn btn-sm" data-bx="${i}" type="button" aria-label="Çıkar">✕</button></td></tr>`;
+        return `<tr><td class="xs">${esc(r.f.name)}</td><td><input class="inp ft-form" list="bdPL" data-bk="${i}" value="${esc(p ? this.label(p) : "")}" placeholder="${r.cand.length ? r.cand.length + " aday: yazarak seçin" : "Kişi seçin"}" style="width:230px"></td><td><select class="sel ft-form" data-bt="${i}"><option value="">Seçin…</option>${turler.map((t) => `<option ${t === r.tur ? "selected" : ""}>${esc(t)}</option>`).join("")}</select>${sureli.has(r.tur) ? `<input type="date" class="inp ft-form" data-bg="${i}" value="${esc(r.gec)}" title="Geçerlilik tarihi" style="margin-left:4px">` : ""}</td><td class="xs muted">${r.pid && r.tur ? esc(this.c.docs.stdName(this.c.repo.get(r.pid), r.tur, r.f.name, r.pid)) : ""}</td><td>${chip}</td><td><button class="btn btn-sm" data-bx="${i}" type="button" aria-label="Çıkar">✕</button></td></tr>`;
       }).join("");
       const hazir = this.rows.filter((r) => this.ok(r) && !r.durum.startsWith("✓")).length;
-      return `${dl}<div class="bgdrop" id="bdDrop">Dosyaları buraya <b>sürükleyip bırakın</b> veya <label class="btn btn-sm">dosya seç…<input type="file" id="bdFiles" accept="${DOC_ACCEPT}" multiple hidden></label><div class="muted xs" style="margin-top:4px">Dosya adı örneği: “Ali Veli - Adli sicil.pdf” (önce ad-soyad, bulunamazsa sicil no ile eşleşir). Önizlemeyi kontrol edip onaylamadan yükleme yapılmaz.</div></div>
-      ${this.rows.length ? `<table class="grid-t mini" style="margin-top:10px"><thead><tr><th>Dosya</th><th>Kişi</th><th>Belge türü</th><th>Durum</th><th></th></tr></thead><tbody>${body}</tbody></table><div class="flex gap-2 items-center" style="margin-top:10px"><span class="tag t-ok">${hazir} hazır</span><span class="tag t-amb">${this.rows.filter((r) => !this.ok(r) && !r.durum).length} elle tamamlanacak</span><span class="sp" style="flex:1"></span><button class="btn" data-a="clear" type="button">Listeyi temizle</button><button class="btn btn-primary" data-a="go" type="button" ${hazir ? "" : "disabled"}>Onayla ve yükle (${hazir})</button></div><p class="muted xs">Aynı kişide aynı türde belge varsa dosya o belgenin yeni sürümü olarak eklenir.</p>` : ""}`;
+      return `${dl}<div class="flex gap-2 items-center" style="margin-bottom:8px"><label class="muted sm">Dosyaların kişisi (adında kişi yoksa bu kişiye atanır):</label><input class="inp ft-form" list="bdPL" id="bdDef" value="${esc(defP ? this.label(defP) : "")}" placeholder="Kişi seçin (isteğe bağlı)" style="width:260px"></div><div class="bgdrop" id="bdDrop">Dosyaları buraya <b>sürükleyip bırakın</b> veya <label class="btn btn-sm">dosya seç…<input type="file" id="bdFiles" accept="${DOC_ACCEPT}" multiple hidden></label><div class="muted xs" style="margin-top:4px">Dosya adı örnekleri: “Ali Veli - Adli sicil.pdf” (önce ad-soyad, bulunamazsa sicil no) · “11.pdf” veya “11 - Ali Veli.pdf” (başındaki sayı belge türü numarasıdır, Ayarlar › Belge kontrol listesi). Yüklenen dosya otomatik “NN - Ad Soyad - Tür” adını alır. Önizlemeyi kontrol edip onaylamadan yükleme yapılmaz.</div></div>
+      ${this.rows.length ? `<table class="grid-t mini" style="margin-top:10px"><thead><tr><th>Dosya</th><th>Kişi</th><th>Belge türü</th><th>Yeni ad</th><th>Durum</th><th></th></tr></thead><tbody>${body}</tbody></table><div class="flex gap-2 items-center" style="margin-top:10px"><span class="tag t-ok">${hazir} hazır</span><span class="tag t-amb">${this.rows.filter((r) => !this.ok(r) && !r.durum).length} elle tamamlanacak</span><span class="sp" style="flex:1"></span><button class="btn" data-a="clear" type="button">Listeyi temizle</button><button class="btn btn-primary" data-a="go" type="button" ${hazir ? "" : "disabled"}>Onayla ve yükle (${hazir})</button></div><p class="muted xs">Aynı kişide aynı türde belge varsa dosya o belgenin yeni sürümü olarak eklenir.</p>` : ""}`;
     }
     dlHtml() {
       const { access, docs } = this.c;
@@ -141,6 +148,14 @@
         const r = this.rows[+t.dataset.bk], p = this.byLabel.get(t.value);
         r.pid = p ? p.id : null;
         r.how = p ? "elle" : "yok";
+        this.draw();
+      } else if (t.id === "bdDef") {
+        const p = this.byLabel.get(t.value);
+        this.defPid = p ? p.id : null;
+        if (p) for (const r of this.rows) if (!r.pid) {
+          r.pid = p.id;
+          r.how = "varsayılan";
+        }
         this.draw();
       } else if (t.dataset.dt != null) {
         t.checked ? this.dlTur.add(t.dataset.dt) : this.dlTur.delete(t.dataset.dt);
