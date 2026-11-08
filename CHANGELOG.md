@@ -4,6 +4,12 @@ Biçim: dilim bazlı, en yeni üstte. Sürüm numarası `0.1.<Actions çalışma
 
 ## [Yayınlanmadı]
 - `docs/YETKI.md`: rol ve kapsam belgesi eklendi.
+### Dilim 13c — Belgeler sekmesi kart arayüzü (SQL yok)
+- Üstte özet: zorunlu belge doluluk halkası (%), eksik/yaklaşan/dolmuş sayaçları, süz (tümü / yalnız eksik / süresi yaklaşan).
+- Tür sırasıyla satırlar: yüklü (yeşil), yakında dolar (sarı), dolmuş/eksik zorunlu (kırmızı), isteğe bağlı boş tür (gri) ve "Yükle" düğmesi.
+- "Önizle": PDF/resim pencerede açılır (indirme düğmesiyle). Dosyalar sürükle-bırak alanına bırakılıp seçili türle yüklenir.
+- Kapsam dışı kişide doluluk/eksik gösterilmez.
+
 ### Dilim 13b — Belge sürüm geçmişi (SQL sınanmadı)
 - Şema 016: `belgeler.surum`, `belge_surumleri` (doğrudan izin yok), `sp_belge_surum_ekle/surumler/surum_veri`. `sp_belge_meta` 12. sütun: surum.
 - Belge satırında "Yeni sürüm" ve "Geçmiş": eski içerik arşive alınır, güncel + en çok 2 eski sürüm tutulur, fazlası otomatik silinir.

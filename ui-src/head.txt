@@ -142,7 +142,20 @@
 .sg-chips{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0}.sg-chip{display:inline-flex;gap:5px;align-items:center;background:rgba(31,78,121,.1);border-radius:999px;padding:2px 4px 2px 10px}.sg-chip button{border:0;background:transparent;cursor:pointer;font-size:1.1em;color:inherit}
 .sg-res{max-height:170px;overflow:auto;margin-top:4px}
 @media(max-width:800px){.sg-grid{grid-template-columns:1fr}}
-body.user-copy #b_backups{display:none!important}</style>
+body.user-copy #b_backups{display:none!important}.bgsum{display:flex;gap:16px;align-items:center;flex-wrap:wrap;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card-bg,#fff);margin-bottom:10px}
+.bgring{--p:0;width:64px;height:64px;border-radius:50%;background:conic-gradient(var(--ok) calc(var(--p)*1%),var(--line) 0);display:grid;place-items:center;flex:none}
+.bgring b{width:48px;height:48px;border-radius:50%;background:var(--card-bg,#fff);display:grid;place-items:center;font-size:14px}
+.bgstat{display:flex;gap:18px;flex:1;flex-wrap:wrap}.bgstat div span{display:block;color:var(--muted);font-size:11px}.bgstat div strong{font-size:18px}
+.bglist{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--card-bg,#fff)}
+.bgrow{display:grid;grid-template-columns:34px 1fr auto;gap:12px;align-items:center;padding:10px 12px;border-bottom:1px solid var(--line);border-left:4px solid transparent}
+.bgrow:last-child{border-bottom:0}.bgrow.ok{border-left-color:var(--ok)}.bgrow.er{border-left-color:var(--red,#c62828)}.bgrow.wr{border-left-color:#f59e0b}
+.bgic{width:34px;height:34px;border-radius:9px;display:grid;place-items:center;background:#eef2f7;font-size:16px}
+.bgrow .bgm{color:var(--muted);font-size:12px}.bgacts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.bgdrop{margin-top:10px;border:2px dashed var(--line);border-radius:12px;padding:16px;text-align:center;color:var(--muted);background:#f6f8fb}
+.bgdrop.over{border-color:var(--accent);background:#e8f0ff}.bgdrop b{color:var(--accent)}
+.bgprev{width:100%;height:72vh;border:0;background:#f1f4f9}
+@media(max-width:700px){.bgrow{grid-template-columns:34px 1fr}.bgacts{grid-column:1/-1;justify-content:flex-start}}
+</style>
 </head>
 <body>
 <div id="boot" class="bootmsg">Yükleniyor…</div>
