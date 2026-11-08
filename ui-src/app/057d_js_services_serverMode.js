@@ -127,7 +127,7 @@
         const op = this._talepSatir(id);
         if (op) await this.b.call("talepYaz", { ops: [op] });
       }).catch(async (e) => {
-        toast("Talep sunucuya kaydedilemedi, sunucudaki hâl yüklenecek: " + (e.message || e), "err");
+        this._kayHata(); toast("Talep sunucuya kaydedilemedi, sunucudaki hâl yüklenecek: " + (e.message || e), "err");
         try { this.fotoRv = new Map(); await this._load(); } catch (e2) { toast("Yenileme başarısız: " + (e2.message || e2), "err"); }
       }).finally(() => { this.tn--; this._status(); });
       return this.tz;
@@ -493,7 +493,7 @@
             if (v === null) this.ay.delete(k); else this.ay.set(k, kisisel);
           } catch (e) {
             this.aq.clear();
-            toast("Ayar sunucuya kaydedilemedi, sunucudaki değer yüklenecek: " + (e.message || e), "err");
+            this._kayHata(); toast("Ayar sunucuya kaydedilemedi, sunucudaki değer yüklenecek: " + (e.message || e), "err");
             try { this.fotoRv = new Map(); await this._load(); } catch (e2) { toast("Yenileme başarısız: " + (e2.message || e2), "err"); }
             break;
           }
@@ -504,9 +504,20 @@
     _status() {
       const el = document.getElementById("srvBar");
       if (!el) return;
-      el.classList.toggle("bekle", !!(this.q.length || this.sending || this.aq.size || this.asending || this.tn));
+      const mesgul = !!(this.q.length || this.sending || this.aq.size || this.asending || this.tn);
+      el.classList.toggle("bekle", mesgul && !this._hata);
+      el.classList.toggle("hata", !!this._hata);
+      const t = document.getElementById("srvTitle");
+      if (t) t.textContent = this._hata || (mesgul ? "Kaydediliyor…" : "Bağlandı");
       const n = document.getElementById("srvPend");
-      if (n) n.textContent = this.q.length || this.sending || this.aq.size || this.asending || this.tn ? " · kaydediliyor…" : "";
+      if (n) n.textContent = "";
+    }
+    // Kaydedilemedi / Bağlanamadı durumunu kartta gösterir; kayıt hatası 8 sn sonra silinir, bağlantı hatası bağlantı dönünce
+    _kayHata() {
+      this._hata = "Kaydedilemedi";
+      this._status();
+      clearTimeout(this._hataT);
+      this._hataT = setTimeout(() => { if (this._hata === "Kaydedilemedi") { this._hata = null; this._status(); } }, 8000);
     }
     flush() {
       if (this.sending) return this.sending;
@@ -524,7 +535,7 @@
               continue;
             } catch (e) {
               this.q.length = 0;
-              toast((tur === "o" ? "Organizasyon" : "Özel alan") + " sunucuya kaydedilemedi, yerel değişiklik geri alındı: " + (e.message || e), "err");
+              this._kayHata(); toast((tur === "o" ? "Organizasyon" : "Özel alan") + " sunucuya kaydedilemedi, yerel değişiklik geri alındı: " + (e.message || e), "err");
               try { this.fotoRv = new Map(); await this._load(); } catch (e2) { toast("Yenileme başarısız: " + (e2.message || e2), "err"); }
               break;
             }
@@ -548,7 +559,7 @@
             for (const o of batch) if (o.t === "d") this.rv.delete(o.id);
           } catch (e) {
             this.q.length = 0;
-            toast(e.code === "cakisma" ? e.message : "Sunucuya kaydedilemedi, yerel değişiklik geri alındı: " + (e.message || e), e.code === "cakisma" ? "warn" : "err");
+            this._kayHata(); toast(e.code === "cakisma" ? e.message : "Sunucuya kaydedilemedi, yerel değişiklik geri alındı: " + (e.message || e), e.code === "cakisma" ? "warn" : "err");
             try { this.fotoRv = new Map(); await this._load(); } catch (e2) { toast("Yenileme başarısız: " + (e2.message || e2), "err"); }
             break;
           }
@@ -586,14 +597,14 @@
 #srvOv button{margin-top:14px;padding:8px 16px;border:0;border-radius:6px;background:#0f766e;color:#fff;font-size:14px;cursor:pointer}
 #srvOv button:disabled{opacity:.5;cursor:wait}
 #srvOv .err{color:#b91c1c;font-size:13px;margin-top:10px;white-space:pre-wrap}#srvOv .inf{color:#0f766e;font-size:13px;margin-top:10px}
-#srvBar{position:fixed;left:10px;bottom:10px;z-index:9000;width:214px;box-sizing:border-box;background:#065f46;color:#ecfdf5;transition:background .3s;border-radius:12px;padding:9px 11px 10px;font-size:12px;line-height:1.35;box-shadow:0 4px 14px rgba(0,0,0,.3)}
+#srvBar{position:fixed;left:10px;bottom:10px;z-index:9000;width:180px;max-width:calc(100vw - 20px);box-sizing:border-box;background:#065f46;color:#ecfdf5;transition:background .3s;border-radius:12px;padding:9px 11px 10px;font-size:11.5px;line-height:1.35;box-shadow:0 4px 14px rgba(0,0,0,.3)}
 #srvBar .h{display:flex;gap:6px;align-items:center}#srvBar .h b{color:#fff;flex:1}#srvBar .h .v{color:#a7f3d0;font-size:11px}
 #srvBar .h .c{background:transparent;border:0;color:#94a3b8;cursor:pointer;font-size:14px;line-height:1;padding:0 2px}
-#srvBar .r{display:flex;gap:6px;margin-top:4px}#srvBar .r span:first-child{color:#a7f3d0;min-width:66px}#srvBar .r span:last-child{flex:1;word-break:break-word}
+#srvBar .r{display:flex;gap:6px;margin-top:4px}#srvBar .r span:first-child{color:#a7f3d0;min-width:70px;flex:none}#srvBar .r span:last-child{flex:1;word-break:break-word}
 #srvBar .gz{color:#a7f3d0;font-style:italic}
 #srvBar button.y{margin-top:8px;width:100%;background:#334155;color:#fff;border:0;border-radius:6px;padding:4px 0;cursor:pointer;font-size:12px}
 #srvBar button.y{background:#047857}#srvBar.yeni #srvRf{background:#f59e0b;color:#111}
-#srvBar.bekle,#srvBar.bagl{background:#92400e}
+#srvBar.bekle,#srvBar.bagl{background:#92400e}#srvBar.hata{background:#991b1b}
 #srvBar.kucuk{width:auto}#srvBar.kucuk .b{display:none}
 body.srv #banner,body.srv #b_connect,body.srv #b_backups,body.srv #pill,body.srv .stabbtn[data-st=veri],body.srv [data-local]{display:none!important}body:not(.srv) .srvonly{display:none!important}
 </style>`);
@@ -635,14 +646,15 @@ body.srv #banner,body.srv #b_connect,body.srv #b_backups,body.srv #pill,body.srv
         await this._baglan({ server: saved.Server, database: saved.Database, windowsAuth: saved.WindowsAuth !== false, user: saved.User || "", password: "", useSaved: true, encrypt: true, trust: !!saved.Trust, remember: true },
           (t) => this._barBagl(t));
       } catch (e) {
-        document.getElementById("srvBar")?.remove();
+        const k = document.getElementById("srvBar");
+        if (k) { k.className = "hata"; const tt = document.getElementById("srvTitle"); if (tt) tt.textContent = "Bağlanamadı"; }
         this.open(e.message || String(e));
       }
     }
     _barBagl(t) {
       const i = document.getElementById("srvInfo");
       if (i) { i.textContent = t; return; }
-      document.body.insertAdjacentHTML("beforeend", `<div id="srvBar" class="bagl"><div class="h"><span style="color:#fbbf24">●</span><b>SQL Server</b></div><div class="b"><div class="r"><span>Durum</span><span id="srvInfo">${esc(t)}</span></div></div></div>`);
+      document.body.insertAdjacentHTML("beforeend", `<div id="srvBar" class="bagl"><div class="h"><span style="color:#fbbf24">●</span><b id="srvTitle">Bağlanıyor…</b></div><div class="b"><div class="r"><span>Sunucu tipi</span><span>SQL Server</span></div></div><div class="b"><div class="r"><span>Durum</span><span id="srvInfo">${esc(t)}</span></div></div></div>`);
     }
     async _baglan(args, info) {
       info("Bağlanılıyor…");
@@ -808,12 +820,12 @@ body.srv #banner,body.srv #b_connect,body.srv #b_backups,body.srv #pill,body.srv
       document.getElementById("srvBar")?.remove();
       const rolAd = ROLES[SRV_ROLE[this.me.rol]] || this.me.rol;
       const org = this.me.kapsam_org_id ? this.ctx.database.get("SELECT ad FROM organizasyon WHERE id=?", [this.me.kapsam_org_id])?.ad : null;
-      const y = this._yonetici(), gz = '<span class="gz" title="Yalnızca yönetici görür">gizli</span>';
+      const y = this._yonetici();
       const sat = (a, d) => `<div class="r"><span>${a}</span><span>${d}</span></div>`;
       let kucuk = false;
       try { kucuk = localStorage.getItem("ozluk_srvbar") === "0"; } catch { }
-      document.body.insertAdjacentHTML("beforeend", `<div id="srvBar" class="${kucuk ? "kucuk" : ""}"><div class="h"><span style="color:#6ee7b7">●</span><b>SQL Server</b><span class="v">v${esc(this.ver || "?")}</span><button class="c" id="srvCol" type="button" title="Küçült / büyüt">${kucuk ? "+" : "–"}</button></div><div class="b">
-        ${sat("Sunucu", y ? esc(this.args?.server || "") : gz)}${sat("Veritabanı", y ? esc(this.args?.database || "") : gz)}
+      document.body.insertAdjacentHTML("beforeend", `<div id="srvBar" class="${kucuk ? "kucuk" : ""}"><div class="h"><span style="color:#6ee7b7">●</span><b id="srvTitle">Bağlandı</b><span class="v">v${esc(this.ver || "?")}</span><button class="c" id="srvCol" type="button" title="Küçült / büyüt">${kucuk ? "+" : "–"}</button></div><div class="b">
+        ${sat("Sunucu tipi", "SQL Server")}${y ? sat("Sunucu", esc(this.args?.server || "")) + sat("Veritabanı", esc(this.args?.database || "")) : ""}
         ${sat("Kullanıcı", esc(this.me.hesap))}${sat("Rol", esc(rolAd))}${sat("Kapsam", esc(org || "Tüm kurum"))}
         ${sat("Kayıt", `<span id="srvN">${this.n}</span><span id="srvPend"></span><span id="srvFoto"></span>`)}
         <button class="y" id="srvRf" type="button">Yenile</button>${y ? '<button class="y" id="srvChg" type="button" style="margin-top:4px;background:#047857">Bağlantıyı değiştir</button>' : ""}</div></div>`);
@@ -858,6 +870,7 @@ body.srv #banner,body.srv #b_connect,body.srv #b_backups,body.srv #pill,body.srv
         try {
           const f = await this.b.call("personelSurum");
           const ay = JSON.stringify(await this.b.call("ayarYukle"));
+          if (this._hata === "Bağlanamadı") { this._hata = null; this._status(); }
           if (!this.fp) return;
           if (this.ayIz === void 0) this.ayIz = ay;
           if (this._imza(f, ay) === this._imza(this.fp, this.ayIz)) return;
@@ -872,7 +885,7 @@ body.srv #banner,body.srv #b_connect,body.srv #b_backups,body.srv #pill,body.srv
             bar?.classList.remove("yeni");
             toast("Başkasının değişikliği yüklendi", "ok");
           } finally { this.oto = false; }
-        } catch { this.oto = false; }
+        } catch { this.oto = false; if (!this._hata) { this._hata = "Bağlanamadı"; this._status(); } }
       }, 20000);
     }
   };
