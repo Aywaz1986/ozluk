@@ -261,6 +261,21 @@ with sync_playwright() as p:
     print('gecersiz biçim gonderilmedi:',pg.evaluate('window.__asg===undefined'))
     pg.fill('#agS','0.1.20');pg.click('.modal-wrap [data-ok]');pg.wait_for_timeout(500)
     print('kaydedildi:',pg.evaluate('window.__asg'),'| modal kapandi:',pg.evaluate('!document.getElementById("agS")'))
+    # --- Görünürlük (Dilim 11d)
+    r=pg.evaluate("""(()=>{const c=__ozlukApp.ctx,o=c.org,vis=c.vis;c.access.role='yonetici';
+      const p=c.database.get("SELECT id,org_id FROM personeller WHERE org_id IS NOT NULL LIMIT 1");if(!p)return {yok:true};
+      const rec={org_id:p.org_id,id:p.id,ayrilis_tarihi:''};const own=o.get(p.org_id);const diger=o.flat().map(x=>x.node.id).find(i=>!o.subtreeIds(p.org_id).includes(i)&&!o.subtreeIds(i).includes(p.org_id));
+      const out={};out.bos=vis.tabApplies(2,rec);
+      vis.setTab(2,{durum:[],org:[own.id]});out.kendi=vis.tabApplies(2,rec);
+      if(diger){vis.setTab(2,{durum:[],org:[diger]});out.baska=vis.tabApplies(2,rec);}
+      if(own.ust_id!=null){vis.setTab(2,{durum:[],org:[own.ust_id]});out.ust=vis.tabApplies(2,rec);}
+      vis.setTab(2,{durum:['ayrilan'],org:[own.id]});out.durumVe=vis.tabApplies(2,rec);
+      vis.setTab(2,{durum:[],org:[]});out.temiz=vis.tabApplies(2,rec);
+      const k=FIELDS.find(f=>f.k!=='foto').k;vis.setFieldOrg(k,diger?[diger]:[own.id]);out.alanBaska=c.sgroups.applies(k,rec);out.sql=JSON.stringify(c.sgroups.sqlFor(k)).slice(0,60);
+      vis.setFieldOrg(k,[]);out.alanTemiz=c.sgroups.applies(k,rec);
+      const h=document.createElement('div');document.body.appendChild(h);new VisibilityPanel(c).mount(h);out.satir=h.querySelectorAll('tbody tr').length;h.remove();
+      return out})()""")
+    print('gorunurluk:',r)
     # --- Outlook (Dilim 11b): tek kişi
     pg.evaluate('__ozlukApp.ctx.access.role="yonetici";__ozlukApp.ctx.access.apply&&__ozlukApp.ctx.access.apply();window.__ol=[];window.__posted=[]')
     pg.evaluate('__ozlukApp.ctx.bus.emit("info:request",{personId:__ozlukApp.ctx.database.get("SELECT id FROM personeller LIMIT 1").id})')

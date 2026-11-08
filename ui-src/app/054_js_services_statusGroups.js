@@ -63,8 +63,12 @@
     }
     // Kişi (org_id, id, ayrilis_tarihi) alanın kapsamında mı? Kapsam tanımsızsa her zaman evet.
     applies(k, rec) {
-      const sc = this.scopeOf(k);
-      if (!sc.length) return true;
+      if (this.c.vis && !this.c.vis.fieldOrgOk(k, rec)) return false;
+      return this.matchTokens(this.scopeOf(k), rec);
+    }
+    // Durum belirteçleri (aktif / ayrilan / grp:<id>) kişiye uyuyor mu? Boş liste = herkes.
+    matchTokens(sc, rec) {
+      if (!sc || !sc.length) return true;
       const left = !!String(rec?.ayrilis_tarihi ?? "").trim();
       for (const s of sc) {
         if (s === "aktif" && !left) return true;
@@ -77,6 +81,9 @@
       }
       return false;
     }
+    tokensLabel(sc) {
+      return sc.map((s) => s === "aktif" ? "Aktif" : s === "ayrilan" ? "Ayrılan" : this.get(s.slice(4))?.ad || "(silinmiş grup)").join(", ");
+    }
     // Alan gösterilsin mi: kapsamdaysa veya (veri kaybolmasın diye) dolu ise
     shows(k, rec) {
       if (this.applies(k, rec)) return true;
@@ -85,6 +92,12 @@
     }
     // SQL karşılığı: kapsam yoksa null
     sqlFor(k) {
+      const dur = this._sqlDurum(k), org = this.c.vis?.fieldOrgSql(k) || null;
+      if (!org) return dur;
+      if (!dur) return org;
+      return [`(${dur[0]} AND ${org[0]})`, [...dur[1], ...org[1]]];
+    }
+    _sqlDurum(k) {
       const sc = this.scopeOf(k);
       if (!sc.length) return null;
       const parts = [], p = [];

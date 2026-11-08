@@ -71,8 +71,8 @@
       const edit = this.mode === "edit";
       const ayr = this.rec.durum === "ayrilan";
       const photo = this.photoChange === null ? null : this.photoChange ? this.photoTmp : this.photoUrl;
-      const tabs = [...TABS.filter((t) => (t.id !== 8 || this.id && ayr) && (!FIELDS.some((f) => f.tab === t.id) || this.visFields(t.id).length)), ...this.id ? [{ id: 9, l: "Belgeler" + (this.c.docs.count(this.id) ? ` (${this.c.docs.count(this.id)})` : "") }, { id: 6, l: "Değişiklik geçmişi" }] : []];
-      if (![6, 9].includes(this.tab) && !tabs.some((t) => t.id === this.tab) && tabs.length) this.tab = tabs[0].id;
+      const tabs = [...TABS.filter((t) => (t.id !== 8 || this.id && ayr) && (!FIELDS.some((f) => f.tab === t.id) || this.visFields(t.id).length) && this.tabOk(t.id)), ...this.id ? [...this.tabOk(9) ? [{ id: 9, l: "Belgeler" + (this.c.docs.count(this.id) ? ` (${this.c.docs.count(this.id)})` : "") }] : [], { id: 6, l: "Değişiklik geçmişi" }] : []];
+      if ((![6, 9].includes(this.tab) || this.tab === 9 && !this.tabOk(9)) && !tabs.some((t) => t.id === this.tab) && tabs.length) this.tab = tabs[0].id;
       this.root.innerHTML = `
       <div class="idbar">
         <div class="idphoto" ${edit ? 'title="Fotoğraf değiştir"' : ""}>${photo ? `<img src="${photo}" alt="Fotoğraf">` : `<span>${esc(initials(r.adi_soyadi))}</span>`}</div>
@@ -132,6 +132,13 @@
     // Alan görünürlüğü: kişinin durumuna (aktif/ayrılan/grup) göre kapsam dışı alanlar gizlenir (dolu olanlar kalır)
     scopeRec() {
       return this.mode === "edit" ? { ...this.rec, ...this.form, id: this.id, org_id: this.curOrg() } : this.rec;
+    }
+    // Ayarlar › Görünürlük: sekme bu kişi için (durum + birim kuralı) gösterilsin mi? İçinde dolu veri varsa kural dışı olsa da görünür.
+    tabOk(tab) {
+      const vis = this.c.vis, r = this.scopeRec();
+      if (!vis || vis.tabApplies(tab, r)) return true;
+      if (tab === 9) return !!(this.id && this.c.docs.count(this.id));
+      return FIELDS.some((f) => f.tab === tab && String(this.rec?.[f.k] ?? "").trim() !== "");
     }
     visFields(tab) {
       const sg = this.c.sgroups, r = this.scopeRec();

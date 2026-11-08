@@ -93,7 +93,12 @@ BEGIN TRY
 
     INSERT dbo.islem_log(islem_turu, aciklama) VALUES (N'Bakım', N'Test verisi temizlendi (taşıma öncesi)');
     COMMIT;
-    ALTER SECURITY POLICY dbo.pol_personeller WITH (STATE = ON);
+    BEGIN TRY
+        ALTER SECURITY POLICY dbo.pol_personeller WITH (STATE = ON);
+    END TRY
+    BEGIN CATCH
+        PRINT N'UYARI: silme tamamlandı ama satır güvenliği (pol_personeller) yeniden AÇILAMADI. Hemen çalıştırın: ALTER SECURITY POLICY dbo.pol_personeller WITH (STATE = ON);  Hata: ' + ERROR_MESSAGE();
+    END CATCH;
 
     PRINT N'--- Pasife alınan kullanıcılar (varsa) (Kullanıcılar ekranından kapsamı seçip etkinleştirin) ---';
     SELECT hesap FROM @pasif;
@@ -103,5 +108,5 @@ BEGIN CATCH
     IF @@TRANCOUNT > 0 ROLLBACK;
     BEGIN TRY ALTER SECURITY POLICY dbo.pol_personeller WITH (STATE = ON); END TRY BEGIN CATCH END CATCH;
     DECLARE @m NVARCHAR(2000) = ERROR_MESSAGE();
-    RAISERROR(N'HATA, hiçbir şey silinmedi: %s', 16, 1, @m);
+    RAISERROR(N'HATA (silme işlemi geri alındı, hiçbir şey silinmedi): %s', 16, 1, @m);
 END CATCH;

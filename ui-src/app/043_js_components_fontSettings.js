@@ -17,7 +17,7 @@
     { id: "album", l: "Albüm ekranı (kontrol paneli)", h: "Albüm ekranındaki ayar paneli, alan seçimi, birleştirme listesi, sayfa çubuğu ve önizleme özeti. Albüm sayfalarının içindeki yazılar (bölüm başlığı, ad, bilgi satırları) albümün kendi yazı ayarlarını kullanır", v: "--fs-album", ff: "--ff-album", d: null },
     { id: "cikti", l: "Yazdırma ve PDF çıktıları", h: "Özlük kartı yazdır/PDF/Word çıktısı ve toplu çıktı (dizin, imza listesi). Boyut punto (pt) cinsindendir; albüm çıktısı albümün kendi ayarını kullanır", v: "--fs-cikti", ff: "--ff-cikti", d: 11, pt: true }
   ];
-  var STABS = [["gorunum", "Görünüm", ""], ["org", "Organizasyon ve sayaç", "org"], ["guv", "Kullanıcılar ve güvenlik", "admin"], ["alan", "Özel alanlar", "admin"], ["talep", "Bilgi talebi", "admin"], ["sg", "Durum grupları", "admin"], ["belge", "Belge kontrol listesi", "admin"], ["ics", "Takvim aktarımı", "reveal"], ["kural", "Kurallar ve eşikler", "admin"], ["veri", "Veri koruma", "admin"]];
+  var STABS = [["gorunum", "Görünüm", ""], ["org", "Organizasyon ve sayaç", "org"], ["guv", "Kullanıcılar ve güvenlik", "admin"], ["alan", "Özel alanlar", "admin"], ["gv", "Görünürlük", "admin"], ["talep", "Bilgi talebi", "admin"], ["sg", "Durum grupları", "admin"], ["belge", "Belge kontrol listesi", "admin"], ["ics", "Takvim aktarımı", "reveal"], ["kural", "Kurallar ve eşikler", "admin"], ["veri", "Veri koruma", "admin"]];
   var SYS = "Segoe UI, system-ui, -apple-system, Arial, sans-serif";
   var COMMON = ["Segoe UI", "Calibri", "Arial", "Tahoma", "Verdana", "Trebuchet MS", "Cambria", "Georgia", "Consolas"];
   var FontSettings = class {
@@ -184,6 +184,7 @@ ${(() => { const a = this.c.requests.ayar(), ta = (id, v, r) => `<textarea id="$
         <div class="flex gap-2 flex-wrap"><button class="btn btn-sm" data-a="set-export" type="button">Ayarları dosyaya aktar</button><label class="btn btn-sm">Ayar dosyası yükle<input type="file" id="setImp" accept=".json,application/json" hidden></label></div></section>`;
       })()}</div>
       ${P("alan", "admin")}<div id="cfHost"></div></div>
+      ${P("gv", "admin")}<div id="gvHost"></div></div>
       ${P("veri", "admin")}<section><h4 class="sec ft-baslik">Belgeler ve dosya boyutu</h4>${(() => {
         const d = this.c.docs.stats();
         return `<p class="sm">Veritabanı dosyası: <b>${fmtBytes(d.db)}</b> · Belgeler: <b>${d.n}</b> dosya, <b>${fmtBytes(d.bytes)}</b>${d.orig > d.bytes * 1.15 ? ` <span class="muted">(sıkıştırma ile ${fmtBytes(d.orig - d.bytes)} tasarruf)</span>` : ""}</p><p class="muted sm">Belgeler ozluk.db içinde saklanır; her yedek de aynı oranda büyür. Otomatik yedek sayısını belge hacmine göre ayarlayın.${d.db > 314572800 ? " <b>Dosya 300 MB’ı aştı: yavaşlama olabilir, eski belgeleri azaltmayı düşünün.</b>" : ""}</p>`;
@@ -209,6 +210,8 @@ ${(() => { const a = this.c.requests.ayar(), ta = (id, v, r) => `<textarea id="$
       if (bgh) new DocTypesPanel(this.c).mount(bgh);
       const ich = this.root.querySelector("#icsHost");
       if (ich) this.c.ics.mount(ich);
+      const gvh = this.root.querySelector("#gvHost");
+      if (gvh) new VisibilityPanel(this.c).mount(gvh);
       const cf = this.root.querySelector("#cfHost");
       if (cf) new CustomFieldsPanel(this.c).mount(cf);
     }
