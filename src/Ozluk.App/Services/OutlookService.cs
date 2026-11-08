@@ -71,7 +71,7 @@ public static class OutlookService
                 tcs.SetResult();
             }
             catch (OzlukException oe) { tcs.SetException(oe); }
-            catch (Exception ex) { tcs.SetException(new OzlukException("outlook", "Outlook taslağı oluşturulamadı: " + ex.Message)); }
+            catch (Exception ex) { tcs.SetException(new OzlukException("outlook", "Outlook taslağı oluşturulamadı: " + ex.Message + " (0x" + ex.HResult.ToString("X8") + ")")); }
             finally { try { if (Directory.Exists(tmp)) Directory.Delete(tmp, true); } catch { } }
         });
         t.SetApartmentState(ApartmentState.STA);

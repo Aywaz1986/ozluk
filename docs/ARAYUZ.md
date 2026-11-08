@@ -19,6 +19,8 @@ Her yeni komut bu tabloya eklenir (dilim bitiş şartı).
 | `logYukle` | bas, bit (yyyy-AA-gg), son, adet | satirlar, son, bitti | etkin `log` yetkisi; kapsam süzgeci | 9b |
 | `kullaniciListe` | — | kullanıcı listesi | yönetici | 3 |
 | `kullaniciKaydet` | hesap, ad, rol, kapsamOrgId, aktif | true (ekler veya günceller; son etkin yönetici kaldırılamaz) | yönetici | 3 |
+| `varsayilanBaglantiYaz` | server, database, encrypt, trust | yol | yalnızca yönetici (bağlıyken) | 11d |
+| `varsayilanBaglantiDurum` | — | var, yol | herkes | 11d |
 | `outlookVar` | — | var (klasik Outlook kurulu mu) | herkes (SQL gerekmez) | 11b |
 | `outlookTaslak` | to, subject, body, kaydet, ek[{ad,veri(base64)}] | tamam. kaydet=false: Outlook penceresi açar; true: Taslaklar'a kaydeder. **Mail hiçbir koşulda otomatik gönderilmez** | herkes (arayüzde `edit` yetkisi gerekir) | 11b |
 | `asgariSurumOku` | — | asgari, uygulama (çalışan sürüm), sema | bağlanabilen kişi | 11 |

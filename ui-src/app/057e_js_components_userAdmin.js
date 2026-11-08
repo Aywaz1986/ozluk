@@ -61,7 +61,7 @@
     foot.innerHTML = '<button class="btn" data-toplu type="button">Toplu ekle</button><button class="btn btn-primary" data-yeni type="button">+ Kullanıcı ekle</button><button class="btn" data-k type="button">Kapat</button>';
     const m = openModal({ title: "Kullanıcılar ve yetkiler", width: 1000, footer: foot, content: "" });
     const ciz = () => {
-      m.body.innerHTML = `<p class="muted sm">Uygulamaya giriş izni AD grubundan gelir; burada kişinin <b>rolü, kapsamı ve özel yetkileri</b> tanımlanır. Kaydı olmayan kişi bağlansa da hiç kayıt göremez.</p>
+      m.body.innerHTML = `<p class="muted sm">Sunucuya bağlanabilen herkes uygulamayı açabilir, ancak yalnızca bu listedeki etkin hesaplar kayıt görür; burada kişinin <b>rolü, kapsamı ve özel yetkileri</b> tanımlanır. Kaydı olmayan kişi bağlansa da hiç kayıt göremez.</p>
       <table class="tbl" style="width:100%"><thead><tr><th>Hesap</th><th>Ad / Özlük kartı</th><th>Rol</th><th>Kapsam</th><th>Özel yetki</th><th>Durum</th><th></th></tr></thead><tbody>${liste.map((k) => {
         const y = k.yetkiler ? JSON.parse(k.yetkiler) : [];
         return `<tr><td>${esc(k.hesap)}</td><td>${esc(k.kisi_adi || k.ad || "")}${k.kisi_adi ? "" : ' <span class="muted sm">(kartı yok)</span>'}</td><td>${esc(UA_ROL[k.rol] || k.rol)}</td><td>${esc(orgAd(k.kapsam_org_id))}</td><td>${y.length ? y.length + " fark" : "—"}</td><td>${k.aktif ? "Etkin" : "<b>Pasif</b>"}</td><td><button class="btn btn-sm" data-d="${k.id}" type="button">Düzenle</button></td></tr>`;
@@ -77,6 +77,12 @@
       try { await srv.b.call("kullaniciYaz", { ops }); await yenile(); toast("Kullanıcı kaydedildi", "ok"); return true; }
       catch (e) { toast("Kaydedilemedi: " + (e.message || e), "err"); return false; }
     };
+    // Personel listesi (combobox): kartta "Kullanıcı adı" varsa Windows hesabı ondan, yoksa ad-soyaddan üretilir
+    const ALAN = "ASELSAN";
+    const kisiler = this.ctx.database.all("SELECT sicil_no, adi_soyadi, kullanici_adi FROM personeller WHERE TRIM(COALESCE(adi_soyadi,''))<>'' ORDER BY adi_soyadi").map((p) => {
+      const ku = String(p.kullanici_adi || "").trim().replace(/^.*\\/, "");
+      return { etiket: `${p.adi_soyadi} · ${p.sicil_no}`, ad: p.adi_soyadi, hesap: `${ALAN}\\${ku || trFold(p.adi_soyadi).replace(/[^a-z0-9]/g, "")}`, uretildi: !ku };
+    });
     const duzenle = (k) => {
       const yeni = !k;
       k = k || { hesap: "", ad: "", rol: "goruntuleyici", kapsam_org_id: null, aktif: true, yetkiler: null };
@@ -88,7 +94,7 @@
       const e = openModal({ title: yeni ? "Kullanıcı ekle" : "Kullanıcı düzenle", width: 760, footer: fo, content: `
         <div class="grid" style="grid-template-columns:1fr 1fr;gap:8px">
           <div><label class="fl">Windows hesabı (ALAN\\kullanici)</label><input id="uaH" class="inp" style="width:100%" value="${esc(k.hesap)}" ${yeni ? "" : "readonly"} placeholder="ASELSAN\\ad.soyad"></div>
-          <div><label class="fl">Ad (isteğe bağlı)</label><input id="uaA" class="inp" style="width:100%" value="${esc(k.ad || "")}"></div>
+          <div><label class="fl">Ad soyad ${yeni ? "(personel listesinden seçin veya yazın)" : "(isteğe bağlı)"}</label><input id="uaA" class="inp" style="width:100%" value="${esc(k.ad || "")}" ${yeni ? 'list="uaPL" autocomplete="off" placeholder="Yazarak arayın…"' : ""}>${yeni ? `<datalist id="uaPL">${kisiler.map((p) => `<option value="${esc(p.etiket)}"></option>`).join("")}</datalist>` : ""}</div>
           <div><label class="fl">Rol</label><select id="uaR" class="inp" style="width:100%">${Object.entries(UA_ROL).map(([v, t]) => `<option value="${v}" ${k.rol === v ? "selected" : ""}>${t}</option>`).join("")}</select></div>
           <div><label class="fl">Kapsam (seçilen birim ve altı)</label><select id="uaK" class="inp" style="width:100%">${srv._orgSecenek(k.kapsam_org_id)}</select></div>
         </div>
@@ -119,6 +125,25 @@
       g("#uaR").onchange = ciz2;
       g("#uaK").onchange = ciz2;
       ciz2();
+      if (yeni) {
+        // Personel seçilince Windows hesabı otomatik gelir; elle değiştirilirse artık üzerine yazılmaz
+        let elle = false;
+        const ipucu = document.createElement("div");
+        ipucu.className = "muted sm";
+        g("#uaH").parentNode.appendChild(ipucu);
+        g("#uaH").addEventListener("input", () => { elle = true; ipucu.textContent = ""; });
+        g("#uaA").addEventListener("input", () => {
+          const p = kisiler.find((x) => x.etiket === g("#uaA").value);
+          if (!p) return;
+          g("#uaA").value = p.ad;
+          if (!elle) {
+            g("#uaH").value = p.hesap;
+            ipucu.textContent = p.uretildi ? "Kartta “Kullanıcı adı” boş: hesap ad-soyaddan üretildi, doğru olduğundan emin olun." : "Hesap, kartın “Kullanıcı adı” alanından alındı.";
+            ipucu.style.color = p.uretildi ? "#b45309" : "";
+          }
+          if (liste.some((x) => String(x.hesap).toLowerCase() === p.hesap.toLowerCase())) { ipucu.textContent = "Bu hesap zaten kullanıcı listesinde."; ipucu.style.color = "#b3382c"; }
+        });
+      }
       fo.querySelector("[data-x]").onclick = () => e.close();
       fo.querySelector("[data-ok]").onclick = async () => {
         const hesap = g("#uaH").value.trim();

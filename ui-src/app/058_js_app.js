@@ -59,6 +59,7 @@
       const ctx = this.ctx = { docs, access, crypto: crypto2, bus, store, database, audit, repo, mask, fileStore, backup, exporter, org };
       ctx.cfields = new CustomFieldService(ctx);
       ctx.sgroups = new StatusGroups(ctx);
+      ctx.vis = new Visibility(ctx);
       ctx.copies = new CopyService(ctx);
       ctx.copies.manager = new CopyManager(ctx);
       fileStore.copies = ctx.copies;

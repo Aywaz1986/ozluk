@@ -36,4 +36,6 @@ arayüz `await call("personelGuncelle", {...})` → Bridge komut tablosunda bulu
 
 ## Dağıtım
 Tek `OzlukDemo.exe` kurum sunucusuna konur. Güncelleme: yeni sürüm yeni klasöre konur, kısayol yönlendirilir (açık exe kilitlenir); ardından asgari sürüm yükseltilerek eski kopyalar devre dışı bırakılır. SmartScreen uyarısı imzasız exe'de beklenir (yönetici gerekmez); kalıcı çözüm kod imzası veya intranet bölgesi.
+- **Sessiz bağlanma (Dilim 11d):** `loadConn` önce exe klasöründeki `Ozluk.baglanti.json` (ortak varsayılan; yalnızca sunucu, veritabanı, Windows kimliği), yoksa kullanıcıya özel DPAPI kaydını okur. Açılış sırası: bağlan (`connect` + `surumAyri`) → `ben` → `surumKontrol` → yetkiler → veri. Bağlantı formu yalnızca yönetici linkiyle açılır. Sunucu/veritabanı adı yönetici dışında arayüzde gösterilmez.
+- **Görünürlük (Dilim 11d):** `Visibility` servisi; kurallar ortak ayarlarda. Sekme/alan kapsamı = durum VE birim (alt birimler dahil).
 - **Outlook (Dilim 11b):** klasik Outlook COM ile (`OutlookService`, late binding, STA iş parçacığı). Mail yalnızca pencere açılarak veya Taslaklar'a kaydedilerek hazırlanır; programdan otomatik gönderim yoktur (kural ve test: kaynakta `.Send(` bulunmaz). Yeni Outlook (web) desteklenmez; sunucu tarafı zamanlanmış gönderim bu yapının kapsamı dışındadır.

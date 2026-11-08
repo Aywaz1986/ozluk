@@ -151,14 +151,18 @@
       if (nb) nb.textContent = s("dbCount") ?? "";
       const tb = document.getElementById("talepcount");
       if (tb) {
-        let n = 0;
+        // Kırmızı: ilgilenilmesi gereken (yanıt gelen + süresi geçen). Yalnızca bekleyen talep varsa turuncu rozet açık talep sayısını gösterir.
+        let n = 0, w = 0;
         try {
           const q = this.c.requests.counts();
           n = q.yanit + q.gec;
+          w = q.gonderildi;
         } catch {
         }
-        tb.textContent = n;
-        tb.hidden = !n;
+        tb.textContent = n || w;
+        tb.hidden = !(n || w);
+        tb.classList.toggle("navwait", !n && w > 0);
+        tb.title = n ? `${n} talep ilgi bekliyor (yanıt gelen / süresi geçen)` : w ? `${w} açık talep yanıt bekliyor` : "";
       }
       this.copyLock(USER_COPY ? s("copyBlocked") : "");
       this.idleGate(USER_COPY && !s("copyBlocked") && s("copyIdle"), s("copyIdleMin"));

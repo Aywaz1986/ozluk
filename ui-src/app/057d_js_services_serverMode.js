@@ -597,7 +597,7 @@
 #srvOv button{margin-top:14px;padding:8px 16px;border:0;border-radius:6px;background:#0f766e;color:#fff;font-size:14px;cursor:pointer}
 #srvOv button:disabled{opacity:.5;cursor:wait}
 #srvOv .err{color:#b91c1c;font-size:13px;margin-top:10px;white-space:pre-wrap}#srvOv .inf{color:#0f766e;font-size:13px;margin-top:10px}
-#srvBar{position:fixed;left:10px;bottom:10px;z-index:9000;width:180px;max-width:calc(100vw - 20px);box-sizing:border-box;background:#065f46;color:#ecfdf5;transition:background .3s;border-radius:12px;padding:9px 11px 10px;font-size:11.5px;line-height:1.35;box-shadow:0 4px 14px rgba(0,0,0,.3)}
+#srvBar{position:fixed;left:18px;bottom:18px;z-index:9000;width:180px;max-width:calc(100vw - 36px);box-sizing:border-box;background:#065f46;color:#ecfdf5;transition:background .3s;border-radius:12px;padding:9px 11px 10px;font-size:11.5px;line-height:1.35;box-shadow:0 4px 14px rgba(0,0,0,.3)}
 #srvBar .h{display:flex;gap:6px;align-items:center}#srvBar .h b{color:#fff;flex:1}#srvBar .h .v{color:#a7f3d0;font-size:11px}
 #srvBar .h .c{background:transparent;border:0;color:#94a3b8;cursor:pointer;font-size:14px;line-height:1;padding:0 2px}
 #srvBar .r{display:flex;gap:6px;margin-top:4px}#srvBar .r span:first-child{color:#a7f3d0;min-width:70px;flex:none}#srvBar .r span:last-child{flex:1;word-break:break-word}
@@ -618,6 +618,8 @@ body.srv #banner,body.srv #b_connect,body.srv #b_backups,body.srv #pill,body.srv
         return this._otoBaglan(saved);
       }
       this.otoDenendi = true;
+      // Bağlantı penceresi herkese gösterilmez: otomatik bağlanma olmadıysa sade bilgi ekranı; form yalnızca "yönetici" bağlantısıyla açılır
+      if (!this._formIste && !this.me) return this._bilgiEkrani(mesaj, saved);
       document.getElementById("srvOv")?.remove();
       const v = (k, d = "") => esc(saved?.[k] ?? d);
       document.body.insertAdjacentHTML("beforeend", `<div id="srvOv"><div class="box">
@@ -628,15 +630,17 @@ body.srv #banner,body.srv #b_connect,body.srv #b_backups,body.srv #pill,body.srv
 <div id="srvSql" style="display:none"><label>Kullanıcı</label><input type="text" id="srvU" value="${v("User")}"><label>Parola</label><input type="password" id="srvP"></div>
 <div class="chk"><input type="checkbox" id="srvT" ${saved?.Trust ? "checked" : ""}><label for="srvT" style="margin:0">Sertifikaya güven</label>
 <input type="checkbox" id="srvR" checked style="margin-left:12px"><label for="srvR" style="margin:0">Hatırla (sonraki açılışta otomatik bağlan)</label></div>
+<div class="chk" id="srvVW"><input type="checkbox" id="srvV"><label for="srvV" style="margin:0">Yönetici: bu bilgileri exe'nin klasöründe <b>varsayılan</b> olarak kaydet (herkes bağlantı penceresi görmeden otomatik bağlanır)</label></div>
 <button id="srvGo">Bağlan</button>${this.me ? '<button id="srvX" style="background:#64748b;margin-left:8px">Vazgeç</button>' : ""}<div class="err" id="srvE">${esc(mesaj)}</div><div class="inf" id="srvI"></div></div></div>`);
       const q = (id) => document.getElementById(id);
-      const sync = () => (q("srvSql").style.display = q("srvW").checked ? "none" : "block");
+      const sync = () => { q("srvSql").style.display = q("srvW").checked ? "none" : "block"; q("srvVW").style.display = q("srvW").checked ? "" : "none"; };
       q("srvW").onchange = sync;
       sync();
       if (q("srvX")) q("srvX").onclick = () => q("srvOv").remove();
       q("srvGo").onclick = () => this._connect({
         server: q("srvS").value.trim(), database: q("srvD").value.trim(), windowsAuth: q("srvW").checked,
-        user: q("srvU").value.trim(), password: q("srvP").value, encrypt: true, trust: q("srvT").checked, remember: q("srvR").checked
+        user: q("srvU").value.trim(), password: q("srvP").value, encrypt: true, trust: q("srvT").checked, remember: q("srvR").checked,
+        varsayilan: q("srvV").checked && q("srvW").checked
       });
     }
     // Kayıtlı bağlantıyla açılışta kendiliğinden bağlanır; olmazsa bağlantı penceresi hata iletisiyle açılır
@@ -651,25 +655,57 @@ body.srv #banner,body.srv #b_connect,body.srv #b_backups,body.srv #pill,body.srv
         this.open(e.message || String(e));
       }
     }
+    // Sade hata/bilgi ekranı (bağlantı formu değil): normal kullanıcı sunucu adını görmez, yalnızca ne yapacağını görür
+    _bilgiEkrani(mesaj, saved) {
+      document.getElementById("srvOv")?.remove();
+      const yok = !saved?.Server;
+      document.body.insertAdjacentHTML("beforeend", `<div id="srvOv"><div class="box">
+<h2>${yok ? "Bağlantı ayarı yapılmamış" : "Sunucuya bağlanılamadı"}</h2>
+<p>${yok ? "Bu bilgisayar için sunucu bağlantısı tanımlı değil. Lütfen yöneticinize başvurun." : "Bağlantı kurulamadı. Ağ bağlantınızı kontrol edip yeniden deneyin; sorun sürerse yöneticinize başvurun."}</p>
+${mesaj && !yok ? `<div class="err" id="srvE">${esc(mesaj)}</div>` : ""}
+${yok ? "" : '<button id="srvRe">Yeniden dene</button>'}
+<p style="margin-top:14px;font-size:11px"><a href="#" id="srvAdm" style="color:#94a3b8">Yönetici: bağlantı ayarları</a></p></div></div>`);
+      const q = (id) => document.getElementById(id);
+      if (q("srvRe")) q("srvRe").onclick = () => { q("srvOv").remove(); this._otoBaglan(saved); };
+      q("srvAdm").onclick = (ev) => { ev.preventDefault(); this._formIste = true; this.open(mesaj); };
+    }
     _barBagl(t) {
       const i = document.getElementById("srvInfo");
       if (i) { i.textContent = t; return; }
       document.body.insertAdjacentHTML("beforeend", `<div id="srvBar" class="bagl"><div class="h"><span style="color:#fbbf24">●</span><b id="srvTitle">Bağlanıyor…</b></div><div class="b"><div class="r"><span>Sunucu tipi</span><span>SQL Server</span></div></div><div class="b"><div class="r"><span>Durum</span><span id="srvInfo">${esc(t)}</span></div></div></div>`);
     }
+    // Sıra: sunucuya bağlan → kullanıcıyı doğrula → sürüm denetimi → yetkiler → veri
     async _baglan(args, info) {
-      info("Bağlanılıyor…");
-      await this.b.call("connect", args);
+      info("Sunucuya bağlanılıyor…");
+      await this.b.call("connect", { ...args, surumAyri: true });
       try { this.ver = (await this.b.call("runtime")).uygulamaSurumu; } catch { }
-      const me = await this.b.call("ben");
+      info("Kullanıcı doğrulanıyor…");
+      let me;
+      try { me = await this.b.call("ben"); }
+      catch (e) {
+        // şema/yordam yoksa sürüm denetimi daha açıklayıcı mesaj verir
+        const sk = await this.b.call("surumKontrol").catch(() => null);
+        throw new Error(sk?.engelle ? sk.mesaj : e.message || String(e));
+      }
       if (!me.kayitli || !me.aktif) {
         throw new Error(`Hesabınız (${me.hesap}) bu uygulamada ${me.kayitli ? "pasif" : "kayıtlı değil"}. Yöneticiye başvurun.`);
       }
+      info("Sürüm denetleniyor…");
+      const sk = await this.b.call("surumKontrol");
+      if (sk.engelle) throw new Error(sk.mesaj);
+      info("Yetkiler yükleniyor…");
       this.me = me;
       this.args = args;
       await this.reload(info);
       document.getElementById("srvOv")?.remove();
       this._bar();
       this._poll();
+      if (args.varsayilan && me.rol === "yonetici") {
+        try {
+          const r = await this.b.call("varsayilanBaglantiYaz", { server: args.server, database: args.database, encrypt: args.encrypt, trust: args.trust });
+          toast("Varsayılan bağlantı kaydedildi: " + r.yol, "ok");
+        } catch (e) { toast("Varsayılan bağlantı kaydedilemedi: " + (e.message || e), "err"); }
+      }
     }
     async _connect(args) {
       const q = (id) => document.getElementById(id);

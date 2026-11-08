@@ -37,6 +37,8 @@ MOCK='''
  if(m.cmd==="kullaniciYaz"){if(window.__kfail)return E("dogrulama","En az bir etkin, tüm kurum kapsamlı yönetici kalmalıdır.");return R({sayi:m.args.ops.length})}
  if(m.cmd==="logYukle"){if(window.__lfail)return E("yetki","İşlem günlüğünü görme yetkiniz yok.");window.__lcalls=(window.__lcalls||[]);window.__lcalls.push([m.args.bas,m.args.bit]);return R({satirlar:[[900,"2026-11-05 10:00:00","Erişim","Kart açıldı",5,"ASELSAN\\\\x"],[901,"2026-11-05 11:00:00","Kullanıcı yönetimi","a → ik",null,"ASELSAN\\\\y"]],son:901,bitti:true})}
  if(m.cmd==="personelSurum")return R({sayi:2500,enYuksekRv:5,orgSayi:1,orgHash:window.__oh||7,belgeSayi:3,belgeHash:window.__bh||11});
+ if(m.cmd==="surumKontrol")return R({durum:"ok",mesaj:"",engelle:false,uygulama:"0.1.30"});
+ if(m.cmd==="varsayilanBaglantiYaz"){window.__vy=m.args;return R({yol:"X:\\ortak\\Ozluk.baglanti.json"})}
  if(m.cmd==="outlookVar")return R({var:true});
  if(m.cmd==="outlookTaslak"){window.__ol=(window.__ol||[]);window.__ol.push({to:m.args.to,kaydet:m.args.kaydet,ek:m.args.ek.map(e=>[e.ad,e.veri.length])});if(window.__olfail)return E("outlook","Klasik Outlook bulunamadı.");return R({tamam:true})}
  if(m.cmd==="asgariSurumOku")return R({asgari:"0.1.5",uygulama:"0.1.30",sema:14});
@@ -50,7 +52,7 @@ with sync_playwright() as p:
     pg.goto('file:///tmp/idx.html');pg.wait_for_selector('#srvOv',timeout=15000)
     # kayıtsız kullanıcı
     pg.evaluate('window.__me={hesap:"X\\\\y",kayitli:false,aktif:false}')
-    pg.fill('#srvS','toka03,1');pg.click('#srvGo');pg.wait_for_timeout(400)
+    pg.click('#srvAdm');pg.wait_for_selector('#srvS');pg.fill('#srvS','toka03,1');pg.click('#srvGo');pg.wait_for_timeout(400)
     print('kayitsiz:',pg.inner_text('#srvE'))
     pg.evaluate('window.__me=null')
     pg.fill('#srvS','bad');pg.click('#srvGo');pg.wait_for_timeout(300);print('hata:',pg.inner_text('#srvE'))
@@ -184,6 +186,13 @@ with sync_playwright() as p:
     pg.evaluate('__ozlukApp.ctx.access.role="yonetici"')
     print('rozet:',pg.evaluate('__ozlukApp.ctx.kullaniciRozet(__ozlukApp.ctx.repo.get(5))'),'| eslesmeyen:',pg.evaluate('JSON.stringify(__ozlukApp.ctx.kullaniciRozet(__ozlukApp.ctx.repo.get(6)))'))
     pg.evaluate('(()=>{const s=__ozlukApp.ctx.server;s.me={...s.me,rol:"yonetici",kapsam_org_id:null};s._kullaniciEkrani()})()');pg.wait_for_timeout(500)
+    pg.click('[data-yeni]');pg.wait_for_selector('#uaPL',state='attached',timeout=4000)
+    et=pg.evaluate('document.querySelector("#uaPL option").value')
+    pg.fill('#uaA',et);pg.wait_for_timeout(200)
+    print('combobox: secenek sayisi:',pg.evaluate('document.querySelectorAll("#uaPL option").length'),'| etiket:',et,'| hesap:',pg.evaluate('document.getElementById("uaH").value'),'| ad:',pg.evaluate('document.getElementById("uaA").value'))
+    pg.fill('#uaH','ASELSAN\\elle.yazildi');pg.fill('#uaA',et);pg.wait_for_timeout(200)
+    print('elle degisen hesap korunur:',pg.evaluate('document.getElementById("uaH").value'))
+    pg.evaluate('[...document.querySelectorAll("[data-x]")].pop().click()');pg.wait_for_timeout(200)
     print('liste:',pg.evaluate('[...document.querySelectorAll(".modal-body tbody tr")].map(r=>r.innerText.replace(/\\s+/g," "))'))
     pg.click('[data-d="1"]');pg.wait_for_timeout(300)
     print('oz yetki isaretleri:',pg.evaluate('[...document.querySelectorAll("#uaY [data-y]")].filter(c=>c.checked).map(c=>c.dataset.y).join(",")'))
@@ -261,6 +270,24 @@ with sync_playwright() as p:
     print('gecersiz biçim gonderilmedi:',pg.evaluate('window.__asg===undefined'))
     pg.fill('#agS','0.1.20');pg.click('.modal-wrap [data-ok]');pg.wait_for_timeout(500)
     print('kaydedildi:',pg.evaluate('window.__asg'),'| modal kapandi:',pg.evaluate('!document.getElementById("agS")'))
+    # --- Görünürlük (Dilim 11d)
+    r=pg.evaluate("""(()=>{const c=__ozlukApp.ctx,o=c.org,vis=c.vis;c.access.role='yonetici';
+      const p=c.database.get("SELECT id,org_id FROM personeller WHERE org_id IS NOT NULL LIMIT 1");if(!p)return {yok:true};
+      const rec={org_id:p.org_id,id:p.id,ayrilis_tarihi:''};const own=o.get(p.org_id);const diger=o.flat().map(x=>x.node.id).find(i=>!o.subtreeIds(p.org_id).includes(i)&&!o.subtreeIds(i).includes(p.org_id));
+      const out={};out.bos=vis.tabApplies(2,rec);
+      vis.setTab(2,{durum:[],org:[own.id]});out.kendi=vis.tabApplies(2,rec);
+      if(diger){vis.setTab(2,{durum:[],org:[diger]});out.baska=vis.tabApplies(2,rec);}
+      if(own.ust_id!=null){vis.setTab(2,{durum:[],org:[own.ust_id]});out.ust=vis.tabApplies(2,rec);}
+      vis.setTab(2,{durum:['ayrilan'],org:[own.id]});out.durumVe=vis.tabApplies(2,rec);
+      vis.setTab(2,{durum:[],org:[]});out.temiz=vis.tabApplies(2,rec);
+      const k='adi_soyadi';vis.setFieldOrg(k,diger?[diger]:[own.id]);out.alanBaska=c.sgroups.applies(k,rec);out.sql=JSON.stringify(c.sgroups.sqlFor(k)).slice(0,60);
+      vis.setFieldOrg(k,[]);out.alanTemiz=c.sgroups.applies(k,rec);
+            return out})()""")
+    print('gorunurluk:',r)
+    pg.evaluate('__ozlukApp.ctx.access.apply();__ozlukApp.fonts.open()');pg.wait_for_timeout(500);print('stabs:',pg.evaluate('[...document.querySelectorAll(".stabbtn")].map(b=>b.dataset.st+":"+(b.offsetParent?1:0)).join()'),pg.evaluate('__ozlukApp.ctx.me&&__ozlukApp.ctx.me.rol'));pg.evaluate('document.querySelector(".stabbtn[data-st=gv]").click()');pg.wait_for_timeout(300)
+    print('gorunurluk ekrani satir:',pg.evaluate('document.querySelectorAll("#gvHost tbody tr").length'))
+    pg.evaluate('document.querySelector("[data-vt=\\"9\\"]").click()');pg.wait_for_selector('[data-d]',state='attached',timeout=3000);pg.evaluate('(()=>{document.querySelector("input[name=dr][value=only]").checked=true;const c=document.querySelector("[data-d=ayrilan]");c.checked=true;c.dispatchEvent(new Event("change",{bubbles:true}));const o=[...document.querySelectorAll("[data-s=ok]")].pop();o.click()})()');pg.wait_for_timeout(500)
+    print('belgeler sekmesi kurali:',pg.evaluate('JSON.stringify(__ozlukApp.ctx.vis.rule(9))'));pg.evaluate('try{__ozlukApp.ctx.vis.setTab(9,{durum:[],org:[]})}catch(e){}');pg.keyboard.press('Escape')
     # --- Outlook (Dilim 11b): tek kişi
     pg.evaluate('__ozlukApp.ctx.access.role="yonetici";__ozlukApp.ctx.access.apply&&__ozlukApp.ctx.access.apply();window.__ol=[];window.__posted=[]')
     pg.evaluate('__ozlukApp.ctx.bus.emit("info:request",{personId:__ozlukApp.ctx.database.get("SELECT id FROM personeller LIMIT 1").id})')
@@ -288,5 +315,16 @@ with sync_playwright() as p:
         p2.add_init_script("window.__saved={Server:'%s',Database:'SST_Ozluk',WindowsAuth:true,Trust:true}"%srv);p2.add_init_script(MOCK)
         p2.goto('file:///tmp/idx.html');p2.wait_for_timeout(2500)
         print('oto',ad,'| pencere acik:',p2.evaluate('!!document.getElementById("srvOv")'),'| kart yesil:',p2.evaluate('!!document.getElementById("srvBar")&&getComputedStyle(document.getElementById("srvBar")).backgroundColor'),'| kayit:',p2.evaluate('document.getElementById("srvN")?.textContent'),'| hata:',p2.evaluate('document.getElementById("srvE")?.textContent||""')[:70],'| connect args:',p2.evaluate('JSON.stringify(window.__posted?.filter(m=>m.cmd==="connect").map(m=>[m.args.server,m.args.useSaved]))'),e2)
+        if ad=='hatali':
+            print('oto hatali: form YOK (sade ekran):',p2.evaluate('!document.getElementById("srvS")&&!!document.getElementById("srvAdm")&&document.querySelector("#srvOv h2").textContent'))
+            p2.click('#srvAdm');p2.wait_for_timeout(300)
+            print('yonetici linki formu acar:',p2.evaluate('!!document.getElementById("srvS")'),'| varsayilan kutusu:',p2.evaluate('!!document.getElementById("srvV")'))
         p2.close()
+    # kayıtlı bağlantı hiç yok: sade ekran
+    p3=b.new_page(viewport={'width':1200,'height':800});p3.add_init_script(MOCK);p3.goto('file:///tmp/idx.html');p3.wait_for_timeout(2500)
+    print('baglanti tanimsiz: sade ekran:',p3.evaluate('document.querySelector("#srvOv h2")?.textContent'),'| form yok:',p3.evaluate('!document.getElementById("srvS")'))
+    p3.close()
+    # yönetici varsayılanı kaydeder
+    pg.evaluate('window.__vy=null;(async()=>{const s=__ozlukApp.ctx.server;s.me={...s.me,rol:"yonetici"};await s._baglan({server:"toka03,1",database:"SST_Ozluk",windowsAuth:true,user:"",password:"",encrypt:true,trust:true,remember:true,varsayilan:true},()=>{})})()');pg.wait_for_timeout(2500)
+    print('varsayilan yazildi:',pg.evaluate('JSON.stringify(window.__vy)'),'| adimlar:',pg.evaluate('JSON.stringify(window.__posted.map(m=>m.cmd).filter(c=>["connect","ben","surumKontrol"].includes(c)).slice(-3))'))
     print('errs',errs)
