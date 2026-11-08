@@ -182,7 +182,7 @@
         el.innerHTML = "";
         return;
       }
-      el.innerHTML = `<b>${n}</b> kişi seçili <button class="btn btn-sm" data-act="bulk" data-need="bulk" type="button">Toplu düzenle…</button><button class="btn btn-sm" data-act="album" type="button">Albüm oluştur</button><button class="btn btn-sm" data-act="bulkout" type="button">Toplu çıktı…</button>${n < total ? `<button class="btn btn-sm" data-act="selall" type="button">Filtredeki ${total} kaydın tümünü seç</button>` : ""}<button class="btn btn-sm" data-act="selclear" type="button">Seçimi temizle</button>`;
+      el.innerHTML = `<b>${n}</b> kişi seçili <button class="btn btn-sm" data-act="bulk" data-need="bulk" type="button">Toplu düzenle…</button><button class="btn btn-sm" data-act="album" type="button">Albüm oluştur</button><button class="btn btn-sm" data-act="bulkout" type="button">Toplu çıktı…</button><button class="btn btn-sm" data-act="belgezip" data-need="reveal" type="button">Belgeleri indir (.zip)</button>${n < total ? `<button class="btn btn-sm" data-act="selall" type="button">Filtredeki ${total} kaydın tümünü seç</button>` : ""}<button class="btn btn-sm" data-act="selclear" type="button">Seçimi temizle</button>`;
     }
     onClick(e) {
       const { store, bus } = this.c;
@@ -235,6 +235,7 @@
         this.renderTable();
       } else if (act === "bulk") bus.emit("ui:bulk", { ids: [...this.sel] });
       else if (act === "bulkout") bus.emit("ui:bulkout", { ids: [...this.sel] });
+      else if (act === "belgezip") bus.emit("ui:belgeler", { ids: [...this.sel], tab: "dl" });
       else if (act === "album") store.set({ albumIds: [...this.sel], view: "album" });
       else if (act === "import") bus.emit("import:open");
       else if (act === "clear") {

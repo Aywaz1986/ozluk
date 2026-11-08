@@ -4,6 +4,10 @@ Biçim: dilim bazlı, en yeni üstte. Sürüm numarası `0.1.<Actions çalışma
 
 ## [Yayınlanmadı]
 - `docs/YETKI.md`: rol ve kapsam belgesi eklendi.
+### Dilim 13d — Toplu belge yükleme ve zip indirme (yeni SQL yok)
+- Üst çubukta "Toplu belge": dosyalar sürükle-bırak/seçilir; dosya adından önce ad-soyad, olmazsa sicil no ile kişi, belge türü adından tür eşleşir. Eşleşmeyen/belirsiz satırlar elle seçilir; onaylanmadan yükleme yapılmaz. Aynı kişide aynı türde belge varsa yeni sürüm olur.
+- Toplu indirme: seçili kişilerin (liste seçim çubuğunda "Belgeleri indir (.zip)") veya tüm kapsamın belgeleri `Birim/Ad Soyad (sicil)/Tür.pdf` düzeniyle zip. Yetki: Hassas alanları görme + Toplu çıktı; her belge açılışı günlüğe yazılır.
+
 ### Dilim 13c — Belgeler sekmesi kart arayüzü (SQL yok)
 - Üstte özet: zorunlu belge doluluk halkası (%), eksik/yaklaşan/dolmuş sayaçları, süz (tümü / yalnız eksik / süresi yaklaşan).
 - Tür sırasıyla satırlar: yüklü (yeşil), yakında dolar (sarı), dolmuş/eksik zorunlu (kırmızı), isteğe bağlı boş tür (gri) ve "Yükle" düğmesi.

@@ -171,7 +171,7 @@ body.user-copy #b_backups{display:none!important}.bgadd [hidden]{display:none!im
       <div class="navsep" role="separator"></div>
       <button class="nav" id="b_import" data-need="import" type="button">İçe aktar</button>
       <button class="nav" id="b_export" type="button">Dışa aktar</button>
-      <button class="nav" id="b_bulkout" type="button">Toplu çıktı</button>
+      <button class="nav" id="b_bulkout" type="button">Toplu çıktı</button><button class="btn" id="b_belgeler" data-need="edit" type="button">Toplu belge</button>
       <div class="navsep" role="separator"></div>
       <button class="nav" id="b_backups" data-need="backup" type="button">Yedekler</button>
       <button class="nav" id="b_health" type="button">Veri sağlığı</button>
