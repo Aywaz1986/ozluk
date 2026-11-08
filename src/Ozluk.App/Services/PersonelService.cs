@@ -120,10 +120,16 @@ public class PersonelService
             await r.ReadAsync();
             var (sayi, rv, orgSayi, orgHash, alanHash) = (r.GetInt32(0), r.GetInt64(1), r.GetInt32(2), r.GetInt32(3), r.GetInt32(4));
             await r.DisposeAsync();
-            await using var bc = new SqlCommand("dbo.sp_belge_imza", cn) { CommandType = System.Data.CommandType.StoredProcedure };
-            await using var br = await bc.ExecuteReaderAsync();
-            await br.ReadAsync();
-            return new { sayi, enYuksekRv = rv, orgSayi, orgHash, alanHash, belgeSayi = br.GetInt32(0), belgeHash = br.GetInt32(1) };
+            // Şema 014 henüz uygulanmamışsa (sp_belge_imza yok: hata 2812) belge parmak izi 0 sayılır; bağlantı bozulmaz
+            int belgeSayi = 0, belgeHash = 0;
+            try
+            {
+                await using var bc = new SqlCommand("dbo.sp_belge_imza", cn) { CommandType = System.Data.CommandType.StoredProcedure };
+                await using var br = await bc.ExecuteReaderAsync();
+                if (await br.ReadAsync()) { belgeSayi = br.GetInt32(0); belgeHash = br.GetInt32(1); }
+            }
+            catch (SqlException ex) when (ex.Number == 2812) { }
+            return new { sayi, enYuksekRv = rv, orgSayi, orgHash, alanHash, belgeSayi, belgeHash };
         }
         catch (SqlException e) when (KimlikService.Cevir(e) is { } oe) { throw oe; }
     }
