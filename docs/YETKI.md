@@ -30,6 +30,8 @@ FROM dbo.kullanicilar k LEFT JOIN dbo.organizasyon o ON o.id = k.kapsam_org_id;
 | Excel dışa aktarma | ✔ | ✔ | ✔ |
 | Hassas alanlı dışa aktarma | ✔ | ✘ | ✘ |
 | Toplu çıktı, albüm, günlük görme | ✔ | ✔ | ✔ |
+| Toplu belge yükleme (Düzenleme yetkisi) | ✔ | ✔ | ✘ |
+| Belgeleri toplu zip indirme (Hassas alan + Toplu çıktı) | ✔ | ✔ | ✘ |
 | İçe aktarma | ✔ | ✔ | ✘ |
 | Bilgi talebi oluşturma/işleme (hatırlatma, iptal, yanıt, uygulama) | ✔ | ✔ | ✘ |
 | Bilgi talebi listesini görme (yanıt içeriği hariç) | ✔ | ✔ | ✔ |
