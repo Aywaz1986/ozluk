@@ -7,17 +7,50 @@
     }
     html() {
       const { docs, access } = this.c, id = this.getId(), list = docs.list(id), canEdit = access.can("edit"), canDel = access.can("delete"), canSee = access.can("reveal"), rec = this.c.repo.get(id), kapsam = docs.kapsamda(rec), sureli = docs.sureliTurler(), bugun = new Date().toISOString().slice(0, 10), esik = new Date(Date.now() + 30 * 864e5).toISOString().slice(0, 10);
-      const total = list.reduce((a, b) => a + b.boyut, 0);
-      const add = canEdit ? `<div class="bgadd ft-form"><select class="sel ft-form" id="bgTur">${DOC_TYPES.map((t) => `<option>${esc(t)}</option>`).join("")}</select>
+      const total = list.reduce((a, b) => a + b.boyut, 0), cfg = docs.typeCfg(), flt = this.filter || "all";
+      const durum = (b) => !b.gecerlilik ? "ok" : b.gecerlilik < bugun ? "dolmus" : b.gecerlilik <= esik ? "yaklasan" : "ok";
+      const req = kapsam ? docs.required() : [], have = new Set(list.map((b) => b.tur));
+      const eksik = req.filter((t) => !have.has(t)), yuklu = req.length - eksik.length;
+      const yak = list.filter((b) => durum(b) === "yaklasan").length, dol = list.filter((b) => durum(b) === "dolmus").length;
+      const pct = req.length ? Math.round(yuklu * 100 / req.length) : 0;
+      const sum = `<div class="bgsum">${req.length ? `<div class="bgring" style="--p:${pct}" title="Zorunlu belge doluluğu"><b>%${pct}</b></div>` : ""}<div class="bgstat">${req.length ? `<div><span>Zorunlu</span><strong>${yuklu} / ${req.length}</strong></div><div><span>Eksik zorunlu</span><strong style="color:${eksik.length ? "var(--red,#c62828)" : "inherit"}">${eksik.length}</strong></div>` : ""}<div><span>Toplam belge</span><strong>${list.length}</strong></div><div><span>Süresi yaklaşan</span><strong style="color:${yak ? "#b45309" : "inherit"}">${yak}</strong></div><div><span>Süresi dolmuş</span><strong style="color:${dol ? "var(--red,#c62828)" : "inherit"}">${dol}</strong></div></div>${list.length ? `<select class="sel ft-form" id="bgFlt" aria-label="Süz"><option value="all"${flt === "all" ? " selected" : ""}>Tümü</option><option value="eksik"${flt === "eksik" ? " selected" : ""}>Yalnız eksik</option><option value="yak"${flt === "yak" ? " selected" : ""}>Süresi yaklaşan/dolmuş</option></select>` : ""}</div>`;
+      const icon = (t) => /sağlık/i.test(t) ? "🩺" : /kimlik|nüfus/i.test(t) ? "🪪" : /diploma|sertifika/i.test(t) ? "🎓" : /sözleşme/i.test(t) ? "✍️" : "📄";
+      const tag = (b) => { const d = durum(b); return b.gecerlilik ? (d === "dolmus" ? ` <span class="tag" style="background:#fee2e2;color:#991b1b">Süresi doldu · ${esc(b.gecerlilik)}</span>` : d === "yaklasan" ? ` <span class="tag t-amb">Yakında dolar · ${esc(b.gecerlilik)}</span>` : ` <span class="tag t-ok">✓ Geçerli · ${esc(b.gecerlilik)}</span>`) : ` <span class="tag t-ok">✓ Yüklendi</span>`; };
+      const docRow = (b) => `<div class="bgrow ${durum(b) === "dolmus" ? "er" : durum(b) === "yaklasan" ? "wr" : "ok"}"><div class="bgic">${icon(b.tur)}</div><div><b>${esc(b.tur)}</b> · ${esc(b.baslik)}${(b.surum || 1) > 1 ? ` <span class="tag">Sürüm ${b.surum}</span>` : ""}${tag(b)}<div class="bgm">${esc(b.dosya_adi)} · ${fmtBytes(b.boyut)}${b.asil_boyut > b.boyut * 1.15 ? ` (asıl ${fmtBytes(b.asil_boyut)})` : ""} · ${esc(b.tarih)} · ${esc(b.yukleyen || "")}</div></div><div class="bgacts">${canSee ? `<button class="btn btn-sm" data-bg="open" data-id="${b.id}" type="button">Önizle</button><button class="btn btn-sm" data-bg="dl" data-id="${b.id}" type="button">İndir</button>` : '<span class="muted xs">Görüntüleme yetkisi yok</span>'}${(b.surum || 1) > 1 ? `<button class="btn btn-sm" data-bg="hist" data-id="${b.id}" type="button">Geçmiş</button>` : ""}${canEdit ? `<label class="btn btn-sm" title="Yeni sürüm yükle">Yeni sürüm<input type="file" data-bg-ver="${b.id}" accept="${DOC_ACCEPT}" hidden></label>` : ""}${canDel ? `<button class="btn btn-sm" data-bg="del" data-id="${b.id}" type="button" aria-label="Belgeyi sil">Sil</button>` : ""}</div></div>`;
+      const slot = (t, zor) => `<div class="bgrow ${zor ? "er" : ""}"><div class="bgic">${icon(t.ad)}</div><div><b>${esc(t.ad)}</b> ${zor ? '<span class="tag" style="background:#fee2e2;color:#991b1b">● Eksik · zorunlu</span>' : '<span class="tag">İsteğe bağlı</span>'}<div class="bgm">${esc(t.aciklama || "Henüz yüklenmedi")}${t.sureli ? " · süreli" : ""}</div></div><div class="bgacts">${canEdit ? `<button class="btn btn-sm ${zor ? "btn-primary" : ""}" data-bg="pick" data-tur="${esc(t.ad)}" type="button">Yükle</button>` : ""}</div></div>`;
+      const rows = [], bilinen = new Set(cfg.map((t) => t.ad));
+      for (const t of cfg) {
+        const mine = list.filter((b) => b.tur === t.ad);
+        if (mine.length) mine.forEach((b) => { if (flt === "all" || (flt === "yak" && durum(b) !== "ok")) rows.push(docRow(b)); });
+        else if (t.aktif && flt !== "yak" && (flt === "all" || req.includes(t.ad))) {
+          const zor = req.includes(t.ad);
+          if (zor || flt === "all") rows.push(slot(t, zor));
+        }
+      }
+      if (flt !== "eksik") list.filter((b) => !bilinen.has(b.tur)).forEach((b) => { if (flt === "all" || durum(b) !== "ok") rows.push(docRow(b)); });
+      const add = canEdit ? `<div class="bgadd ft-form" style="margin-top:10px"><select class="sel ft-form" id="bgTur">${DOC_TYPES.map((t) => `<option>${esc(t)}</option>`).join("")}</select>
       <input class="inp ft-form" id="bgBas" placeholder="Başlık (isteğe bağlı, örn. Lisans diploması)">
       <label class="opt" id="bgGecW" ${sureli.has(DOC_TYPES[0]) ? "" : "hidden"}>Geçerlilik: <input type="date" class="inp ft-form" id="bgGec"></label>
-      <label class="btn btn-primary">Dosya seç…<input type="file" id="bgFile" data-bg-file accept="${DOC_ACCEPT}" multiple hidden></label></div>
-      <p class="muted sm">PDF (en çok ${fmtBytes(LIMITS.pdf)}), JPG, PNG veya WEBP. Resimler yüklenirken otomatik küçültülüp sıkıştırılır. Bir kayda en çok ${LIMITS.perRec} belge.</p>` : "";
-      const rows = list.map((b) => `<tr><td>${esc(b.tur)}</td><td><b>${esc(b.baslik)}</b>${(b.surum || 1) > 1 ? ` <span class="tag">Sürüm ${b.surum}</span>` : ""}${b.gecerlilik ? (b.gecerlilik < bugun ? ` <span class="tag t-amb" style="background:#fee2e2;color:#991b1b">Süresi doldu · ${esc(b.gecerlilik)}</span>` : b.gecerlilik <= esik ? ` <span class="tag t-amb">Yakında dolar · ${esc(b.gecerlilik)}</span>` : ` <span class="tag t-ok">Geçerli · ${esc(b.gecerlilik)}</span>`) : ""}<div class="muted xs">${esc(b.dosya_adi)}</div></td><td>${fmtBytes(b.boyut)}${b.asil_boyut > b.boyut * 1.15 ? `<div class="muted xs">asıl ${fmtBytes(b.asil_boyut)}</div>` : ""}</td><td class="xs">${esc(b.tarih)}<div class="muted">${esc(b.yukleyen || "")}</div></td>
-      <td class="bgact">${canEdit ? `<label class="btn btn-sm" title="Yeni sürüm yükle">Yeni sürüm<input type="file" data-bg-ver="${b.id}" accept="${DOC_ACCEPT}" hidden></label>` : ""}${(b.surum || 1) > 1 ? `<button class="btn btn-sm" data-bg="hist" data-id="${b.id}" type="button">Geçmiş</button>` : ""}${canSee ? `<button class="btn btn-sm" data-bg="open" data-id="${b.id}" type="button">Aç</button><button class="btn btn-sm" data-bg="dl" data-id="${b.id}" type="button">İndir</button>` : '<span class="muted xs">Görüntüleme yetkisi yok</span>'}${canDel ? `<button class="btn btn-sm" data-bg="del" data-id="${b.id}" type="button" aria-label="Belgeyi sil">Sil</button>` : ""}</td></tr>`).join("");
-      const req = kapsam ? docs.required() : [], have = new Set(list.map((b) => b.tur));
-      const chk = req.length ? `<div class="bgchk" title="Ayarlar › Belge kontrol listesi">${req.map((t) => have.has(t) ? `<span class="tag t-ok">✓ ${esc(t)}</span>` : `<span class="tag t-amb">✗ ${esc(t)} eksik</span>`).join("")}</div>` : "";
-      return `<div class="bgroot">${chk}${add}${list.length ? `<table class="grid-t mini"><thead><tr><th>Tür</th><th>Belge</th><th>Boyut</th><th>Ekleyen</th><th></th></tr></thead><tbody>${rows}</tbody></table><p class="muted sm mt-2">${list.length} belge, toplam ${fmtBytes(total)}. Belgeler veritabanı dosyasının içinde saklanır; açma/indirme işlemleri günlüğe yazılır.</p>` : '<p class="muted">Bu kayıt için belge yok.</p>'}</div>`;
+      <label class="btn btn-primary">＋ Belge yükle<input type="file" id="bgFile" data-bg-file accept="${DOC_ACCEPT}" multiple hidden></label></div>
+      <div class="bgdrop" id="bgDrop">Dosyaları buraya <b>sürükleyip bırakın</b> (yukarıda seçili türle eklenir) · PDF en çok ${fmtBytes(LIMITS.pdf)}, JPG/PNG/WEBP otomatik küçültülür · kayıt başına en çok ${LIMITS.perRec} belge</div>` : "";
+      return `<div class="bgroot">${sum}<div class="bglist">${rows.join("") || '<p class="muted" style="padding:14px">Gösterilecek belge yok.</p>'}</div>${add}<p class="muted sm mt-2">${list.length} belge, toplam ${fmtBytes(total)}. Belgeler veritabanında saklanır; açma/indirme işlemleri günlüğe yazılır.</p></div>`;
+    }
+    setFilter(v) {
+      this.filter = v;
+      this.rerender();
+    }
+    // Sürükle-bırak: bırakılan dosyalar seçili türle yüklenir
+    drop(files) {
+      if (!files?.length) return;
+      this.addFiles({ files, set value(_) {} });
+    }
+    pick(tur) {
+      const sel = document.getElementById("bgTur");
+      if (sel) {
+        sel.value = tur;
+        this.tarSecim();
+      }
+      document.getElementById("bgFile")?.click();
     }
     async addFiles(input) {
       const files = [...input.files];
@@ -108,18 +141,14 @@
         } else if (a === "dl") {
           const d = await this.c.docs.blob(id);
           download(new Blob([d.bytes], { type: d.mime }), d.name);
+        } else if (a === "pick") {
+          this.pick(b.dataset.tur);
         } else if (a === "open") {
           const d = await this.c.docs.blob(id), url = URL.createObjectURL(new Blob([d.bytes], { type: d.mime }));
-          if (d.mime === "application/pdf") {
-            const w = window.open(url, "_blank");
-            if (!w) {
-              download(new Blob([d.bytes], { type: d.mime }), d.name);
-            }
-            setTimeout(() => URL.revokeObjectURL(url), 12e4);
-          } else {
-            const m = openModal({ title: esc(d.title), width: 980, content: `<div class="bgview"><img src="${url}" alt="${esc(d.title)}"></div>`, footer: '<button class="btn" data-x type="button">Kapat</button>', onClose: () => URL.revokeObjectURL(url) });
-            m.foot.querySelector("[data-x]").onclick = () => m.close();
-          }
+          const body = d.mime === "application/pdf" ? `<iframe class="bgprev" src="${url}" title="${esc(d.title)}"></iframe>` : `<div class="bgview"><img src="${url}" alt="${esc(d.title)}"></div>`;
+          const m = openModal({ title: esc(d.title), width: 980, content: body, footer: '<button class="btn" data-d type="button">İndir</button><button class="btn" data-x type="button">Kapat</button>' });
+          m.foot.querySelector("[data-x]").onclick = () => { m.close(); URL.revokeObjectURL(url); };
+          m.foot.querySelector("[data-d]").onclick = () => download(new Blob([d.bytes], { type: d.mime }), d.name);
         }
       } catch (err) {
         toast(err.message, "err");
