@@ -31,12 +31,14 @@ MOCK='''
  if(m.cmd==="alanYaz"){if(window.__afail2)return E("yetki","Özel alanları yalnızca tüm kurum kapsamlı yönetici değiştirebilir.");return R({harita:m.args.ops.filter(o=>o.t==="a").map((o,i)=>[0,10+i])})}
  if(m.cmd==="orgYaz"){if(window.__ofail)return E("dogrulama","Bu ad aynı üst düğümün altında zaten var.");return R({harita:m.args.ops.filter(o=>o.t==="a").map(o=>[o.tmp,o.tmp+100])})}
  if(m.cmd==="talepYukle")return R({satirlar:[[40,"T-1",5,"yeni","[\\"adi_soyadi\\"]","gonderildi","a@b.co","2026-11-01 10:00:00","2026-11-01 10:00:00","2026-11-15",0,null,null,null,null,null,null]],son:40,bitti:true});
- if(m.cmd==="talepYaz"){if(window.__tfail2)return E("yetki","Bilgi talebi işlemi için yetkiniz yok.");return R({harita:m.args.ops.map((o,i)=>[i,o.t==="a"?41:o.id]).filter((x,i)=>m.args.ops[i].t==="a")})}
+ if(m.cmd==="talepYaz"){if(window.__tfail2)return E("yetki","Bilgi talebi işlemi için yetkiniz yok.");return R({harita:m.args.ops.map((o,i)=>[i,o.t==="a"?(window.__tid?++window.__tid:41):o.id]).filter((x,i)=>m.args.ops[i].t==="a")})}
  if(m.cmd==="kullaniciRozet")return R([{hesap:"ASELSAN\\\\kisi5",rol:"ik",kapsam_org_id:null,aktif:true,ozel:true},{hesap:"ASELSAN\\\\test",rol:"ik",kapsam_org_id:null,aktif:true,ozel:false}]);
  if(m.cmd==="kullaniciListe")return R([{id:1,hesap:"ASELSAN\\\\kisi5",ad:"G",rol:"ik",kapsam_org_id:null,aktif:true,yetkiler:'[{"kod":"export","izin":false}]',kisi_id:5,kisi_adi:"Kişi 5"}]);
  if(m.cmd==="kullaniciYaz"){if(window.__kfail)return E("dogrulama","En az bir etkin, tüm kurum kapsamlı yönetici kalmalıdır.");return R({sayi:m.args.ops.length})}
  if(m.cmd==="logYukle"){if(window.__lfail)return E("yetki","İşlem günlüğünü görme yetkiniz yok.");window.__lcalls=(window.__lcalls||[]);window.__lcalls.push([m.args.bas,m.args.bit]);return R({satirlar:[[900,"2026-11-05 10:00:00","Erişim","Kart açıldı",5,"ASELSAN\\\\x"],[901,"2026-11-05 11:00:00","Kullanıcı yönetimi","a → ik",null,"ASELSAN\\\\y"]],son:901,bitti:true})}
  if(m.cmd==="personelSurum")return R({sayi:2500,enYuksekRv:5,orgSayi:1,orgHash:window.__oh||7,belgeSayi:3,belgeHash:window.__bh||11});
+ if(m.cmd==="outlookVar")return R({var:true});
+ if(m.cmd==="outlookTaslak"){window.__ol=(window.__ol||[]);window.__ol.push({to:m.args.to,kaydet:m.args.kaydet,ek:m.args.ek.map(e=>[e.ad,e.veri.length])});if(window.__olfail)return E("outlook","Klasik Outlook bulunamadı.");return R({tamam:true})}
  if(m.cmd==="asgariSurumOku")return R({asgari:"0.1.5",uygulama:"0.1.30",sema:14});
  if(m.cmd==="asgariSurumAyarla"){window.__asg=m.args.surum;if(window.__asgfail)return E("dogrulama","Asgari sürüm çalışan sürümden (0.1.30) büyük olamaz; kendinizi kilitlersiniz.");return R(true)}
  E("komut","bilinmiyor "+m.cmd)}}};})();
@@ -254,6 +256,27 @@ with sync_playwright() as p:
     print('gecersiz biçim gonderilmedi:',pg.evaluate('window.__asg===undefined'))
     pg.fill('#agS','0.1.20');pg.click('.modal-wrap [data-ok]');pg.wait_for_timeout(500)
     print('kaydedildi:',pg.evaluate('window.__asg'),'| modal kapandi:',pg.evaluate('!document.getElementById("agS")'))
+    # --- Outlook (Dilim 11b): tek kişi
+    pg.evaluate('__ozlukApp.ctx.access.role="yonetici";__ozlukApp.ctx.access.apply&&__ozlukApp.ctx.access.apply();window.__ol=[];window.__posted=[]')
+    pg.evaluate('__ozlukApp.ctx.bus.emit("info:request",{personId:__ozlukApp.ctx.database.get("SELECT id FROM personeller LIMIT 1").id})')
+    pg.wait_for_selector('#btMail',timeout=5000)
+    pg.fill('#btMail','ali.veli@kurum.local')
+    pg.wait_for_selector('[data-ol]',state='visible',timeout=5000)
+    print('outlook dugmesi gorunur:',pg.is_visible('[data-ol]'))
+    pg.click('[data-ol]');pg.wait_for_timeout(4000)
+    print('outlook cagrisi:',pg.evaluate('JSON.stringify(window.__ol)'))
+    print('talep yazildi:',pg.evaluate('window.__posted.filter(m=>m.cmd==="talepYaz").length>0'))
+    # --- Outlook: toplu (taslaklara kaydet)
+    pg.evaluate('window.__ol=[];__ozlukApp.ctx.bus.emit("info:bulk",{})')
+    pg.wait_for_selector('#bkOl',state='attached',timeout=5000);pg.wait_for_timeout(300)
+    print('toplu secenek gorunur:',pg.is_visible('#bkOlW'))
+    pg.evaluate('(()=>{const b=__ozlukApp.bulkReq;const id=__ozlukApp.ctx.database.get("SELECT id FROM personeller WHERE e_mail IS NOT NULL AND e_mail<>\'\' LIMIT 1")?.id||__ozlukApp.ctx.database.get("SELECT id FROM personeller LIMIT 1").id;b.people.set(id,1);b.skipOpen=false;b.tur="yeni";b.update()})()')
+    pg.check('#bkOl');pg.wait_for_timeout(300)
+    print('toplu hedef sayisi:',pg.evaluate('__ozlukApp.bulkReq.cur.out.length'),'| buton etkin:',pg.evaluate('!__ozlukApp.bulkReq.go.disabled'))
+    pg.evaluate('window.__ol=[];window.__tid=100');pg.click('[data-bkgo]');pg.wait_for_timeout(6000)
+    print('toplu outlook taslak:',pg.evaluate('JSON.stringify(window.__ol)'))
+    print('toplu dbg:',pg.evaluate('JSON.stringify({busy:__ozlukApp.bulkReq.busy,ol:__ozlukApp.bulkReq.ol,eml:__ozlukApp.bulkReq.eml,posted:window.__posted.map(m=>m.cmd),toast:[...document.querySelectorAll(".toast,#toasts *")].map(x=>x.textContent).slice(-3),prog:document.querySelector("#bkProg")?.textContent})'))
+    pg.evaluate('window.__ol=[]')
     # --- otomatik bağlanma (kayıtlı bağlantı)
     for srv,ad in (('toka03,1','basarili'),('bad','hatali')):
         p2=b.new_page(viewport={'width':1200,'height':800});e2=[];p2.on('pageerror',lambda e:e2.append(str(e)[:200]))

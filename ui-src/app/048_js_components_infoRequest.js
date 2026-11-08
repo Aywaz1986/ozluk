@@ -28,13 +28,19 @@
         <p class="muted sm">Tarayıcı Outlook'a dosya eki ekleyemediği için <b>.eml taslağı</b> indirilir: dosyaya çift tıklayınca Outlook'ta ekli ve hazır bir mail açılır, siz yalnızca Gönder'e basarsınız. Açılmazsa “Mailto” seçeneğini kullanın (form ayrıca indirilir, maile siz eklersiniz).</p></div>`;
       const foot = document.createElement("div");
       foot.className = "flex gap-2 justify-end w-full flex-wrap";
-      foot.innerHTML = '<button class="btn" data-x type="button">Vazgeç</button><button class="btn" data-mt type="button">Mailto ile aç + formu indir</button><button class="btn btn-primary" data-eml type="button">Outlook taslağını oluştur (.eml)</button>';
+      foot.innerHTML = '<button class="btn" data-x type="button">Vazgeç</button><button class="btn" data-mt type="button">Mailto ile aç + formu indir</button><button class="btn btn-primary" data-eml type="button">Outlook taslağını oluştur (.eml)</button><button class="btn btn-primary" data-ol type="button" style="display:none">Outlook\'ta aç (ekli)</button>';
       this.m = openModal({ title: "Ek bilgi talep et", width: 820, content: body, footer: foot, cls: "modal-bt" });
       const el = this.m.el;
       this.el = el;
       foot.querySelector("[data-x]").onclick = () => this.m.close();
       foot.querySelector("[data-eml]").onclick = () => this.send("eml");
       foot.querySelector("[data-mt]").onclick = () => this.send("mailto");
+      // Klasik Outlook kuruluysa (exe içinde) taslak doğrudan Outlook'ta ekli olarak açılır; .eml düğmesi yedek olarak kalır
+      const olBtn = foot.querySelector("[data-ol]");
+      olBtn.onclick = () => this.send("outlook");
+      this.c.server?.b?.call("outlookVar").then((r) => {
+        if (r?.var) { olBtn.style.display = ""; foot.querySelector("[data-eml]").classList.remove("btn-primary"); }
+      }).catch(() => { });
       el.querySelector("#btDue").addEventListener("change", () => this.preview());
       for (const id of ["btSubj", "btBody"]) el.querySelector("#" + id).addEventListener("input", () => {
         this.dirty = true;
@@ -111,14 +117,15 @@
         const bytes = await infoForm.build(this.p, req);
         const mail = { to: req.eposta, subject: el.querySelector("#btSubj").value, body: el.querySelector("#btBody").value };
         const filename = infoForm.fileName(this.p, req);
-        if (mode === "eml") download(buildEml({ ...mail, filename, bytes }), `Ozluk-Bilgi-Talebi_${btAscii(this.p.sicil_no)}.eml`);
+        if (mode === "outlook") await this.c.server.b.call("outlookTaslak", { to: mail.to, subject: mail.subject, body: mail.body, kaydet: false, ek: [{ ad: filename, veri: ServerMode.b64(bytes) }] });
+        else if (mode === "eml") download(buildEml({ ...mail, filename, bytes }), `Ozluk-Bilgi-Talebi_${btAscii(this.p.sicil_no)}.eml`);
         else {
           download(new Blob([bytes], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }), filename);
           const a = document.createElement("a");
           a.href = mailtoHref(mail);
           a.click();
         }
-        toast(mode === "eml" ? "Talep kaydedildi; .eml taslağı indirildi — açıp Gönder'e basın" : "Talep kaydedildi; form indirildi, mail taslağı açıldı — formu maile ekleyin");
+        toast(mode === "outlook" ? "Talep kaydedildi; Outlook'ta mail açıldı — Gönder'e basın" : mode === "eml" ? "Talep kaydedildi; .eml taslağı indirildi — açıp Gönder'e basın" : "Talep kaydedildi; form indirildi, mail taslağı açıldı — formu maile ekleyin");
         this.m.close();
         this.opts.onDone?.(req);
       } catch (e) {

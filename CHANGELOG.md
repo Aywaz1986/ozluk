@@ -4,6 +4,11 @@ Biçim: dilim bazlı, en yeni üstte. Sürüm numarası `0.1.<Actions çalışma
 
 ## [Yayınlanmadı]
 - `docs/YETKI.md`: rol ve kapsam belgesi eklendi.
+### Dilim 11b — Outlook bağlantısı (sunucuda/Outlook ile sınanmadı)
+- `Services/OutlookService.cs`: klasik Outlook'ı COM ile kullanır (STA iş parçacığı, geçici ek dosyaları temizlenir). Adres, ek sayısı/boyutu doğrulanır. `Send` hiçbir yerde yok: mail kullanıcı onayıyla gider.
+- Komutlar `outlookVar`, `outlookTaslak`.
+- Tek kişide Ek bilgi talebi penceresine "Outlook'ta aç (ekli)" düğmesi (Outlook kuruluysa görünür; .eml ve mailto yedek olarak kalır).
+- Toplu talepte "Outlook Taslaklar klasörüne kaydet" seçeneği (pencere açmaz, gönderilmez; zip yine indirilir).
 ### Dilim 11 — Ekler
 - Otomatik yenileme parmak izine belge değişimi eklendi (`sp_belge_imza`, 014): başkası belge ekler/siler/yeniden adlandırırsa 20 sn içinde bellek kopyası yenilenir.
 - Ayarlar > Kullanıcılar ve güvenlik: "Asgari uygulama sürümü" ekranı (`asgariSurumOku`, `asgariSurumAyarla`); çalışan sürümden büyük değer reddedilir.

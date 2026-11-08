@@ -6,6 +6,9 @@ on:
   pull_request:
   workflow_dispatch:
 
+permissions:
+  contents: write   # kota dolarsa exe'yi Release olarak yüklemek için
+
 jobs:
   derle:
     runs-on: windows-latest
@@ -37,8 +40,24 @@ jobs:
         run: dotnet publish src/Ozluk.App/Ozluk.App.csproj -c Release -o publish -p:Version=0.1.${{ github.run_number }}
 
       - name: Çıktıyı yükle
+        id: yukle
+        continue-on-error: true
         uses: actions/upload-artifact@v4
         with:
           name: Ozluk-0.1.${{ github.run_number }}
           path: publish
           retention-days: 3
+
+      # Artifact kotası doluysa (ücretsiz plan) exe, Release olarak yüklenir; yalnızca son 3 önizleme tutulur
+      - name: Yedek yükleme (Release)
+        if: steps.yukle.outcome == 'failure'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ad="Ozluk-0.1.${{ github.run_number }}"
+          (cd publish && 7z a -tzip "../$ad.zip" . > /dev/null)
+          gh release create "exe-${{ github.run_number }}" "$ad.zip" --prerelease --target "${{ github.sha }}" \
+            --title "$ad (${{ github.ref_name }})" --notes "Artifact kotası dolu olduğu için Release olarak yüklendi. Dal: ${{ github.ref_name }}"
+          gh release list --limit 50 --json tagName --jq '.[].tagName' | grep '^exe-' | sort -t- -k2 -n -r | tail -n +4 | while read t; do gh release delete "$t" --cleanup-tag --yes; done
+          echo "::notice::Exe yedek olarak Release'e yüklendi: exe-${{ github.run_number }}"
