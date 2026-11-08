@@ -37,6 +37,7 @@ SQL gerektirmeyen dilimler sunucudan bağımsız yazılır. Tahmin haftadır, te
 | 10 | `ozluk.db` → SQL taşıma aracı, doğrulama (sayı + hash), pilot, geri dönüş planı | evet | 2-3 | [ ] |
 | 11 | Ekler: belge değişimi otomatik yenileme, asgari sürüm yönetici ekranı, gitleaks (CodeQL özel depoda ücretli: kullanılmaz) | kısmen | 0,5 | [~] kodlandı, sınama bekliyor |
 | 11b | Outlook bağlantısı (klasik Outlook, COM): bilgi talebi taslağı ekli açılır; toplu taslak kaydı; otomatik gönderim yok | hayır | 0,5 | [~] kodlandı, Outlook ile sınama bekliyor |
+| 13a | Belge türleri (açıklama, sıra, zorunlu, süreli, aktif), geçerlilik tarihi (şema 015), kapsam = Görünürlük › Belgeler. 13b–13d sırada (docs/BELGE-MODULU.md) | kodlandı, sınama bekliyor |
 | 12 | **EN SON DİLİM** — Kod sağlığı turu: ölü kod, ESLint, SonarAnalyzer, NetArchTest, kapsam, Dependabot (docs/KOD-SAGLIGI.md) — **en sona**: birleştirmeler ve kullanıcı sınamaları bittikten sonra, canlıdan önce | hayır | 1 | [ ] hazırlık belgeli, çalıştırılmadı |
 | 13 | Özlük dosyası ve belge yönetimi: dinamik belge türleri, sürüm geçmişi (son 3), toplu yükleme/zip indirme, rozetler, önizleme, doluluk çubuğu (docs/BELGE-MODULU.md). **Taşımadan önce** yapılır | evet | 3 | [ ] tasarım onaylandı, kodlanmadı |
 

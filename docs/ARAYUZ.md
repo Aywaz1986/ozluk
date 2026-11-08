@@ -42,9 +42,9 @@ Her yeni komut bu tabloya eklenir (dilim bitiş şartı).
 | `belgeTasi` | kaynak, hedef | tasinan | yalnızca yönetici, iki kayıt kapsamda | 8b |
 | `personelEkleToplu` | kayitlar [{alanlar, foto}] (≤200) | sonuc: [{id, rv}] | yazma kapsamı; tek işlemde, hata varsa hiçbiri yazılmaz | 8a |
 | `gunlukYaz` | tur, aciklama, ilgili | tamam | yalnızca beyaz liste türleri (Dışa aktarma, İçe aktarma, Mükerrer, Birleştirme, Erişim) | 8a |
-| `belgeMeta` | son, adet | belge üst bilgileri (veri olmadan), kapsamdaki kişilerin | oturum | 7 |
+| `belgeMeta` | son, adet | belge üst bilgileri (veri olmadan; 11. sütun gecerlilik), kapsamdaki kişilerin | oturum | 7 |
 | `belgeVeri` | id | veri (base64), mime, ad, baslik | yönetici/İK; görüntüleme günlüğe yazılır | 7 |
-| `belgeEkle` | pid, tur, baslik, ad, mime, asil, veri(base64) | id, tarih, yukleyen, boyut | yönetici/İK, yazma kapsamı; ≤6 MB, ≤25 belge/kişi | 7 |
+| `belgeEkle` | pid, tur, baslik, ad, mime, asil, veri(base64), gecerlilik (ops., YYYY-AA-GG) | id, tarih, yukleyen, boyut | yönetici/İK, yazma kapsamı; ≤6 MB, ≤25 belge/kişi | 7 |
 | `belgeSil` | id | tamam | yalnızca yönetici | 7 |
 | `belgeTurDegistir` | eski, yeni | tamam | yönetici, tüm kurum kapsamlı | 7 |
 | `fotoYukle` | ids (≤100) | fotolar: [id, base64][] (yalnızca fotoğrafı olanlar) | satır kapsamı | 7 |

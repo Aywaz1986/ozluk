@@ -30,8 +30,8 @@ public class BelgeService
             var s2 = son;
             while (await r.ReadAsync())
             {
-                var s = new object?[10];
-                for (var i = 0; i < 10; i++) s[i] = r.IsDBNull(i) ? null : r.GetValue(i);
+                var s = new object?[11];
+                for (var i = 0; i < 11; i++) s[i] = r.IsDBNull(i) ? null : r.GetValue(i);
                 s2 = Convert.ToInt32(s[0]);
                 l.Add(s);
             }
@@ -55,7 +55,7 @@ public class BelgeService
         catch (SqlException e) when (YazmaService.SqlHata(e) is { } oe) { throw oe; }
     }
 
-    public async Task<object> EkleAsync(int pid, string tur, string baslik, string dosyaAdi, string mime, int asil, string veriB64)
+    public async Task<object> EkleAsync(int pid, string tur, string baslik, string dosyaAdi, string mime, int asil, string veriB64, string? gecerlilik = null)
     {
         if (!GecerliMime(mime)) throw new OzlukException("dogrulama", "Yalnızca PDF, JPG, PNG veya WEBP eklenebilir.");
         if (string.IsNullOrEmpty(veriB64)) throw new OzlukException("dogrulama", "Belge boş.");
@@ -73,6 +73,7 @@ public class BelgeService
             c.Parameters.AddWithValue("@dosya_adi", dosyaAdi ?? "");
             c.Parameters.AddWithValue("@mime", mime);
             c.Parameters.AddWithValue("@asil_boyut", asil);
+            c.Parameters.AddWithValue("@gecerlilik", string.IsNullOrWhiteSpace(gecerlilik) ? DBNull.Value : gecerlilik);
             c.Parameters.Add("@veri", System.Data.SqlDbType.VarBinary, -1).Value = veri;
             await using var r = await c.ExecuteReaderAsync();
             await r.ReadAsync();

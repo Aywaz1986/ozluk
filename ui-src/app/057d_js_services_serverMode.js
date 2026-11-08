@@ -263,15 +263,15 @@
     // ---- Belgeler: ekleme/silme sunucu-önce (içerik 6 MB sınırlı, base64); içerik tıklayınca sunucudan okunur
     _belgeBagla(docs) {
       const srv = this, d = this.ctx.database;
-      docs.add = async function (pid, file, { tur, baslik }) {
+      docs.add = async function (pid, file, { tur, baslik, gecerlilik }) {
         this.access?.require("edit");
         if (this.count(pid) >= LIMITS.perRec) throw new Error(`Bir kayda en çok ${LIMITS.perRec} belge eklenebilir`);
         const rec = this.repo.get(pid);
         if (!rec) throw new Error("Kayıt bulunamadı");
         const p = await this.prepare(file);
-        const t = DOC_TYPES.includes(tur) ? tur : "Diğer", title = (baslik || "").trim() || p.name.replace(/\.[^.]+$/, "");
-        const r = await srv.b.call("belgeEkle", { pid, tur: t, baslik: title, ad: p.name, mime: p.mime, asil: p.orig, veri: ServerMode.b64(p.bytes) });
-        d.run("INSERT INTO belgeler (id,personel_id,tur,baslik,dosya_adi,mime,boyut,asil_boyut,tarih,yukleyen) VALUES (?,?,?,?,?,?,?,?,?,?)", [r.id, pid, t, title, p.name, p.mime, r.boyut, p.orig, r.tarih, r.yukleyen]);
+        const t = DOC_TYPES.includes(tur) ? tur : "Diğer", title = (baslik || "").trim() || p.name.replace(/\.[^.]+$/, ""), gec = this.normGecerlilik(gecerlilik);
+        const r = await srv.b.call("belgeEkle", { pid, tur: t, gecerlilik: gec, baslik: title, ad: p.name, mime: p.mime, asil: p.orig, veri: ServerMode.b64(p.bytes) });
+        d.run("INSERT INTO belgeler (id,personel_id,tur,baslik,dosya_adi,mime,boyut,asil_boyut,tarih,yukleyen,gecerlilik) VALUES (?,?,?,?,?,?,?,?,?,?,?)", [r.id, pid, t, title, p.name, p.mime, r.boyut, p.orig, r.tarih, r.yukleyen, gec]);
         return { name: p.name, before: p.orig, after: r.boyut };
       };
       docs.remove = async function (id) {
@@ -806,7 +806,7 @@ ${yok ? "" : '<button id="srvRe">Yeniden dene</button>'}
         sfo.free();
         this.fotoRv = yeniFotoRv;
         database.db.run("DELETE FROM belgeler");
-        const sb = database.db.prepare("INSERT INTO belgeler (id,personel_id,tur,baslik,dosya_adi,mime,boyut,asil_boyut,tarih,yukleyen) VALUES (?,?,?,?,?,?,?,?,?,?)");
+        const sb = database.db.prepare("INSERT INTO belgeler (id,personel_id,tur,baslik,dosya_adi,mime,boyut,asil_boyut,tarih,yukleyen,gecerlilik) VALUES (?,?,?,?,?,?,?,?,?,?,?)");
         for (const b of bel) sb.run(b);
         sb.free();
         database.db.run("DELETE FROM bilgi_talepleri");

@@ -30,7 +30,8 @@ public static class PersonelCommands
         r.Register("belgeVeri", async (st, a) => await new BelgeService(st.RequireSql).VeriAsync(Args.I(a, "id")));
         r.Register("belgeEkle", async (st, a) => await new BelgeService(st.RequireSql).EkleAsync(Args.I(a, "pid"),
             a.GetProperty("tur").GetString() ?? "", a.GetProperty("baslik").GetString() ?? "", a.GetProperty("ad").GetString() ?? "",
-            a.GetProperty("mime").GetString() ?? "", Args.I(a, "asil"), a.GetProperty("veri").GetString() ?? ""));
+            a.GetProperty("mime").GetString() ?? "", Args.I(a, "asil"), a.GetProperty("veri").GetString() ?? "",
+            a.TryGetProperty("gecerlilik", out var gv) && gv.ValueKind == System.Text.Json.JsonValueKind.String ? gv.GetString() : null));
         r.Register("belgeSil", async (st, a) => { await new BelgeService(st.RequireSql).SilAsync(Args.I(a, "id")); return new { tamam = true }; });
         r.Register("belgeTurDegistir", async (st, a) => { await new BelgeService(st.RequireSql).TurDegistirAsync(a.GetProperty("eski").GetString() ?? "", a.GetProperty("yeni").GetString() ?? ""); return new { tamam = true }; });
         r.Register("fotoYukle", async (st, a) => new { fotolar = await new BelgeService(st.RequireSql).FotolarAsync(a.GetProperty("ids")) });

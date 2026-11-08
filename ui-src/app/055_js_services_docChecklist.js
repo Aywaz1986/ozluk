@@ -5,14 +5,14 @@
     typeCfg() {
       try {
         const v = JSON.parse(this.d.get("SELECT deger FROM ayarlar WHERE anahtar='belge_ayar'")?.deger);
-        if (Array.isArray(v?.turler)) return v.turler.filter((t) => t && String(t.ad || "").trim() && String(t.ad).trim() !== "Diğer").map((t) => ({ ad: String(t.ad).trim(), zorunlu: !!t.zorunlu }));
+        if (Array.isArray(v?.turler)) return v.turler.filter((t) => t && String(t.ad || "").trim() && String(t.ad).trim() !== "Diğer").map((t) => ({ ad: String(t.ad).trim(), aciklama: String(t.aciklama || "").slice(0, 120), zorunlu: !!t.zorunlu, sureli: !!t.sureli, aktif: t.aktif !== false }));
       } catch {
       }
-      return DOC_TYPES_DEFAULT.map((ad) => ({ ad, zorunlu: false }));
+      return DOC_TYPES_DEFAULT.map((ad) => ({ ad, aciklama: "", zorunlu: false, sureli: false, aktif: true }));
     },
     loadTypes() {
       DOC_TYPES.length = 0;
-      DOC_TYPES.push(...this.typeCfg().map((t) => t.ad), "Diğer");
+      DOC_TYPES.push(...this.typeCfg().filter((t) => t.aktif).map((t) => t.ad), "Diğer");
     },
     saveTypes(list) {
       this.access?.require("admin");
@@ -25,7 +25,7 @@
         if (k === trFold("Diğer")) throw new Error("“Diğer” türü her zaman vardır; ayrıca eklenmez");
         if (seen.has(k)) throw new Error(`“${ad}” türü birden fazla`);
         seen.add(k);
-        out.push({ ad, zorunlu: !!t.zorunlu });
+        out.push({ ad, aciklama: String(t.aciklama || "").replace(/\s+/g, " ").trim().slice(0, 120), zorunlu: !!t.zorunlu, sureli: !!t.sureli, aktif: t.aktif !== false });
       }
       this.d.run("INSERT INTO ayarlar (anahtar,deger) VALUES ('belge_ayar',?) ON CONFLICT(anahtar) DO UPDATE SET deger=excluded.deger", [JSON.stringify({ turler: out })]);
       this.audit.log("Ayarlar", `Belge kontrol listesi güncellendi: ${out.map((t) => t.ad + (t.zorunlu ? " (zorunlu)" : "")).join(", ") || "(boş)"}`);
@@ -51,7 +51,19 @@
       return n;
     },
     required() {
-      return this.typeCfg().filter((t) => t.zorunlu).map((t) => t.ad);
+      return this.typeCfg().filter((t) => t.zorunlu && t.aktif).map((t) => t.ad);
+    },
+    // Süreli (geçerlilik tarihi tutulan) aktif türler
+    sureliTurler() {
+      return new Set(this.typeCfg().filter((t) => t.sureli).map((t) => t.ad));
+    },
+    // Kapsam: Ayarlar › Görünürlük › Belgeler kuralı (durum grubu / birim). Kapsam dışı kişide zorunlu/eksik gösterilmez
+    kapsamda(rec) {
+      try {
+        return this.vis ? this.vis.tabApplies(9, rec) : true;
+      } catch {
+        return true;
+      }
     },
     missing(pid) {
       const req = this.required();
@@ -79,8 +91,8 @@
       this.draw();
     }
     draw() {
-      const rows = this.list.map((t, i) => `<div class="setrow"><div><b>${esc(t.ad)}</b></div><div class="flex gap-2 items-center"><label class="opt"><input type="checkbox" data-bz="${i}" ${t.zorunlu ? "checked" : ""}> Zorunlu</label><button class="btn btn-sm" type="button" data-br="${i}">Yeniden adlandır</button><button class="btn btn-sm" type="button" data-bd="${i}">Sil</button></div></div>`).join("");
-      this.host.innerHTML = `<section><h4 class="sec ft-baslik">Belge kontrol listesi</h4><p class="muted sm">Belge ekleme listesinde görünen türleri buradan yönetin (“Diğer” her zaman vardır). <b>Zorunlu</b> işaretli türler her aktif personel için beklenir: kartın Belgeler sekmesinde onay listesi görünür, eksik olanlar Veri sağlığı ekranında listelenir. Bir türü silmek, o türle yüklenmiş belgeleri silmez.</p>
+      const n = this.list.length, rows = this.list.map((t, i) => `<div class="setrow" style="${t.aktif ? "" : "opacity:.55"}"><div style="flex:1"><b>${esc(t.ad)}</b>${t.aktif ? "" : ' <span class="tag">pasif</span>'}<div><input class="inp ft-form" data-bx="${i}" maxlength="120" style="width:100%;max-width:420px" placeholder="Açıklama (isteğe bağlı)" value="${esc(t.aciklama || "")}"></div></div><div class="flex gap-2 items-center" style="flex-wrap:wrap"><button class="btn btn-sm" type="button" data-bu="${i}" ${i === 0 ? "disabled" : ""} title="Yukarı">↑</button><button class="btn btn-sm" type="button" data-bw="${i}" ${i === n - 1 ? "disabled" : ""} title="Aşağı">↓</button><label class="opt"><input type="checkbox" data-bz="${i}" ${t.zorunlu ? "checked" : ""}> Zorunlu</label><label class="opt"><input type="checkbox" data-bs="${i}" ${t.sureli ? "checked" : ""}> Süreli</label><label class="opt"><input type="checkbox" data-bk="${i}" ${t.aktif ? "checked" : ""}> Aktif</label><button class="btn btn-sm" type="button" data-br="${i}">Yeniden adlandır</button><button class="btn btn-sm" type="button" data-bd="${i}">Sil</button></div></div>`).join("");
+      this.host.innerHTML = `<section><h4 class="sec ft-baslik">Belge kontrol listesi</h4><p class="muted sm">Belge ekleme listesinde görünen türleri buradan yönetin (“Diğer” her zaman vardır). Sıra ↑↓ ile değişir. <b>Zorunlu</b> işaretli türler kapsamdaki (Ayarlar › Görünürlük › Belgeler) personel için beklenir; <b>Süreli</b> türlerde belgeye geçerlilik tarihi girilir; <b>Pasif</b> tür yeni belge eklerken görünmez ama eski belgeler durur. Kontrol: kartın Belgeler sekmesinde onay listesi görünür, eksik olanlar Veri sağlığı ekranında listelenir. Bir türü silmek, o türle yüklenmiş belgeleri silmez.</p>
       ${rows || '<p class="muted">Henüz tür yok.</p>'}
       <div class="flex gap-2 mt-2"><input id="bzAd" class="inp ft-form" maxlength="40" style="width:240px" placeholder="Yeni belge türü (örn. Adli sicil kaydı)"><button class="btn btn-primary" type="button" data-ba="1">Ekle</button></div></section>`;
     }
@@ -94,8 +106,14 @@
       this.c.bus.emit("db:changed", { lazy: true });
     }
     onClick(e) {
-      const b = e.target.closest("[data-bd],[data-ba],[data-br]");
+      const b = e.target.closest("[data-bd],[data-ba],[data-br],[data-bu],[data-bw]");
       if (!b) return;
+      if (b.dataset.bu != null || b.dataset.bw != null) {
+        const i = +(b.dataset.bu ?? b.dataset.bw), j = b.dataset.bu != null ? i - 1 : i + 1, l = [...this.list];
+        if (j < 0 || j >= l.length) return;
+        [l[i], l[j]] = [l[j], l[i]];
+        return this.commit(l);
+      }
       if (b.dataset.br != null) {
         const eski = this.list[+b.dataset.br]?.ad;
         promptDialog({ title: "Belge türünü yeniden adlandır", label: `“${eski}” için yeni ad (mevcut belgeler de yeni adla görünür)`, value: eski }).then((v) => {
@@ -116,12 +134,13 @@
       else {
         const v = this.host.querySelector("#bzAd").value.trim();
         if (!v) return toast("Tür adı yazın", "warn");
-        this.commit([...this.list, { ad: v, zorunlu: false }]);
+        this.commit([...this.list, { ad: v, aciklama: "", zorunlu: false, sureli: false, aktif: true }]);
       }
     }
     onChange(e) {
-      const t = e.target;
-      if (t.dataset.bz == null) return;
-      this.commit(this.list.map((x, i) => i === +t.dataset.bz ? { ...x, zorunlu: t.checked } : x));
+      const t = e.target, k = ["bz", "bs", "bk", "bx"].find((x) => t.dataset[x] != null);
+      if (!k) return;
+      const f = { bz: "zorunlu", bs: "sureli", bk: "aktif", bx: "aciklama" }[k], v = k === "bx" ? t.value : t.checked;
+      this.commit(this.list.map((x, i) => i === +t.dataset[k] ? { ...x, [f]: v } : x));
     }
   };
