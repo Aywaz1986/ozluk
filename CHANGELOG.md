@@ -4,6 +4,12 @@ Biçim: dilim bazlı, en yeni üstte. Sürüm numarası `0.1.<Actions çalışma
 
 ## [Yayınlanmadı]
 - `docs/YETKI.md`: rol ve kapsam belgesi eklendi.
+### Dilim 13e — Belge numarası ve standart dosya adı (yeni SQL yok)
+- Ayarlar › Belge kontrol listesi: her türün numarası (1-99, benzersiz) düzenlenir.
+- Her yükleme (tek, yeni sürüm, toplu) dosyayı otomatik `NN - Ad Soyad - Tür.uzantı` diye adlandırır (örn. `01 - Gamze Şerefoğlu - Kimlik Fotokopisi.pdf`); aynı adda ikinci dosya için ` (2)` eklenir. “Diğer” türü 00 alır.
+- Toplu yükleme: dosya adının başındaki 1-2 haneli sayı tür numarasıdır (`11.pdf`, `11 - Ali Veli.pdf`); kişi adda yoksa penceredeki “Dosyaların kişisi” kutusundaki kişiye atanır; tablo "Yeni ad" önizlemesi gösterir.
+- Daha önce yüklenmiş belgelerin adı değişmez.
+
 ### Dilim 13d — Toplu belge yükleme ve zip indirme (yeni SQL yok)
 - Üst çubukta "Toplu belge": dosyalar sürükle-bırak/seçilir; dosya adından önce ad-soyad, olmazsa sicil no ile kişi, belge türü adından tür eşleşir. Eşleşmeyen/belirsiz satırlar elle seçilir; onaylanmadan yükleme yapılmaz. Aynı kişide aynı türde belge varsa yeni sürüm olur.
 - Toplu indirme: seçili kişilerin (liste seçim çubuğunda "Belgeleri indir (.zip)") veya tüm kapsamın belgeleri `Birim/Ad Soyad (sicil)/Tür.pdf` düzeniyle zip. Yetki: Hassas alanları görme + Toplu çıktı; her belge açılışı günlüğe yazılır.

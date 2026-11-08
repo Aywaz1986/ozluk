@@ -269,14 +269,19 @@
         const rec = this.repo.get(pid);
         if (!rec) throw new Error("Kayıt bulunamadı");
         const p = await this.prepare(file);
-        const t = DOC_TYPES.includes(tur) ? tur : "Diğer", title = (baslik || "").trim() || p.name.replace(/\.[^.]+$/, ""), gec = this.normGecerlilik(gecerlilik);
+        const t = DOC_TYPES.includes(tur) ? tur : "Diğer", gec = this.normGecerlilik(gecerlilik);
+        p.name = this.stdName(rec, t, p.name, pid);
+        const title = (baslik || "").trim() || p.name.replace(/\.[^.]+$/, "");
         const r = await srv.b.call("belgeEkle", { pid, tur: t, gecerlilik: gec, baslik: title, ad: p.name, mime: p.mime, asil: p.orig, veri: ServerMode.b64(p.bytes) });
         d.run("INSERT INTO belgeler (id,personel_id,tur,baslik,dosya_adi,mime,boyut,asil_boyut,tarih,yukleyen,gecerlilik,surum) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)", [r.id, pid, t, title, p.name, p.mime, r.boyut, p.orig, r.tarih, r.yukleyen, gec, 1]);
         return { name: p.name, before: p.orig, after: r.boyut };
       };
       docs.newVersion = async function (id, file, { gecerlilik } = {}) {
         this.access?.require("edit");
+        const row = d.get("SELECT personel_id,tur FROM belgeler WHERE id=?", [id]);
+        if (!row) throw new Error("Belge bulunamadı");
         const p = await this.prepare(file), gec = this.normGecerlilik(gecerlilik);
+        p.name = this.stdName(this.repo.get(row.personel_id), row.tur, p.name, row.personel_id, id);
         const r = await srv.b.call("belgeSurumEkle", { id, gecerlilik: gec, ad: p.name, mime: p.mime, asil: p.orig, veri: ServerMode.b64(p.bytes) });
         d.run("UPDATE belgeler SET dosya_adi=?,mime=?,boyut=?,asil_boyut=?,tarih=?,yukleyen=?,gecerlilik=?,surum=? WHERE id=?", [p.name, p.mime, r.boyut, p.orig, r.tarih, r.yukleyen, gec, r.surum, id]);
         return { name: p.name, before: p.orig, after: r.boyut, surum: r.surum };
