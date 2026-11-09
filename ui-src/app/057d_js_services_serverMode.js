@@ -618,7 +618,7 @@
 #srvOv button{margin-top:14px;padding:8px 16px;border:0;border-radius:6px;background:#0f766e;color:#fff;font-size:14px;cursor:pointer}
 #srvOv button:disabled{opacity:.5;cursor:wait}
 #srvOv .err{color:#b91c1c;font-size:13px;margin-top:10px;white-space:pre-wrap}#srvOv .inf{color:#0f766e;font-size:13px;margin-top:10px}
-#srvBar{position:fixed;left:32px;bottom:36px;z-index:9000;width:180px;max-width:calc(100vw - 64px);box-sizing:border-box;background:#065f46;color:#ecfdf5;transition:background .3s;border-radius:12px;padding:9px 11px 10px;font-size:11.5px;line-height:1.35;box-shadow:0 4px 14px rgba(0,0,0,.3)}
+#srvBar{position:fixed;left:10px;bottom:14px;z-index:9000;width:196px;max-width:196px;box-sizing:border-box;background:#065f46;color:#ecfdf5;transition:background .3s;border-radius:12px;padding:9px 11px 10px;font-size:11.5px;line-height:1.35;box-shadow:0 4px 14px rgba(0,0,0,.3)}
 #srvBar .h{display:flex;gap:6px;align-items:center}#srvBar .h b{color:#fff;flex:1}#srvBar .h .v{color:#a7f3d0;font-size:11px}
 #srvBar .h .c{background:transparent;border:0;color:#94a3b8;cursor:pointer;font-size:14px;line-height:1;padding:0 2px}
 #srvBar .r{display:flex;gap:6px;margin-top:4px}#srvBar .r span:first-child{color:#a7f3d0;min-width:70px;flex:none}#srvBar .r span:last-child{flex:1;word-break:break-word}
@@ -626,7 +626,7 @@
 #srvBar button.y{margin-top:8px;width:100%;background:#334155;color:#fff;border:0;border-radius:6px;padding:4px 0;cursor:pointer;font-size:12px}
 #srvBar button.y{background:#047857}#srvBar.yeni #srvRf{background:#f59e0b;color:#111}
 #srvBar.bekle,#srvBar.bagl{background:#92400e}#srvBar.hata{background:#991b1b}
-#srvBar.kucuk{width:auto}#srvBar.kucuk .b{display:none}
+#srvBar.kucuk{width:auto;max-width:196px}#srvBar.kucuk .b{display:none}
 body.srv #banner,body.srv #b_connect,body.srv #b_backups,body.srv #pill,body.srv .stabbtn[data-st=veri],body.srv [data-local]{display:none!important}body:not(.srv) .srvonly{display:none!important}
 </style>`);
     }
@@ -704,6 +704,7 @@ ${yok ? "" : '<button id="srvRe">Yeniden dene</button>'}
       const i = document.getElementById("srvInfo");
       if (i) { i.textContent = t; return; }
       document.body.insertAdjacentHTML("beforeend", `<div id="srvBar" class="bagl"><div class="h"><span style="color:#fbbf24">●</span><b id="srvTitle">Bağlanıyor…</b></div><div class="b"><div class="r"><span>Sunucu tipi</span><span>SQL Server</span></div></div><div class="b"><div class="r"><span>Durum</span><span id="srvInfo">${esc(t)}</span></div></div></div>`);
+      this._kartBosluk();
     }
     // Sıra: sunucuya bağlan → kullanıcıyı doğrula → sürüm denetimi → yetkiler → veri
     async _baglan(args, info) {
@@ -888,6 +889,13 @@ ${yok ? "" : '<button id="srvRe">Yeniden dene</button>'}
     _yonetici() {
       return this.me?.rol === "yonetici";
     }
+    // Kart soldaki menünün altında yer kaplar: menü düğmeleri kartın arkasında kalmasın diye menüye kart yüksekliği kadar alt boşluk verilir
+    _kartBosluk() {
+      const k = document.getElementById("srvBar"), side = document.getElementById("side");
+      if (!side) return;
+      side.style.paddingBottom = k ? k.offsetHeight + 26 + "px" : "";
+      if (k && globalThis.ResizeObserver) { this._ro?.disconnect(); this._ro = new ResizeObserver(() => side.style.paddingBottom = k.offsetHeight + 26 + "px"); this._ro.observe(k); }
+    }
     _bar() {
       document.getElementById("srvBar")?.remove();
       const rolAd = ROLES[SRV_ROLE[this.me.rol]] || this.me.rol;
@@ -895,12 +903,14 @@ ${yok ? "" : '<button id="srvRe">Yeniden dene</button>'}
       const y = this._yonetici();
       const sat = (a, d) => `<div class="r"><span>${a}</span><span>${d}</span></div>`;
       let kucuk = false;
-      try { kucuk = localStorage.getItem("ozluk_srvbar") === "0"; } catch { }
+      kucuk = true;   // varsayılan küçültülmüş; kullanıcı açarsa hatırlanır
+      try { kucuk = localStorage.getItem("ozluk_srvbar") !== "1"; } catch { }
       document.body.insertAdjacentHTML("beforeend", `<div id="srvBar" class="${kucuk ? "kucuk" : ""}"><div class="h"><span style="color:#6ee7b7">●</span><b id="srvTitle">Bağlandı</b><span class="v">v${esc(this.ver || "?")}</span><button class="c" id="srvCol" type="button" title="Küçült / büyüt">${kucuk ? "+" : "–"}</button></div><div class="b">
         ${sat("Sunucu tipi", "SQL Server")}${y ? sat("Sunucu", esc(this.args?.server || "")) + sat("Veritabanı", esc(this.args?.database || "")) : ""}
         ${sat("Kullanıcı", esc(this.me.hesap))}${sat("Rol", esc(rolAd))}${sat("Kapsam", esc(org || "Tüm kurum"))}
         ${sat("Kayıt", `<span id="srvN">${this.n}</span><span id="srvPend"></span><span id="srvFoto"></span>`)}
         <button class="y" id="srvRf" type="button">Yenile</button>${y ? '<button class="y" id="srvChg" type="button" style="margin-top:4px;background:#047857">Bağlantıyı değiştir</button>' : ""}</div></div>`);
+      this._kartBosluk();
       const chg = document.getElementById("srvChg");
       if (chg) chg.onclick = () => this.open();
       document.getElementById("srvCol").onclick = () => {
