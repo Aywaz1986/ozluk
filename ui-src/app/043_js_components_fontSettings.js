@@ -303,6 +303,27 @@ ${(() => { const a = this.c.requests.ayar(), ta = (id, v, r) => `<textarea id="$
         this.c.bus.emit("db:changed", { lazy: true });
       }
     }
+    // Logo sunucuda ortak ayar olarak da tutulur ("logo_data"): her bilgisayarda aynı logo, açılış ekranında da görünür
+    pushLogo(dataUrl) {
+      try {
+        if (dataUrl) this.c.database.run("INSERT INTO ayarlar (anahtar,deger) VALUES (?,?) ON CONFLICT(anahtar) DO UPDATE SET deger=excluded.deger", ["logo_data", dataUrl]);
+        else this.c.database.run("DELETE FROM ayarlar WHERE anahtar=?", ["logo_data"]);
+      } catch (e) {
+        console.warn("[logo]", e);
+      }
+    }
+    // Sunucudaki ortak logoyu bu bilgisayara al (bir sonraki açılışta açılış ekranı da kullanır)
+    syncLogo() {
+      try {
+        const s = this.c.database.get("SELECT deger FROM ayarlar WHERE anahtar=?", ["logo_data"])?.deger || "";
+        if (s && s !== localStorage.getItem(LOGO)) {
+          localStorage.setItem(LOGO, s);
+          this.applyLogo();
+        } else if (!s && localStorage.getItem(LOGO) && this.c.server?.me?.rol === "yonetici") this.pushLogo(localStorage.getItem(LOGO));
+      } catch (e) {
+        console.warn("[logo]", e);
+      }
+    }
     async setLogo(file) {
       if (file.size > 3 * 1048576) return toast("Logo 3 MB’tan küçük olmalı", "warn");
       const url = URL.createObjectURL(file);
@@ -318,8 +339,10 @@ ${(() => { const a = this.c.requests.ayar(), ta = (id, v, r) => `<textarea id="$
         cv.width = Math.round(img.width * sc);
         cv.height = Math.round(img.height * sc);
         cv.getContext("2d").drawImage(img, 0, 0, cv.width, cv.height);
-        localStorage.setItem(LOGO, cv.toDataURL("image/png"));
+        const dataUrl = cv.toDataURL("image/png");
+        localStorage.setItem(LOGO, dataUrl);
         this.applyLogo();
+        this.pushLogo(dataUrl);
       } catch (e) {
         toast(e.message, "err");
       } finally {
@@ -452,6 +475,7 @@ ${(() => { const a = this.c.requests.ayar(), ta = (id, v, r) => `<textarea id="$
       } else if (a === "rmlogo") {
         localStorage.removeItem(LOGO);
         this.applyLogo();
+        this.pushLogo(null);
       } else if (a === "local") {
         if (!window.queryLocalFonts) return toast("Bu tarayıcı yerel font listesini desteklemiyor; özel font adını elle yazın", "warn");
         try {

@@ -730,6 +730,7 @@ ${yok ? "" : '<button id="srvRe">Yeniden dene</button>'}
       this.me = me;
       this.args = args;
       await this.reload(info);
+      try { this.ctx.fonts?.syncLogo(); } catch { }
       document.getElementById("srvOv")?.remove();
       this._yetkisiz = false;
       this.hideSplash();

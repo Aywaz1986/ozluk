@@ -5,3 +5,4 @@
 4. Kullanıcı listesinde olmayan hesapla aç: "Erişim yetkiniz yok" ekranı, veri yüklenmez. Yönetici hesabı ekleyince "Yeniden dene" ile açılır. Pasif yapılan hesapta da aynı.
 5. Sol alttaki durum kartı pencere kenarından belirgin uzak.
 6. GitHub: derleme yeşil (Release yedeği hatası artık derlemeyi düşürmez).
+7. Ayarlar › Görünüm'den logo yükle: kartlarda ve çıktılarda görünür; exe'yi kapatıp aç, açılış ekranında aynı logo çıkar. Başka bir bilgisayarda bağlanınca (bir kez açıp kapattıktan sonra) o bilgisayarın açılış ekranında da aynı logo çıkar. "Logoyu kaldır" ile varsayılan simge döner.

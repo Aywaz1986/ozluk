@@ -7,6 +7,7 @@ Biçim: dilim bazlı, en yeni üstte. Sürüm numarası `0.1.<Actions çalışma
 ### Dilim 13h — Düzenlemeler (yeni SQL yok)
 - Ayarlar: "Görünürlük" sekmesi kaldırıldı; kurallar **Özel alanlar** sekmesinin altında ("Görünürlük kuralları").
 - Açılış: WebView2'de (exe) ilk saniyelerde eski HTML'den kalma "klasöre/.db'ye bağlan" uyarısı gösterilmez; logolu açılış ekranı bağlantı çözülünce (bağlandı/form/bilgi ekranı) kalkar (en geç 40 sn).
+- Açılış ekranı uygulamada tanımlı logoyu kullanır (Ayarlar › Görünüm › logo); logo sunucuda ortak ayar (`logo_data`) olarak da saklanır, bağlanan her bilgisayara geçer ve oradaki açılış ekranında görünür. Tanımlı logo yoksa varsayılan simge çıkar.
 - Durum kartı pencere kenarından biraz daha uzak (sol 32 px, alt 36 px).
 - Kullanıcı listesinde olmayan veya pasif hesap: "Erişim yetkiniz yok" ekranı, sunucu bağlantısı bırakılır (`baglantiKapat`), uygulama veri yüklemez.
 - CI: Release yedeği eski sürüm silme hatası (aynı anda iki derleme) derlemeyi artık düşürmez.
