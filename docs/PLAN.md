@@ -56,3 +56,6 @@ Toplam ≈ 17-21 hafta. Dilim 1-2 şimdi yapılabilir, dilim 3 ve sonrası sunuc
 
 ## Kayıt
 - 2026-10-29: Dilim 1 sınandı (1-6 geçti; açılışta "yine de çalıştır" uyarısı = imzasız exe, beklenen). Plan yazıldı. Dilim 0 yeşil. IT yanıtı bekleniyor.
+
+## Yayın planı (9.11.2026)
+Aşama 1: Murat verisini taşıyıp 1 hafta tek başına kullanır (hata/eksik toplanır, geliştirme sürer) → Aşama 2: birkaç kullanıcı → Aşama 3: toplu yayın (öncesinde Dilim 12 kod sağlığı turu). Ayrıntı: docs/TEST-TOPLU.md.
