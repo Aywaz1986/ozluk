@@ -4,6 +4,11 @@ Biçim: dilim bazlı, en yeni üstte. Sürüm numarası `0.1.<Actions çalışma
 
 ## [Yayınlanmadı]
 - `docs/YETKI.md`: rol ve kapsam belgesi eklendi.
+### Dilim 13i — Durum kartı menüye hizalandı (yeni SQL yok)
+- Bağlantı durum kartı sol altta, menü düğmeleriyle aynı hizada (sol 10 px, alt 14 px) ve genişliği koyu mavi menüyü geçmez (en çok 196 px); büyütülünce de menü sınırını aşmaz.
+- Varsayılan küçültülmüş açılır; kullanıcı büyütürse bir sonraki açılışta hatırlanır.
+- Menü, kartın yüksekliği kadar alt boşluk alır; menü düğmeleri kartın arkasında kalmaz.
+
 ### Dilim 13h — Düzenlemeler (yeni SQL yok)
 - Ayarlar: "Görünürlük" sekmesi kaldırıldı; kurallar **Özel alanlar** sekmesinin altında ("Görünürlük kuralları").
 - Açılış: WebView2'de (exe) ilk saniyelerde eski HTML'den kalma "klasöre/.db'ye bağlan" uyarısı gösterilmez; logolu açılış ekranı bağlantı çözülünce (bağlandı/form/bilgi ekranı) kalkar (en geç 40 sn).
