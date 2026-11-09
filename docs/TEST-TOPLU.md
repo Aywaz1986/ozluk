@@ -15,7 +15,7 @@ Sıra: A hazırlık → B bağlantı ve yetki → C kayıt ve günlük → D bel
 7. Ayarlar > Kullanıcılar ve yetkiler > Kullanıcı ekle: ad-soyad kutusundan personel seç → hesap `ASELSAN\...` dolar, elle değiştirilebilir. Listede olmayan hesapla bağlanan kişi uygulamayı açar ama kayıt görmez.
 8. Roller: Düzenleyici ve Görüntüleyici hesabıyla gir; yönetici ayarları (Kullanıcılar, Görünürlük, asgari sürüm) görünmez.
 9. Asgari sürüm (yönetici): `abc` → "biçim geçersiz"; çalışan sürümden büyük → hata; çalışan sürüme eşit → kaydolur; `0.0.0` → kısıt kalkar.
-10. Ayarlar > Özel alanlar > Görünürlük kuralları: "Belgeler" satırı > Düzenle > "Yalnızca seçilenlerde" > bir durum grubu (örn. HASC) > Kaydet. O gruptaki kişide Belgeler sekmesi var, dışındakinde yok. Özel alana birim kısıtı koy: başka birimde alan görünmez.
+10. Ayarlar > Özel alanlar > Kişi kartı sekmeleri: görünürlük: "Belgeler" satırı > Görünürlük > "Yalnızca seçilenlerde" > bir durum grubu (örn. HASC) > Kaydet. O gruptaki kişide Belgeler sekmesi var, dışındakinde yok. Özel alana birim kısıtı koy: başka birimde alan görünmez.
 11. İki bilgisayar: A kayıt/belge değiştirir, B en geç 20 sn sonra yenilenir ("Başkasının değişikliği yüklendi").
 12. Bilgi talepleri yanındaki rozet: yanıt veya gecikmiş varsa kırmızı, yalnız gönderilmişse turuncu.
 

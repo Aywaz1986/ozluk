@@ -4,6 +4,10 @@ Biçim: dilim bazlı, en yeni üstte. Sürüm numarası `0.1.<Actions çalışma
 
 ## [Yayınlanmadı]
 - `docs/YETKI.md`: rol ve kapsam belgesi eklendi.
+### Dilim 13j — Görünürlük tek düzen (yeni SQL yok)
+- Özel alanlar sekmesindeki "Kişi kartı sekmeleri: görünürlük" tablosu standart alan tablosunun düzenine geçti (Sekme / Durum / Birim / Görünürlük düğmesi); özel alan satırları buradan kaldırıldı (zaten üstteki tabloda düğmeleri var).
+- Özel alan, standart alan ve kart sekmesi için "Görünürlük" düğmesi aynı pencereyi açar: durum + birim. Alan satırlarında birim etiketi de görünür.
+
 ### Dilim 13i — Durum kartı menüye hizalandı (yeni SQL yok)
 - Bağlantı durum kartı sol altta, menü düğmeleriyle aynı hizada (sol 10 px, alt 14 px) ve genişliği koyu mavi menüyü geçmez (en çok 196 px); büyütülünce de menü sınırını aşmaz.
 - Varsayılan küçültülmüş açılır; kullanıcı büyütürse bir sonraki açılışta hatırlanır.

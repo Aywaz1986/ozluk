@@ -7,10 +7,8 @@
     mount(host) {
       this.host = host;
       host.addEventListener("click", (e) => {
-        const b = e.target.closest("[data-vt],[data-vf]");
-        if (!b) return;
-        if (b.dataset.vt) this.edit("t", +b.dataset.vt);
-        else this.edit("f", b.dataset.vf);
+        const b = e.target.closest("[data-vt]");
+        if (b) this.edit("t", +b.dataset.vt);
       });
       this.draw();
     }
@@ -18,20 +16,15 @@
       return sc.length ? this.c.sgroups.tokensLabel(sc) : "Tüm durumlar";
     }
     draw() {
-      const vis = this.c.vis, sg = this.c.sgroups;
+      const vis = this.c.vis;
       const trow = (t) => {
-        const r = vis.rule(t[0]);
-        return `<tr><td><b>${esc(t[1])}</b></td><td>${esc(this.durumText(r.durum))}</td><td>${esc(vis.orgLabel(r.org))}</td><td><button class="btn btn-sm" data-vt="${t[0]}" type="button">Düzenle</button></td></tr>`;
+        const r = vis.rule(t[0]), d = r.durum.length ? `<span class="tag t-amb">${esc(this.durumText(r.durum))}</span>` : '<span class="muted">Tüm durumlar</span>', o = r.org.length ? `<span class="tag t-amb">${esc(vis.orgLabel(r.org))}</span>` : '<span class="muted">Tüm birimler</span>';
+        return `<tr><td><b>${esc(t[1])}</b></td><td>${d}</td><td>${o}</td><td class="cf-act"><button class="btn btn-sm" data-vt="${t[0]}" type="button">Görünürlük</button></td></tr>`;
       };
-      const cust = FIELDS.filter((f) => f.custom);
-      const frow = (f) => `<tr><td><b>${esc(f.l)}</b></td><td>${esc(this.durumText(sg.scopeOf(f.k)))}</td><td>${esc(vis.orgLabel(vis.fieldOrg(f.k)))}</td><td><button class="btn btn-sm" data-vf="${esc(f.k)}" type="button">Düzenle</button></td></tr>`;
-      this.host.innerHTML = `<p class="muted sm">Sekme veya alan, yalnızca seçilen <b>durum</b> ve seçilen <b>birimlerde</b> (alt birimleri dahil) görünür; ikisi birlikte aranır, boş bırakılan koşul “herkes” demektir. Kural dışındaki kişide, içinde dolu veri varsa sekme/alan yine görünür (veri kaybolmasın). Bu bir <b>görünüm</b> ayarıdır, güvenlik özelliği değildir.</p>
-      <h4 class="sec mt-2">Kart sekmeleri</h4>
-      <table class="tbl"><thead><tr><th>Sekme</th><th>Durum</th><th>Birim</th><th></th></tr></thead><tbody>${VIS_TABS.map(trow).join("")}</tbody></table>
-      <h4 class="sec mt-3">Özel alanlar</h4>
-      ${cust.length ? `<table class="tbl"><thead><tr><th>Alan</th><th>Durum</th><th>Birim</th><th></th></tr></thead><tbody>${cust.map(frow).join("")}</tbody></table>` : '<p class="muted sm">Özel alan tanımlı değil (Ayarlar › Özel alanlar).</p>'}`;
+      this.host.innerHTML = `<p class="muted sm">Kart sekmesi, yalnızca seçilen <b>durum</b> ve <b>birimlerde</b> (alt birimleri dahil) görünür; ikisi birlikte aranır, boş bırakılan koşul kısıtlamaz. Kişide o sekmenin verisi varsa sekme kapsam dışında olsa da görünür. Alanların görünürlüğü yukarıdaki alan tablolarında, satırdaki aynı <b>Görünürlük</b> düğmesindedir.</p>
+      <div class="cf-wrap"><table class="grid-t mini cf-t"><thead><tr><th>Kart sekmesi</th><th>Durum</th><th>Birim</th><th></th></tr></thead><tbody>${VIS_TABS.map(trow).join("")}</tbody></table></div>`;
     }
-    edit(kind, id) {
+    edit(kind, id, onSaved = null) {
       const vis = this.c.vis, sg = this.c.sgroups, org = this.c.org;
       const tab = kind === "t";
       const ad = tab ? VIS_TABS.find((t) => t[0] === id)[1] : FIELD_MAP[id]?.l || id;
@@ -74,6 +67,7 @@
           toast("Görünürlük kaydedildi");
           m.close();
           if (this.host?.isConnected) this.draw();
+          onSaved?.();
         } catch (err) {
           body.querySelector("#gvErr").textContent = err.message;
         }

@@ -17,13 +17,13 @@
     }
     draw() {
       const svc = this.c.cfields, list = [...svc.list()].sort((a, b) => a.sira - b.sira || a.id - b.id), e = this.edit;
-      const row = (d) => `<tr class="${d.aktif ? "" : "cf-off"}"><td><b>${esc(d.etiket)}</b>${d.zorunlu ? ' <span class="tag t-amb">zorunlu</span>' : ""}${d.hassas ? ' <span class="tag">hassas</span>' : ""}${svc.takipGun("ek_" + d.id) ? ` <span class="tag t-ok">takip ${svc.takipGun("ek_" + d.id)} g</span>` : ""}${this.c.sgroups.scopeOf("ek_" + d.id).length ? ` <span class="tag t-amb" title="Yalnızca bu durumlarda görünür">yalnızca: ${esc(this.c.sgroups.scopeLabel("ek_" + d.id))}</span>` : ""}</td>
+      const row = (d) => `<tr class="${d.aktif ? "" : "cf-off"}"><td><b>${esc(d.etiket)}</b>${d.zorunlu ? ' <span class="tag t-amb">zorunlu</span>' : ""}${d.hassas ? ' <span class="tag">hassas</span>' : ""}${svc.takipGun("ek_" + d.id) ? ` <span class="tag t-ok">takip ${svc.takipGun("ek_" + d.id)} g</span>` : ""}${this.c.sgroups.scopeOf("ek_" + d.id).length ? ` <span class="tag t-amb" title="Yalnızca bu durumlarda görünür">yalnızca: ${esc(this.c.sgroups.scopeLabel("ek_" + d.id))}</span>` : ""}${this.c.vis.fieldOrg("ek_" + d.id).length ? ` <span class="tag t-amb" title="Yalnızca bu birimlerde görünür">birim: ${esc(this.c.vis.orgLabel(this.c.vis.fieldOrg("ek_" + d.id)))}</span>` : ""}</td>
       <td>${esc(svc.typeLabel(d.tur))}</td><td>${esc(svc.placeLabel(d.sekme))}</td><td>${svc.recordCount(d.id)}</td>
       <td>${d.aktif ? '<span class="tag t-ok">Etkin</span>' : '<span class="tag">Pasif</span>'}</td>
       <td class="cf-act"><button class="btn btn-sm" data-cf="up:${d.id}" type="button" aria-label="Yukarı" title="Yukarı">↑</button><button class="btn btn-sm" data-cf="down:${d.id}" type="button" aria-label="Aşağı" title="Aşağı">↓</button>
         ${d.aktif && d.tur === "date" ? `<button class="btn btn-sm" data-cf="tk:ek_${d.id}" type="button">${svc.takipGun("ek_" + d.id) ? "Takibi kapat" : "Süre takibi"}</button>` : ""}<button class="btn btn-sm" data-cf="scope:ek_${d.id}" type="button" title="Alanın hangi durumlarda görüneceği">Görünürlük</button><button class="btn btn-sm" data-cf="edit:${d.id}" type="button">Düzenle</button><button class="btn btn-sm" data-cf="${d.aktif ? "off" : "on"}:${d.id}" type="button">${d.aktif ? "Pasife al" : "Etkinleştir"}</button></td></tr>`;
       const std = svc.stdList(), tabName = (id) => PLACE_TABS.find((t) => t.id === id)?.l || "—";
-      const srow = (f2) => `<tr class="${f2.aktif ? "" : "cf-off"}"><td><b>${esc(f2.l)}</b>${f2.l !== f2.l0 ? ` <span class="muted xs">(özgün ad: ${esc(f2.l0)})</span>` : ""}${f2.s ? ' <span class="tag">hassas</span>' : ""}${svc.takipGun(f2.k) ? ` <span class="tag t-ok">takip ${svc.takipGun(f2.k)} g</span>` : ""}${this.c.sgroups.scopeOf(f2.k).length ? ` <span class="tag t-amb" title="Yalnızca bu durumlarda görünür">yalnızca: ${esc(this.c.sgroups.scopeLabel(f2.k))}</span>` : ""}</td><td>${esc(svc.typeLabel(f2.t === "int" ? "num" : f2.t))}</td><td>${esc(tabName(f2.tab))}</td><td>${svc.stdCount(f2.k)}</td>
+      const srow = (f2) => `<tr class="${f2.aktif ? "" : "cf-off"}"><td><b>${esc(f2.l)}</b>${f2.l !== f2.l0 ? ` <span class="muted xs">(özgün ad: ${esc(f2.l0)})</span>` : ""}${f2.s ? ' <span class="tag">hassas</span>' : ""}${svc.takipGun(f2.k) ? ` <span class="tag t-ok">takip ${svc.takipGun(f2.k)} g</span>` : ""}${this.c.sgroups.scopeOf(f2.k).length ? ` <span class="tag t-amb" title="Yalnızca bu durumlarda görünür">yalnızca: ${esc(this.c.sgroups.scopeLabel(f2.k))}</span>` : ""}${this.c.vis.fieldOrg(f2.k).length ? ` <span class="tag t-amb" title="Yalnızca bu birimlerde görünür">birim: ${esc(this.c.vis.orgLabel(this.c.vis.fieldOrg(f2.k)))}</span>` : ""}</td><td>${esc(svc.typeLabel(f2.t === "int" ? "num" : f2.t))}</td><td>${esc(tabName(f2.tab))}</td><td>${svc.stdCount(f2.k)}</td>
       <td>${f2.locked ? '<span class="tag">Çekirdek</span>' : f2.aktif ? '<span class="tag t-ok">Etkin</span>' : '<span class="tag">Pasif</span>'}</td>
       <td class="cf-act"><button class="btn btn-sm" data-cf="sup:${f2.k}" type="button" aria-label="Yukarı" title="Aynı sekmede yukarı">↑</button><button class="btn btn-sm" data-cf="sdown:${f2.k}" type="button" aria-label="Aşağı" title="Aynı sekmede aşağı">↓</button><button class="btn btn-sm" data-cf="sedit:${f2.k}" type="button">Ad / yer</button>${f2.locked ? "" : `<button class="btn btn-sm" data-cf="scope:${f2.k}" type="button" title="Alanın hangi durumlarda görüneceği">Görünürlük</button>`}${f2.aktif && svc.canTrack(f2.k) ? `<button class="btn btn-sm" data-cf="tk:${f2.k}" type="button">${svc.takipGun(f2.k) ? "Takibi kapat" : "Süre takibi"}</button>` : ""}${f2.locked ? '<span class="muted xs">pasife alınamaz</span>' : `<button class="btn btn-sm" data-cf="${f2.aktif ? "soff" : "son"}:${f2.k}" type="button">${f2.aktif ? "Pasife al" : "Etkinleştir"}</button>`}</td></tr>`;
       const f = e ? this.form(e) : "";
@@ -73,39 +73,10 @@
         }
       });
     }
-    // "Görünürlük" penceresi: alan hangi durumlarda görünsün?
+    // "Görünürlük": sekmelerle aynı pencere (durum + birim)
     openScopeEdit(k) {
-      const svc = this.c.cfields, sg = this.c.sgroups, f = FIELDS.find((x) => x.k === k);
-      if (!f) return;
-      const cur = new Set(svc.scopeOf(k)), only = cur.size > 0;
-      const opts = [["aktif", "Aktif personel (ayrılmamış herkes)"], ["ayrilan", "Ayrılan personel"], ...sg.list().map((g) => ["grp:" + g.id, "Durum grubu: " + g.ad])];
-      const body = document.createElement("div");
-      body.innerHTML = `<p class="muted sm">Seçtiğiniz durumların dışındaki personelde bu alan <b>kartta, yeni personel sihirbazında, analizde ve veri sağlığında</b> görünmez ve “eksik” sayılmaz. Girilmiş veri silinmez; kapsam dışı bir kişide alan zaten doluysa yine gösterilir. Kişi seçili durumlardan <b>herhangi birindeyse</b> alan görünür.</p>
-      <label class="opt"><input type="radio" name="sc" value="all" ${only ? "" : "checked"}> Tüm durumlarda görünsün (varsayılan)</label>
-      <label class="opt"><input type="radio" name="sc" value="only" ${only ? "checked" : ""}> Yalnızca seçilen durumlarda görünsün:</label>
-      <div class="syorg" style="margin-left:22px" id="scList">${opts.map(([v, l]) => `<label class="opt"><input type="checkbox" data-sc="${esc(v)}" ${cur.has(v) ? "checked" : ""}> ${esc(l)}</label>`).join("")}</div>
-      ${sg.list().length ? "" : '<p class="muted sm">Durum grubu tanımlı değil (Ayarlar › Durum grupları); grup eklerseniz burada seçilebilir.</p>'}
-      <div id="scErr" class="sm" style="color:#b3382c;min-height:1.2em;margin-top:6px"></div>`;
-      const foot = document.createElement("div");
-      foot.className = "flex gap-2 justify-end w-full";
-      foot.innerHTML = '<button class="btn" data-s="x" type="button">Vazgeç</button><button class="btn btn-primary" data-s="ok" type="button">Kaydet</button>';
-      const m = openModal({ title: "Alan görünürlüğü: " + esc(f.l), content: body, footer: foot, width: 560, cls: "fitf" });
-      body.addEventListener("change", (e) => {
-        if (e.target.dataset?.sc !== void 0 && e.target.checked) body.querySelector('input[name=sc][value=only]').checked = true;
-      });
-      foot.addEventListener("click", (e) => {
-        const a = e.target.closest("[data-s]")?.dataset.s;
-        if (!a) return;
-        if (a === "x") return m.close();
-        try {
-          const all = body.querySelector("input[name=sc]:checked").value === "all";
-          svc.setScope(k, all ? [] : [...body.querySelectorAll("[data-sc]:checked")].map((x) => x.dataset.sc));
-          toast("Alan görünürlüğü kaydedildi");
-          m.close();
-          if (this.host?.isConnected) this.draw();
-        } catch (err) {
-          body.querySelector("#scErr").textContent = err.message;
-        }
+      new VisibilityPanel(this.c).edit("f", k, () => {
+        if (this.host?.isConnected) this.draw();
       });
     }
     form(e) {
