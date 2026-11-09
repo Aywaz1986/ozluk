@@ -115,7 +115,7 @@
     }
     draw() {
       const n = this.list.length, rows = this.list.map((t, i) => `<div class="setrow" style="${t.aktif ? "" : "opacity:.55"}"><div style="flex:1"><input class="inp ft-form" type="number" min="1" max="99" data-bn="${i}" value="${t.no}" style="width:64px" title="Belge numarası (dosya adı ve toplu yükleme eşleştirmesi)"> <b>${esc(t.ad)}</b>${t.aktif ? "" : ' <span class="tag">pasif</span>'}<div><input class="inp ft-form" data-bx="${i}" maxlength="120" style="width:100%;max-width:420px" placeholder="Açıklama (isteğe bağlı)" value="${esc(t.aciklama || "")}"></div></div><div class="flex gap-2 items-center" style="flex-wrap:wrap"><button class="btn btn-sm" type="button" data-bu="${i}" ${i === 0 ? "disabled" : ""} title="Yukarı">↑</button><button class="btn btn-sm" type="button" data-bw="${i}" ${i === n - 1 ? "disabled" : ""} title="Aşağı">↓</button><label class="opt"><input type="checkbox" data-bz="${i}" ${t.zorunlu ? "checked" : ""}> Zorunlu</label><label class="opt"><input type="checkbox" data-bs="${i}" ${t.sureli ? "checked" : ""}> Süreli</label><label class="opt"><input type="checkbox" data-bk="${i}" ${t.aktif ? "checked" : ""}> Aktif</label><button class="btn btn-sm" type="button" data-br="${i}">Yeniden adlandır</button><button class="btn btn-sm" type="button" data-bd="${i}">Sil</button></div></div>`).join("");
-      this.host.innerHTML = `<section><h4 class="sec ft-baslik">Belge kontrol listesi</h4><p class="muted sm">Belge ekleme listesinde görünen türleri buradan yönetin (“Diğer” her zaman vardır). Sıra ↑↓ ile değişir. <b>Zorunlu</b> işaretli türler kapsamdaki (Ayarlar › Görünürlük › Belgeler) personel için beklenir; <b>Süreli</b> türlerde belgeye geçerlilik tarihi girilir; <b>Pasif</b> tür yeni belge eklerken görünmez ama eski belgeler durur. Kontrol: kartın Belgeler sekmesinde onay listesi görünür, eksik olanlar Veri sağlığı ekranında listelenir. Bir türü silmek, o türle yüklenmiş belgeleri silmez.</p>
+      this.host.innerHTML = `<section><h4 class="sec ft-baslik">Belge kontrol listesi</h4><p class="muted sm">Belge ekleme listesinde görünen türleri buradan yönetin (“Diğer” her zaman vardır). Sıra ↑↓ ile değişir. <b>Zorunlu</b> işaretli türler kapsamdaki (Ayarlar › Görünürlük › Belgeler) personel için beklenir; <b>Süreli</b> türlerde belgeye geçerlilik tarihi girilir; <b>Pasif</b> tür yeni belge eklerken görünmez ama eski belgeler durur. Kontrol: kartın Belgeler sekmesinde onay listesi görünür, eksik olanlar Veri sağlığı ekranında listelenir. Bir türü silmek, o türle yüklenmiş belgeleri silmez.</p><p><button class="btn btn-primary" type="button" data-bb="toplu">Toplu belge yükleme / indirme…</button></p>
       ${rows || '<p class="muted">Henüz tür yok.</p>'}
       <div class="flex gap-2 mt-2"><input id="bzAd" class="inp ft-form" maxlength="40" style="width:240px" placeholder="Yeni belge türü (örn. Adli sicil kaydı)"><button class="btn btn-primary" type="button" data-ba="1">Ekle</button></div></section>`;
     }
@@ -129,6 +129,7 @@
       this.c.bus.emit("db:changed", { lazy: true });
     }
     onClick(e) {
+      if (e.target.closest("[data-bb]")) return this.c.bus.emit("ui:belgeler", { tab: "up" });
       const b = e.target.closest("[data-bd],[data-ba],[data-br],[data-bu],[data-bw]");
       if (!b) return;
       if (b.dataset.bu != null || b.dataset.bw != null) {

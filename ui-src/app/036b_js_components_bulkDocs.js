@@ -4,9 +4,10 @@
     constructor(ctx) {
       this.c = ctx;
     }
-    open({ ids = null, tab = "up" } = {}) {
+    open({ ids = null, tab = "up", pid = null } = {}) {
       const { access } = this.c;
-      this.ids = ids && ids.length ? ids : null;
+      this.ids = ids && ids.length ? ids : pid ? [pid] : null;
+      this.defPid = pid || null;
       this.tab = tab;
       this.rows = [];
       this.people = this.c.database.all("SELECT id,sicil_no,adi_soyadi,org_id FROM personeller ORDER BY adi_soyadi");

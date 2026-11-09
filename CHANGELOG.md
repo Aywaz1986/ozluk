@@ -11,6 +11,8 @@ Biçim: dilim bazlı, en yeni üstte. Sürüm numarası `0.1.<Actions çalışma
 - Durum kartı pencere kenarından biraz daha uzak (sol 32 px, alt 36 px).
 - Kullanıcı listesinde olmayan veya pasif hesap: "Erişim yetkiniz yok" ekranı, sunucu bağlantısı bırakılır (`baglantiKapat`), uygulama veri yüklemez.
 - CI: Release yedeği eski sürüm silme hatası (aynı anda iki derleme) derlemeyi artık düşürmez.
+### Dilim 13g — Toplu belge düğmesi taşındı (yeni SQL yok)
+- Üst çubuktaki "Toplu belge" düğmesi kaldırıldı. Artık iki yerden açılır: Ayarlar › Belge kontrol listesi (“Toplu belge yükleme / indirme…”) ve kişi kartı › Belgeler sekmesi (“Toplu belge…”). Karttan açılınca kişi otomatik “Dosyaların kişisi” olur ve indirme o kişiyle sınırlıdır.
 
 ### Dilim 13f — Belge resimleri özgün haliyle (yeni SQL yok)
 - Yüklenen JPG/PNG/WEBP artık küçültülmez, JPEG'e çevrilmez; bayt bayt aynı saklanır (uzantı ve tür korunur). İçerik imzası kontrol edilir (uzantısı resim olan sahte dosya reddedilir).
