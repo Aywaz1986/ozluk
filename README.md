@@ -40,7 +40,9 @@ Ayrıntı: [`docs/PLAN.md`](docs/PLAN.md). Değişiklik geçmişi: [`CHANGELOG.m
 | 9c | Ayar sekmeleri sunucu moduna uyarlandı (talep şablonu, kullanıcılar ve güvenlik; veri koruma kapalı) | kodlandı, yalnız arayüz (docs/test-dilim-9c.md) |
 | 10 | `ozluk.db` taşıma araçları (temizlik, doğrulama, docs/TASIMA.md) | kodlandı, sınama bekliyor |
 | 11b | Outlook bağlantısı: bilgi talebi maili Outlook'ta ekli açılır / Taslaklar'a kaydedilir (otomatik gönderim yok) | kodlandı, Outlook ile sınanmadı (docs/test-dilim-11b.md) |
-| 13 | Özlük dosyası ve belge yönetimi (dinamik türler, sürüm geçmişi, toplu yükleme/zip); taşımadan önce | tasarım onaylandı (docs/BELGE-MODULU.md), kodlanmadı |
+| 11c | Durum kartı düzeltmeleri (genişlik, sunucu tipi, durum başlıkları, sunucu/veritabanı yalnız yönetici) | kodlandı, birleşti; sınama bekliyor |
+| 11d | Görünürlük (organizasyon + durum, sekme ve özel alan), sessiz bağlanma (ortak `Ozluk.baglanti.json`), talepler rozeti, kullanıcı seçici, Outlook hata yedeği | kodlandı, birleşti; sınama bekliyor (docs/test-dilim-11d.md) |
+| 13 | Özlük dosyası ve belge yönetimi (dinamik türler, sürüm geçmişi, toplu yükleme/zip) | 13a–13f kodlandı, sınama bekliyor (docs/BELGE-MODULU.md, docs/TEST-TOPLU.md) |
 | 13a | Belge türleri (açıklama, sıra, zorunlu, süreli, aktif) ve belgeye geçerlilik tarihi; kapsam Görünürlük › Belgeler | kodlandı; SQL (şema 015) sınanmadı; docs/test-dilim-13a.md |
 | 13b | Belge sürüm geçmişi (güncel + 2 eski), sürüm denetim izi | kodlandı; SQL (şema 016) sınanmadı; docs/test-dilim-13b.md |
 | 13c | Belgeler sekmesi kart arayüzü: doluluk halkası, rozetler, önizleme penceresi, süz, sürükle-bırak | kodlandı (SQL yok); docs/test-dilim-13c.md |
@@ -81,3 +83,6 @@ ozluk/
 | `docs/PLAN.md` | Dilim özeti ve durum |
 | `docs/DILIMLER.md` | 3-10. dilimlerin içeriği, modül eşleşmesi, bitiş ölçütleri |
 | `docs/test-dilim-N.md` | Dilim başına elle sınama listesi |
+
+## Yayın planı (9.11.2026)
+Aşama 1: Murat taşınmış verisiyle 1 hafta tek başına kullanır (hata/eksik toplanır, geliştirme sürer) → Aşama 2: birkaç kullanıcı → Aşama 3: toplu yayın (öncesinde Dilim 12 kod sağlığı turu). Toplu sınama listesi: docs/TEST-TOPLU.md.
