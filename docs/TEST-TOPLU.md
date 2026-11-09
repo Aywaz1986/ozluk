@@ -49,6 +49,8 @@ Sıra: A hazırlık → B bağlantı ve yetki → C kayıt ve günlük → D bel
 33. SSMS: `tools/sql/02_dogrulama.sql` çalıştır; sayıları madde 29 ile karşılaştır; "çok küçük fotoğraf" ve "bozuk" listeleri boş olmalı.
 34. Pilot: 3-5 kişi gerçek kullanır. Sorun çıkarsa eski uygulama ve `ozluk.db` geri dönüş yolu olarak durur.
 
-## Canlıya alma kapısı
-- Tüm maddeler ✔, hata kalmadı.
-- Dilim 12 (kod sağlığı turu) planda **en son** dilimdir. Canlıya almadan önce raporlama modunda çalıştırılması önerilir; bloklayıcı sorun çıkarsa düzeltilir.
+## Yayın planı (Murat, 9.11.2026)
+1. **Aşama 1 — Tek kişi (1 hafta):** Murat kendi verisini taşır (bölüm F) ve bir hafta gerçek kullanır; hatalar ve eksikler not edilir, geliştirmeler ve düzeltmeler bu süreçte yapılır.
+2. **Aşama 2 — Birkaç kişi:** Aşama 1 temizse birkaç kullanıcı eklenir (Ayarlar › Kullanıcılar), kapsam ve rol ayarları gerçek koşulda denenir.
+3. **Aşama 3 — Toplu yayın:** Aşama 2 temizse herkese açılır. Dilim 12 (kod sağlığı turu, en son dilim) bu aşamadan önce raporlama modunda çalıştırılır.
+Geri dönüş her aşamada: eski uygulama ve `ozluk.db` olduğu gibi durur.
