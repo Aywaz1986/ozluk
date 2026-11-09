@@ -618,7 +618,7 @@
 #srvOv button{margin-top:14px;padding:8px 16px;border:0;border-radius:6px;background:#0f766e;color:#fff;font-size:14px;cursor:pointer}
 #srvOv button:disabled{opacity:.5;cursor:wait}
 #srvOv .err{color:#b91c1c;font-size:13px;margin-top:10px;white-space:pre-wrap}#srvOv .inf{color:#0f766e;font-size:13px;margin-top:10px}
-#srvBar{position:fixed;left:18px;bottom:18px;z-index:9000;width:180px;max-width:calc(100vw - 36px);box-sizing:border-box;background:#065f46;color:#ecfdf5;transition:background .3s;border-radius:12px;padding:9px 11px 10px;font-size:11.5px;line-height:1.35;box-shadow:0 4px 14px rgba(0,0,0,.3)}
+#srvBar{position:fixed;left:32px;bottom:36px;z-index:9000;width:180px;max-width:calc(100vw - 64px);box-sizing:border-box;background:#065f46;color:#ecfdf5;transition:background .3s;border-radius:12px;padding:9px 11px 10px;font-size:11.5px;line-height:1.35;box-shadow:0 4px 14px rgba(0,0,0,.3)}
 #srvBar .h{display:flex;gap:6px;align-items:center}#srvBar .h b{color:#fff;flex:1}#srvBar .h .v{color:#a7f3d0;font-size:11px}
 #srvBar .h .c{background:transparent;border:0;color:#94a3b8;cursor:pointer;font-size:14px;line-height:1;padding:0 2px}
 #srvBar .r{display:flex;gap:6px;margin-top:4px}#srvBar .r span:first-child{color:#a7f3d0;min-width:70px;flex:none}#srvBar .r span:last-child{flex:1;word-break:break-word}
@@ -630,7 +630,15 @@
 body.srv #banner,body.srv #b_connect,body.srv #b_backups,body.srv #pill,body.srv .stabbtn[data-st=veri],body.srv [data-local]{display:none!important}body:not(.srv) .srvonly{display:none!important}
 </style>`);
     }
+    // Açılış ekranı (logo): bağlantı çözülünce (bağlandı / form / bilgi ekranı) kalkar; en geç 40 sn
+    hideSplash() {
+      const e = document.getElementById("splash");
+      if (!e) return;
+      e.classList.add("out");
+      setTimeout(() => e.remove(), 400);
+    }
     async open(mesaj = "") {
+      if (!this._splashT) this._splashT = setTimeout(() => this.hideSplash(), 4e4);
       this._css();
       let saved = null;
       try { saved = await this.b.call("loadConn"); } catch { }
@@ -641,6 +649,7 @@ body.srv #banner,body.srv #b_connect,body.srv #b_backups,body.srv #pill,body.srv
       this.otoDenendi = true;
       // Bağlantı penceresi herkese gösterilmez: otomatik bağlanma olmadıysa sade bilgi ekranı; form yalnızca "yönetici" bağlantısıyla açılır
       if (!this._formIste && !this.me) return this._bilgiEkrani(mesaj, saved);
+      this.hideSplash();
       document.getElementById("srvOv")?.remove();
       const v = (k, d = "") => esc(saved?.[k] ?? d);
       document.body.insertAdjacentHTML("beforeend", `<div id="srvOv"><div class="box">
@@ -678,10 +687,11 @@ body.srv #banner,body.srv #b_connect,body.srv #b_backups,body.srv #pill,body.srv
     }
     // Sade hata/bilgi ekranı (bağlantı formu değil): normal kullanıcı sunucu adını görmez, yalnızca ne yapacağını görür
     _bilgiEkrani(mesaj, saved) {
+      this.hideSplash();
       document.getElementById("srvOv")?.remove();
       const yok = !saved?.Server;
       document.body.insertAdjacentHTML("beforeend", `<div id="srvOv"><div class="box">
-<h2>${yok ? "Bağlantı ayarı yapılmamış" : "Sunucuya bağlanılamadı"}</h2>
+<h2>${yok ? "Bağlantı ayarı yapılmamış" : this._yetkisiz ? "Erişim yetkiniz yok" : "Sunucuya bağlanılamadı"}</h2>
 <p>${yok ? "Bu bilgisayar için sunucu bağlantısı tanımlı değil. Lütfen yöneticinize başvurun." : "Bağlantı kurulamadı. Ağ bağlantınızı kontrol edip yeniden deneyin; sorun sürerse yöneticinize başvurun."}</p>
 ${mesaj && !yok ? `<div class="err" id="srvE">${esc(mesaj)}</div>` : ""}
 ${yok ? "" : '<button id="srvRe">Yeniden dene</button>'}
@@ -709,7 +719,9 @@ ${yok ? "" : '<button id="srvRe">Yeniden dene</button>'}
         throw new Error(sk?.engelle ? sk.mesaj : e.message || String(e));
       }
       if (!me.kayitli || !me.aktif) {
-        throw new Error(`Hesabınız (${me.hesap}) bu uygulamada ${me.kayitli ? "pasif" : "kayıtlı değil"}. Yöneticiye başvurun.`);
+        await this.b.call("baglantiKapat").catch(() => { });
+        this._yetkisiz = true;
+        throw new Error(`Hesabınız (${me.hesap}) kullanıcı listesinde ${me.kayitli ? "pasif" : "yok"}; uygulamayı kullanamazsınız. Erişim için yöneticiye başvurun.`);
       }
       info("Sürüm denetleniyor…");
       const sk = await this.b.call("surumKontrol");
@@ -719,6 +731,8 @@ ${yok ? "" : '<button id="srvRe">Yeniden dene</button>'}
       this.args = args;
       await this.reload(info);
       document.getElementById("srvOv")?.remove();
+      this._yetkisiz = false;
+      this.hideSplash();
       this._bar();
       this._poll();
       if (args.varsayilan && me.rol === "yonetici") {
