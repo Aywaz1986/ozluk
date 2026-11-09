@@ -185,6 +185,11 @@
         await srv.flush();
         return r;
       };
+      const hi = repo.healthIgnore.bind(repo);
+      repo.healthIgnore = (keys, on) => {
+        access.require("admin");   // ortak ayar: yalnızca yönetici yazabilir
+        return hi(keys, on);
+      };
       repo.dupIgnore = (key) => {
         access.require("admin");   // ortak ayar: yalnızca yönetici yazabilir
         return di(key);

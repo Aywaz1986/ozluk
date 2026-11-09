@@ -4,13 +4,19 @@
     constructor(ctx) {
       this.c = ctx;
     }
-    open() {
+    open(key) {
       this.m = openModal({ title: "Mükerrer kayıtlar", width: 1100, content: '<div class="dupRoot"></div>', footer: '<button class="btn" data-a="close" type="button">Kapat</button>', onRequestClose: () => this.m.close() });
       this.root = this.m.body.querySelector(".dupRoot");
       this.cur = null;
       this.m.el.addEventListener("click", (e) => this.onClick(e));
       this.m.el.addEventListener("change", (e) => this.onChange(e));
       this.reload();
+      if (key) {
+        this.cur = this.groups.find((g) => g.key === key) || null;
+        this.main = null;
+        this.pick = {};
+        this.render();
+      }
     }
     reload() {
       this.groups = this.c.repo.duplicateGroups();

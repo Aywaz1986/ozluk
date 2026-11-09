@@ -159,8 +159,8 @@
       bus.on("ui:bulk", ({ ids }) => {
         if (access.can("bulk")) this.bulk.open(ids);
       });
-      bus.on("ui:dup", () => {
-        if (access.can("edit")) this.dups.open();
+      bus.on("ui:dup", (o) => {
+        if (access.can("edit")) this.dups.open(o?.key);
       });
       bus.on("ui:org", () => {
         if (access.can("org")) this.orgEditor.open();

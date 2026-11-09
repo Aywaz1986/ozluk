@@ -8,6 +8,12 @@ Biçim: dilim bazlı, en yeni üstte. Sürüm numarası `0.1.<Actions çalışma
 - Özel alanlar sekmesindeki "Kişi kartı sekmeleri: görünürlük" tablosu standart alan tablosunun düzenine geçti (Sekme / Durum / Birim / Görünürlük düğmesi); özel alan satırları buradan kaldırıldı (zaten üstteki tabloda düğmeleri var).
 - Özel alan, standart alan ve kart sekmesi için "Görünürlük" düğmesi aynı pencereyi açar: durum + birim. Alan satırlarında birim etiketi de görünür.
 
+### Dilim 13k — Veri sağlığında yerinde müdahale (yeni SQL yok)
+- Her kontrol satırında **Düzelt** (ilgili alanlar için küçük pencere; "bölüm atanmamış" için organizasyon seçici; kayıt geçmişine "Veri sağlığı" gerekçesiyle yazılır), **Yoksay** ve **Kartı aç** düğmeleri.
+- Mükerrer kontrolü: **Birleştir…** (Mükerrer kayıtlar penceresini ilgili grupta açar) ve **Mükerrer değil** (grubu yoksayar).
+- Yoksayılanlar kontrolün altında listelenir, **Yoksaymayı kaldır** ile geri alınır. Ayar `ayarlar.saglik_yoksay` (ortak; sunucuda yalnızca yönetici yazar).
+- Fotoğraf yok ve belge eksik: dosya yüklemesi gerektiği için Yoksay + Kartı aç.
+
 ### Dilim 13i — Durum kartı menüye hizalandı (yeni SQL yok)
 - Bağlantı durum kartı sol altta, menü düğmeleriyle aynı hizada (sol 10 px, alt 14 px) ve genişliği koyu mavi menüyü geçmez (en çok 196 px); büyütülünce de menü sınırını aşmaz.
 - Varsayılan küçültülmüş açılır; kullanıcı büyütürse bir sonraki açılışta hatırlanır.
