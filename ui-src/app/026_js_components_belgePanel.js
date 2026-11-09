@@ -31,6 +31,7 @@
       const add = canEdit ? `<div class="bgadd ft-form" style="margin-top:10px"><select class="sel ft-form" id="bgTur">${DOC_TYPES.map((t) => `<option>${esc(t)}</option>`).join("")}</select>
       <input class="inp ft-form" id="bgBas" placeholder="Başlık (isteğe bağlı, örn. Lisans diploması)">
       <label class="opt" id="bgGecW" ${sureli.has(DOC_TYPES[0]) ? "" : "hidden"}>Geçerlilik: <input type="date" class="inp ft-form" id="bgGec"></label>
+      <button class="btn" type="button" data-bg="toplu" title="Birden çok dosyayı dosya adından eşleştirerek yükle / bu kişinin belgelerini zip indir">Toplu belge…</button>
       <label class="btn btn-primary">＋ Belge yükle<input type="file" id="bgFile" data-bg-file accept="${DOC_ACCEPT}" multiple hidden></label></div>
       <div class="bgdrop" id="bgDrop">Dosyaları buraya <b>sürükleyip bırakın</b> (yukarıda seçili türle eklenir) · PDF en çok ${fmtBytes(LIMITS.pdf)}, JPG/PNG/WEBP olduğu gibi saklanır (küçültülmez) · kayıt başına en çok ${LIMITS.perRec} belge</div>` : "";
       return `<div class="bgroot">${sum}<div class="bglist">${rows.join("") || '<p class="muted" style="padding:14px">Gösterilecek belge yok.</p>'}</div>${add}<p class="muted sm mt-2">${list.length} belge, toplam ${fmtBytes(total)}. Belgeler veritabanında saklanır; açma/indirme işlemleri günlüğe yazılır.</p></div>`;
@@ -131,6 +132,7 @@
       if (!b) return;
       const id = +b.dataset.id, a = b.dataset.bg;
       try {
+        if (a === "toplu") return this.c.bus.emit("ui:belgeler", { pid: this.getId(), tab: "up" });
         if (a === "hist") return this.history(id);
         if (a === "del") {
           const ok = await confirmDialog({ title: "Belgeyi sil", message: "<p>Bu belge kalıcı olarak silinecek.</p>", buttons: [{ id: "n", label: "Vazgeç" }, { id: "y", label: "Sil", kind: "danger" }] });

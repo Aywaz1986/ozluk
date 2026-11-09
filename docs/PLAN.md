@@ -45,6 +45,7 @@ SQL gerektirmeyen dilimler sunucudan bağımsız yazılır. Tahmin haftadır, te
 | 13d | Toplu belge yükleme (dosya adından kişi+tür eşleştirme, önizleme/onay) ve zip indirme (Birim/Personel/Tür) | kodlandı, sınama bekliyor. Dilim 13 kodlandı |
 | 13e | Belge türü numarası + standart dosya adı + sayıyla toplu eşleştirme | kodlandı, sınama bekliyor |
 | 13f | Belge resimleri özgün haliyle saklanır (küçültme kaldırıldı) | kodlandı, sınama bekliyor |
+| 13g | Toplu belge düğmesi: Ayarlar › Belge kontrol listesi ve kart › Belgeler sekmesi (üst çubuktan kaldırıldı) | kodlandı, sınama bekliyor |
 | 12 | **EN SON DİLİM** — Kod sağlığı turu: ölü kod, ESLint, SonarAnalyzer, NetArchTest, kapsam, Dependabot (docs/KOD-SAGLIGI.md) — **en sona**: birleştirmeler ve kullanıcı sınamaları bittikten sonra, canlıdan önce | hayır | 1 | [ ] hazırlık belgeli, çalıştırılmadı |
 | 13 | Özlük dosyası ve belge yönetimi: dinamik belge türleri, sürüm geçmişi (son 3), toplu yükleme/zip indirme, rozetler, önizleme, doluluk çubuğu (docs/BELGE-MODULU.md). **Taşımadan önce** yapılır | evet | 3 | [~] 13a–13f kodlandı ve birleşti, sınama bekliyor |
 
