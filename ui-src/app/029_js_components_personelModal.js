@@ -50,6 +50,21 @@
         else if (e.target.dataset?.bgFile != null) this.belge.addFiles(e.target);
         else if (e.target.dataset?.bgVer != null) this.belge.addVersion(e.target);
         else if (e.target.id === "bgTur") this.belge.tarSecim();
+        else if (e.target.id === "bgFlt") this.belge.setFilter(e.target.value);
+      });
+      this.root.addEventListener("dragover", (e) => {
+        const z = e.target.closest?.("#bgDrop");
+        if (!z) return;
+        e.preventDefault();
+        z.classList.add("over");
+      });
+      this.root.addEventListener("dragleave", (e) => e.target.closest?.("#bgDrop")?.classList.remove("over"));
+      this.root.addEventListener("drop", (e) => {
+        const z = e.target.closest?.("#bgDrop");
+        if (!z) return;
+        e.preventDefault();
+        z.classList.remove("over");
+        this.belge.drop([...e.dataTransfer.files]);
       });
       this.render();
       return this;

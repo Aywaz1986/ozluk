@@ -106,6 +106,7 @@
       this.reqView = new RequestsView(ctx);
       this.reqDlg = new InfoRequestDialog(ctx);
       this.bulkReq = new BulkRequestDialog(ctx);
+      this.bulkDocs = new BulkDocs(ctx);
       this.respDlg = new InfoResponseDialog(ctx);
       this.quick = new QuickPersonDialog(ctx);
       this.bulkOut = new BulkOutput(ctx);
@@ -140,6 +141,7 @@
       bus.on("personel:new", () => guard(() => this.newWiz.open((id) => this.modal.open(id)))());
       bus.on("info:quick", ({ onSaved }) => guard(() => this.quick.open(onSaved))());
       bus.on("info:request", (o) => guard(() => this.reqDlg.open(o))());
+      bus.on("ui:belgeler", ({ ids, tab } = {}) => guard(() => this.bulkDocs.open({ ids, tab }))());
       bus.on("info:bulk", (o) => guard(() => this.bulkReq.open(o || {}))());
       bus.on("info:process", (o) => guard(() => this.respDlg.open(o))());
       bus.on("info:remind", (o) => guard(async () => {

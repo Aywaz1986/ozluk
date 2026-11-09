@@ -43,6 +43,10 @@ Ayrıntı: [`docs/PLAN.md`](docs/PLAN.md). Değişiklik geçmişi: [`CHANGELOG.m
 | 13 | Özlük dosyası ve belge yönetimi (dinamik türler, sürüm geçmişi, toplu yükleme/zip); taşımadan önce | tasarım onaylandı (docs/BELGE-MODULU.md), kodlanmadı |
 | 13a | Belge türleri (açıklama, sıra, zorunlu, süreli, aktif) ve belgeye geçerlilik tarihi; kapsam Görünürlük › Belgeler | kodlandı; SQL (şema 015) sınanmadı; docs/test-dilim-13a.md |
 | 13b | Belge sürüm geçmişi (güncel + 2 eski), sürüm denetim izi | kodlandı; SQL (şema 016) sınanmadı; docs/test-dilim-13b.md |
+| 13c | Belgeler sekmesi kart arayüzü: doluluk halkası, rozetler, önizleme penceresi, süz, sürükle-bırak | kodlandı (SQL yok); docs/test-dilim-13c.md |
+| 13d | Toplu belge yükleme (ad-soyad/sicil eşleştirme, onay) ve toplu zip indirme | kodlandı (yeni SQL yok); docs/test-dilim-13d.md |
+| 13e | Belge türü numarası; yüklenen dosya otomatik "NN - Ad Soyad - Tür" adını alır; toplu yüklemede başındaki sayı türle eşleşir | kodlandı (yeni SQL yok); docs/test-dilim-13e.md |
+| 13f | Belge resimleri küçültülmez/yeniden kodlanmaz, olduğu gibi saklanır (en çok 6 MB) | kodlandı; docs/test-dilim-13f.md |
 | 12 | EN SON dilim: kod sağlığı turu (ölü kod, mimari testler); birleştirme ve kullanıcı sınamalarından sonra, canlıdan önce | hazırlık belgeli (docs/KOD-SAGLIGI.md), çalıştırılmadı |
 | 11 | Ekler: belge değişimi otomatik yenileme, asgari sürüm ekranı, gitleaks | kodlandı, sunucuda sınanmadı (docs/test-dilim-11.md) |
 

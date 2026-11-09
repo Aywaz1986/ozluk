@@ -4,6 +4,27 @@ Biçim: dilim bazlı, en yeni üstte. Sürüm numarası `0.1.<Actions çalışma
 
 ## [Yayınlanmadı]
 - `docs/YETKI.md`: rol ve kapsam belgesi eklendi.
+### Dilim 13f — Belge resimleri özgün haliyle (yeni SQL yok)
+- Yüklenen JPG/PNG/WEBP artık küçültülmez, JPEG'e çevrilmez; bayt bayt aynı saklanır (uzantı ve tür korunur). İçerik imzası kontrol edilir (uzantısı resim olan sahte dosya reddedilir).
+- Sınır: dosya başına en çok 6 MB (sunucu sınırı); aşan resim "kendiniz küçültün veya PDF'e çevirin" uyarısıyla reddedilir.
+- Ayarlar › Kurallar: belge resim kenarı/kalitesi ayarları kaldırıldı; PDF ve resim boyut sınırı en çok 6 MB. Profil fotoğrafları bu değişikliğin dışındadır.
+
+### Dilim 13e — Belge numarası ve standart dosya adı (yeni SQL yok)
+- Ayarlar › Belge kontrol listesi: her türün numarası (1-99, benzersiz) düzenlenir.
+- Her yükleme (tek, yeni sürüm, toplu) dosyayı otomatik `NN - Ad Soyad - Tür.uzantı` diye adlandırır (örn. `01 - Gamze Şerefoğlu - Kimlik Fotokopisi.pdf`); aynı adda ikinci dosya için ` (2)` eklenir. “Diğer” türü 00 alır.
+- Toplu yükleme: dosya adının başındaki 1-2 haneli sayı tür numarasıdır (`11.pdf`, `11 - Ali Veli.pdf`); kişi adda yoksa penceredeki “Dosyaların kişisi” kutusundaki kişiye atanır; tablo "Yeni ad" önizlemesi gösterir.
+- Daha önce yüklenmiş belgelerin adı değişmez.
+
+### Dilim 13d — Toplu belge yükleme ve zip indirme (yeni SQL yok)
+- Üst çubukta "Toplu belge": dosyalar sürükle-bırak/seçilir; dosya adından önce ad-soyad, olmazsa sicil no ile kişi, belge türü adından tür eşleşir. Eşleşmeyen/belirsiz satırlar elle seçilir; onaylanmadan yükleme yapılmaz. Aynı kişide aynı türde belge varsa yeni sürüm olur.
+- Toplu indirme: seçili kişilerin (liste seçim çubuğunda "Belgeleri indir (.zip)") veya tüm kapsamın belgeleri `Birim/Ad Soyad (sicil)/Tür.pdf` düzeniyle zip. Yetki: Hassas alanları görme + Toplu çıktı; her belge açılışı günlüğe yazılır.
+
+### Dilim 13c — Belgeler sekmesi kart arayüzü (SQL yok)
+- Üstte özet: zorunlu belge doluluk halkası (%), eksik/yaklaşan/dolmuş sayaçları, süz (tümü / yalnız eksik / süresi yaklaşan).
+- Tür sırasıyla satırlar: yüklü (yeşil), yakında dolar (sarı), dolmuş/eksik zorunlu (kırmızı), isteğe bağlı boş tür (gri) ve "Yükle" düğmesi.
+- "Önizle": PDF/resim pencerede açılır (indirme düğmesiyle). Dosyalar sürükle-bırak alanına bırakılıp seçili türle yüklenir.
+- Kapsam dışı kişide doluluk/eksik gösterilmez.
+
 ### Dilim 13b — Belge sürüm geçmişi (SQL sınanmadı)
 - Şema 016: `belgeler.surum`, `belge_surumleri` (doğrudan izin yok), `sp_belge_surum_ekle/surumler/surum_veri`. `sp_belge_meta` 12. sütun: surum.
 - Belge satırında "Yeni sürüm" ve "Geçmiş": eski içerik arşive alınır, güncel + en çok 2 eski sürüm tutulur, fazlası otomatik silinir.
