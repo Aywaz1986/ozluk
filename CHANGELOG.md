@@ -4,6 +4,9 @@ Biçim: dilim bazlı, en yeni üstte. Sürüm numarası `0.1.<Actions çalışma
 
 ## [Yayınlanmadı]
 - `docs/YETKI.md`: rol ve kapsam belgesi eklendi.
+### Dilim 13g — Toplu belge düğmesi taşındı (yeni SQL yok)
+- Üst çubuktaki "Toplu belge" düğmesi kaldırıldı. Artık iki yerden açılır: Ayarlar › Belge kontrol listesi (“Toplu belge yükleme / indirme…”) ve kişi kartı › Belgeler sekmesi (“Toplu belge…”). Karttan açılınca kişi otomatik “Dosyaların kişisi” olur ve indirme o kişiyle sınırlıdır.
+
 ### Dilim 13f — Belge resimleri özgün haliyle (yeni SQL yok)
 - Yüklenen JPG/PNG/WEBP artık küçültülmez, JPEG'e çevrilmez; bayt bayt aynı saklanır (uzantı ve tür korunur). İçerik imzası kontrol edilir (uzantısı resim olan sahte dosya reddedilir).
 - Sınır: dosya başına en çok 6 MB (sunucu sınırı); aşan resim "kendiniz küçültün veya PDF'e çevirin" uyarısıyla reddedilir.

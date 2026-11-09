@@ -31,7 +31,7 @@ Sıra: A hazırlık → B bağlantı ve yetki → C kayıt ve günlük → D bel
 19. Zorunlu türler: halka (%), eksik satırı kırmızı, "Yükle" düğmesi türü seçer; Görünürlük kapsamı dışındaki kişide halka yok.
 20. "Yeni sürüm": satırda "Sürüm 2" ve "Geçmiş"; dört kez yükle → Geçmiş'te güncel + 2 eski; eski sürüm Aç/İndir (görüntüleyicide yok). SSMS: `SELECT belge_id, surum, dosya_adi FROM dbo.belge_surumleri ORDER BY belge_id, surum;`
 21. Önizle (PDF ve resim pencerede), İndir, sürükle-bırak, süz kutusu.
-22. Üst çubuk "Toplu belge": `Ali Veli - Adli sicil.pdf` ve `102_Tür.pdf` (sicil) eşleşir; `11.pdf` + "Dosyaların kişisi" ile 11 numaralı türe; "Yeni ad" önizlemesi; onaylayınca yüklenir, aynı türde varsa yeni sürüm olur.
+22. Toplu belge (Ayarlar › Belge kontrol listesi › "Toplu belge yükleme / indirme…" ya da kişi kartı › Belgeler › "Toplu belge…"; üst çubukta artık yok; karttan açılınca kişi otomatik seçili): `Ali Veli - Adli sicil.pdf` ve `102_Tür.pdf` (sicil) eşleşir; `11.pdf` + "Dosyaların kişisi" ile 11 numaralı türe; "Yeni ad" önizlemesi; onaylayınca yüklenir, aynı türde varsa yeni sürüm olur.
 23. Listede kişileri işaretle > "Belgeleri indir (.zip)": içinde `Birim/Ad Soyad (sicil)/Tür.pdf`. Günlükte "Belge görüntüleme" ve "Toplu belge indirme".
 24. Belgeyi sil: SSMS `SELECT COUNT(*) FROM dbo.belge_surumleri WHERE belge_id = <silinen id>;` → 0.
 

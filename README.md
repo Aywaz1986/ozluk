@@ -49,6 +49,7 @@ Ayrıntı: [`docs/PLAN.md`](docs/PLAN.md). Değişiklik geçmişi: [`CHANGELOG.m
 | 13d | Toplu belge yükleme (ad-soyad/sicil eşleştirme, onay) ve toplu zip indirme | kodlandı (yeni SQL yok); docs/test-dilim-13d.md |
 | 13e | Belge türü numarası; yüklenen dosya otomatik "NN - Ad Soyad - Tür" adını alır; toplu yüklemede başındaki sayı türle eşleşir | kodlandı (yeni SQL yok); docs/test-dilim-13e.md |
 | 13f | Belge resimleri küçültülmez/yeniden kodlanmaz, olduğu gibi saklanır (en çok 6 MB) | kodlandı; docs/test-dilim-13f.md |
+| 13g | Toplu belge düğmesi üst çubuktan kaldırıldı; Ayarlar › Belge kontrol listesi ve kişi kartı › Belgeler sekmesinden açılır | kodlandı (SQL yok); sınama: docs/TEST-TOPLU.md madde 22 |
 | 12 | EN SON dilim: kod sağlığı turu (ölü kod, mimari testler); birleştirme ve kullanıcı sınamalarından sonra, canlıdan önce | hazırlık belgeli (docs/KOD-SAGLIGI.md), çalıştırılmadı |
 | 11 | Ekler: belge değişimi otomatik yenileme, asgari sürüm ekranı, gitleaks | kodlandı, sunucuda sınanmadı (docs/test-dilim-11.md) |
 
