@@ -65,4 +65,4 @@ Toplam ≈ 17-21 hafta. Dilim 1-2 şimdi yapılabilir, dilim 3 ve sonrası sunuc
 - 2026-10-29: Dilim 1 sınandı (1-6 geçti; açılışta "yine de çalıştır" uyarısı = imzasız exe, beklenen). Plan yazıldı. Dilim 0 yeşil. IT yanıtı bekleniyor.
 
 ## Yayın planı (9.11.2026)
-Aşama 1: Murat verisini taşıyıp 1 hafta tek başına kullanır (hata/eksik toplanır, geliştirme sürer) → Aşama 2: birkaç kullanıcı → Aşama 3: toplu yayın (öncesinde Dilim 12 kod sağlığı turu). Ayrıntı: docs/TEST-TOPLU.md.
+Aşama 1: Murat verisini taşıyıp 1 hafta tek başına kullanır (hata/eksik toplanır, geliştirme sürer) → Aşama 2: birkaç kullanıcı → Aşama 3: toplu yayın (öncesinde Dilim 12 kod sağlığı turu). Ayrıntı: docs/TEST-TOPLU.md. **Pilot veritabanı atılabilir (9.11.2026):** Aşama 1'de sunucudaki veri Murat'ın gerçek verisidir ama kalıcı sayılmaz; hafta sonunda tüm sunucu verisi silinip temiz kurulum + asıl verinin yeniden taşınmasıyla canlıya alınır (docs/TASIMA.md). Bu yüzden pilotta oluşan bozulma önemsizdir; hatalar kayda geçirilir.
