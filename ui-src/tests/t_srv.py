@@ -284,7 +284,7 @@ with sync_playwright() as p:
       vis.setFieldOrg(k,[]);out.alanTemiz=c.sgroups.applies(k,rec);
             return out})()""")
     print('gorunurluk:',r)
-    pg.evaluate('__ozlukApp.ctx.access.apply();__ozlukApp.fonts.open()');pg.wait_for_timeout(500);print('stabs:',pg.evaluate('[...document.querySelectorAll(".stabbtn")].map(b=>b.dataset.st+":"+(b.offsetParent?1:0)).join()'),pg.evaluate('__ozlukApp.ctx.me&&__ozlukApp.ctx.me.rol'));pg.evaluate('document.querySelector(".stabbtn[data-st=gv]").click()');pg.wait_for_timeout(300)
+    pg.evaluate('__ozlukApp.ctx.access.apply();__ozlukApp.fonts.open()');pg.wait_for_timeout(500);print('stabs:',pg.evaluate('[...document.querySelectorAll(".stabbtn")].map(b=>b.dataset.st+":"+(b.offsetParent?1:0)).join()'),pg.evaluate('__ozlukApp.ctx.me&&__ozlukApp.ctx.me.rol'));pg.evaluate('document.querySelector(".stabbtn[data-st=alan]").click()');pg.wait_for_timeout(300)
     print('gorunurluk ekrani satir:',pg.evaluate('document.querySelectorAll("#gvHost tbody tr").length'))
     pg.evaluate('document.querySelector("[data-vt=\\"9\\"]").click()');pg.wait_for_selector('[data-d]',state='attached',timeout=3000);pg.evaluate('(()=>{document.querySelector("input[name=dr][value=only]").checked=true;const c=document.querySelector("[data-d=ayrilan]");c.checked=true;c.dispatchEvent(new Event("change",{bubbles:true}));const o=[...document.querySelectorAll("[data-s=ok]")].pop();o.click()})()');pg.wait_for_timeout(500)
     print('belgeler sekmesi kurali:',pg.evaluate('JSON.stringify(__ozlukApp.ctx.vis.rule(9))'));pg.evaluate('try{__ozlukApp.ctx.vis.setTab(9,{durum:[],org:[]})}catch(e){}');pg.keyboard.press('Escape')

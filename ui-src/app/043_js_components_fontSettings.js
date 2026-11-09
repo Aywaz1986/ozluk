@@ -17,7 +17,7 @@
     { id: "album", l: "Albüm ekranı (kontrol paneli)", h: "Albüm ekranındaki ayar paneli, alan seçimi, birleştirme listesi, sayfa çubuğu ve önizleme özeti. Albüm sayfalarının içindeki yazılar (bölüm başlığı, ad, bilgi satırları) albümün kendi yazı ayarlarını kullanır", v: "--fs-album", ff: "--ff-album", d: null },
     { id: "cikti", l: "Yazdırma ve PDF çıktıları", h: "Özlük kartı yazdır/PDF/Word çıktısı ve toplu çıktı (dizin, imza listesi). Boyut punto (pt) cinsindendir; albüm çıktısı albümün kendi ayarını kullanır", v: "--fs-cikti", ff: "--ff-cikti", d: 11, pt: true }
   ];
-  var STABS = [["gorunum", "Görünüm", ""], ["org", "Organizasyon ve sayaç", "org"], ["guv", "Kullanıcılar ve güvenlik", "admin"], ["alan", "Özel alanlar", "admin"], ["gv", "Görünürlük", "admin"], ["talep", "Bilgi talebi", "admin"], ["sg", "Durum grupları", "admin"], ["belge", "Belge kontrol listesi", "admin"], ["ics", "Takvim aktarımı", "reveal"], ["kural", "Kurallar ve eşikler", "admin"], ["veri", "Veri koruma", "admin"]];
+  var STABS = [["gorunum", "Görünüm", ""], ["org", "Organizasyon ve sayaç", "org"], ["guv", "Kullanıcılar ve güvenlik", "admin"], ["alan", "Özel alanlar", "admin"], ["talep", "Bilgi talebi", "admin"], ["sg", "Durum grupları", "admin"], ["belge", "Belge kontrol listesi", "admin"], ["ics", "Takvim aktarımı", "reveal"], ["kural", "Kurallar ve eşikler", "admin"], ["veri", "Veri koruma", "admin"]];
   var SYS = "Segoe UI, system-ui, -apple-system, Arial, sans-serif";
   var COMMON = ["Segoe UI", "Calibri", "Arial", "Tahoma", "Verdana", "Trebuchet MS", "Cambria", "Georgia", "Consolas"];
   var FontSettings = class {
@@ -181,8 +181,7 @@ ${(() => { const a = this.c.requests.ayar(), ta = (id, v, r) => `<textarea id="$
         <p class="muted sm">Kurallar, içe aktarma şablonları, yedek ve sayaç ayarları, bilgi talebi şablonu, organizasyon seviye adları ile bu tarayıcıya özel ayarlar (yazı tipleri, logo, filigran, tablo sütunları, albüm yazıları) tek JSON dosyasına alınır. Kullanıcı PIN’leri ve güvenlik sorusu dosyaya <b>yazılmaz</b>.</p>
         <div class="flex gap-2 flex-wrap"><button class="btn btn-sm" data-a="set-export" type="button">Ayarları dosyaya aktar</button><label class="btn btn-sm">Ayar dosyası yükle<input type="file" id="setImp" accept=".json,application/json" hidden></label></div></section>`;
       })()}</div>
-      ${P("alan", "admin")}<div id="cfHost"></div></div>
-      ${P("gv", "admin")}<div id="gvHost"></div></div>
+      ${P("alan", "admin")}<div id="cfHost"></div><section style="margin-top:22px"><h4 class="sec ft-baslik">Görünürlük kuralları</h4><p class="muted sm">Kişi kartı sekmelerinin ve özel alanların hangi durum grubunda / organizasyon biriminde görüneceğini belirleyin.</p><div id="gvHost"></div></section></div>
       ${P("veri", "admin")}<section><h4 class="sec ft-baslik">Belgeler ve dosya boyutu</h4>${(() => {
         const d = this.c.docs.stats();
         return `<p class="sm">Veritabanı dosyası: <b>${fmtBytes(d.db)}</b> · Belgeler: <b>${d.n}</b> dosya, <b>${fmtBytes(d.bytes)}</b>${d.orig > d.bytes * 1.15 ? ` <span class="muted">(sıkıştırma ile ${fmtBytes(d.orig - d.bytes)} tasarruf)</span>` : ""}</p><p class="muted sm">Belgeler ozluk.db içinde saklanır; her yedek de aynı oranda büyür. Otomatik yedek sayısını belge hacmine göre ayarlayın.${d.db > 314572800 ? " <b>Dosya 300 MB’ı aştı: yavaşlama olabilir, eski belgeleri azaltmayı düşünün.</b>" : ""}</p>`;
@@ -304,6 +303,27 @@ ${(() => { const a = this.c.requests.ayar(), ta = (id, v, r) => `<textarea id="$
         this.c.bus.emit("db:changed", { lazy: true });
       }
     }
+    // Logo sunucuda ortak ayar olarak da tutulur ("logo_data"): her bilgisayarda aynı logo, açılış ekranında da görünür
+    pushLogo(dataUrl) {
+      try {
+        if (dataUrl) this.c.database.run("INSERT INTO ayarlar (anahtar,deger) VALUES (?,?) ON CONFLICT(anahtar) DO UPDATE SET deger=excluded.deger", ["logo_data", dataUrl]);
+        else this.c.database.run("DELETE FROM ayarlar WHERE anahtar=?", ["logo_data"]);
+      } catch (e) {
+        console.warn("[logo]", e);
+      }
+    }
+    // Sunucudaki ortak logoyu bu bilgisayara al (bir sonraki açılışta açılış ekranı da kullanır)
+    syncLogo() {
+      try {
+        const s = this.c.database.get("SELECT deger FROM ayarlar WHERE anahtar=?", ["logo_data"])?.deger || "";
+        if (s && s !== localStorage.getItem(LOGO)) {
+          localStorage.setItem(LOGO, s);
+          this.applyLogo();
+        } else if (!s && localStorage.getItem(LOGO) && this.c.server?.me?.rol === "yonetici") this.pushLogo(localStorage.getItem(LOGO));
+      } catch (e) {
+        console.warn("[logo]", e);
+      }
+    }
     async setLogo(file) {
       if (file.size > 3 * 1048576) return toast("Logo 3 MB’tan küçük olmalı", "warn");
       const url = URL.createObjectURL(file);
@@ -319,8 +339,10 @@ ${(() => { const a = this.c.requests.ayar(), ta = (id, v, r) => `<textarea id="$
         cv.width = Math.round(img.width * sc);
         cv.height = Math.round(img.height * sc);
         cv.getContext("2d").drawImage(img, 0, 0, cv.width, cv.height);
-        localStorage.setItem(LOGO, cv.toDataURL("image/png"));
+        const dataUrl = cv.toDataURL("image/png");
+        localStorage.setItem(LOGO, dataUrl);
         this.applyLogo();
+        this.pushLogo(dataUrl);
       } catch (e) {
         toast(e.message, "err");
       } finally {
@@ -453,6 +475,7 @@ ${(() => { const a = this.c.requests.ayar(), ta = (id, v, r) => `<textarea id="$
       } else if (a === "rmlogo") {
         localStorage.removeItem(LOGO);
         this.applyLogo();
+        this.pushLogo(null);
       } else if (a === "local") {
         if (!window.queryLocalFonts) return toast("Bu tarayıcı yerel font listesini desteklemiyor; özel font adını elle yazın", "warn");
         try {

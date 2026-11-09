@@ -29,5 +29,5 @@ Kaynak: kullanıcının gereksinim dokümanı (7.11.2026). Bu dosya kararları v
 - Uygulanmış betikler değiştirilmez; her şema değişikliği yeni numaralı betik (015+) olur.
 
 ## Durum
-- 13a: kodlandı (şema 015). Kapsam ayrı bir ayar değil, Ayarlar › Görünürlük › Belgeler kuralıdır. Tasarım taslağı kullanıcı tarafından onaylandı (8.11.2026): kart personel kartının Belgeler sekmesinde durur.
+- 13a: kodlandı (şema 015). Kapsam ayrı bir ayar değil, Ayarlar › Özel alanlar › Görünürlük kuralları › Belgeler kuralıdır. Tasarım taslağı kullanıcı tarafından onaylandı (8.11.2026): kart personel kartının Belgeler sekmesinde durur.
 - 13b: sürüm geçmişi (şema 016, son 3 sürüm). 13c: kart arayüzü. 13d: toplu yükleme ve zip indirme. 13e: tür numarası ve standart dosya adı `NN - Ad Soyad - Tür`. 13f: resimler özgün saklanır (en çok 6 MB). Sınama: docs/TEST-TOPLU.md.

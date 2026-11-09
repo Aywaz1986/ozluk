@@ -4,6 +4,13 @@ Biçim: dilim bazlı, en yeni üstte. Sürüm numarası `0.1.<Actions çalışma
 
 ## [Yayınlanmadı]
 - `docs/YETKI.md`: rol ve kapsam belgesi eklendi.
+### Dilim 13h — Düzenlemeler (yeni SQL yok)
+- Ayarlar: "Görünürlük" sekmesi kaldırıldı; kurallar **Özel alanlar** sekmesinin altında ("Görünürlük kuralları").
+- Açılış: WebView2'de (exe) ilk saniyelerde eski HTML'den kalma "klasöre/.db'ye bağlan" uyarısı gösterilmez; logolu açılış ekranı bağlantı çözülünce (bağlandı/form/bilgi ekranı) kalkar (en geç 40 sn).
+- Açılış ekranı uygulamada tanımlı logoyu kullanır (Ayarlar › Görünüm › logo); logo sunucuda ortak ayar (`logo_data`) olarak da saklanır, bağlanan her bilgisayara geçer ve oradaki açılış ekranında görünür. Tanımlı logo yoksa varsayılan simge çıkar.
+- Durum kartı pencere kenarından biraz daha uzak (sol 32 px, alt 36 px).
+- Kullanıcı listesinde olmayan veya pasif hesap: "Erişim yetkiniz yok" ekranı, sunucu bağlantısı bırakılır (`baglantiKapat`), uygulama veri yüklemez.
+- CI: Release yedeği eski sürüm silme hatası (aynı anda iki derleme) derlemeyi artık düşürmez.
 ### Dilim 13g — Toplu belge düğmesi taşındı (yeni SQL yok)
 - Üst çubuktaki "Toplu belge" düğmesi kaldırıldı. Artık iki yerden açılır: Ayarlar › Belge kontrol listesi (“Toplu belge yükleme / indirme…”) ve kişi kartı › Belgeler sekmesi (“Toplu belge…”). Karttan açılınca kişi otomatik “Dosyaların kişisi” olur ve indirme o kişiyle sınırlıdır.
 

@@ -13,6 +13,8 @@ public static class KimlikCommands
     public static void Register(CommandRegistry r)
     {
         r.Register("ben", async (st, a) => await new KimlikService(st.RequireSql).BenAsync());
+        // Yetkisiz hesap: bağlantıyı bırak (kayıt okuma/yazma komutları RequireSql ile reddedilir)
+        r.Register("baglantiKapat", (st, a) => { st.Sql = null; return Task.FromResult<object?>(new { tamam = true }); });
         r.Register("surumKontrol", async (st, a) =>
         {
             var s = await SurumDenetleAsync(st.RequireSql);
