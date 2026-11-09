@@ -2,7 +2,7 @@
   var LockScreen = class {
     constructor(ctx) {
       this.c = ctx;
-      const { store, access } = ctx;
+      const { store } = ctx;
       this.el = document.createElement("div");
       this.el.id = "lockScreen";
       this.el.hidden = true;

@@ -9,6 +9,7 @@ Her yeni komut bu tabloya eklenir (dilim bitiş şartı).
 | `ping` | — | `{pong, time}` | herkes | 1 |
 | `runtime` | — | uygulama sürümü, WebView2, işletim sistemi, kullanıcı, yönetici mi | herkes | 1 |
 | `loadConn` / `clearConn` | — | kayıtlı bağlantı bilgisi (parolasız) / siler | herkes | 0 |
+| `baglantiKapat` | — | sunucu bağlantısını kapatır (yetkisiz hesapta oturum sonlandırma) | herkes | 13h |
 | `connect` | server, database, windowsAuth, user, password, encrypt, trust, remember, useSaved | sürüm, edition, şifreli mi | herkes | 0 |
 | `initSchema`, `dropSchema`, `addPerson`, `listPeople`, `updateBolum`, `blobTest` | — | kanıt çalışması komutları (demo tabloları) | db_owner | 0 |
 | `semaDurum` | — | harmanlama, uygulanan/bekleyen betikler | db_owner | 2 |

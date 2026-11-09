@@ -354,7 +354,7 @@
         }
       }
       if (f.kalite) {
-        const ne = (c) => `${c} IS NOT NULL AND TRIM(${c})<>''`, ee = (c) => `(${c} IS NULL OR TRIM(${c})='')`;
+        const ee = (c) => `(${c} IS NULL OR TRIM(${c})='')`;
         if (f.kalite === "tcyok") w.push(ee("tc_kimlik_no"));
         else if (f.kalite === "fotoyok") w.push("foto IS NULL");
         else if (f.kalite === "nedenyok") w.push(`${AYRILDI} AND ${ee("ayrilis_nedeni")}`);

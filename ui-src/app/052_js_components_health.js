@@ -52,7 +52,7 @@
           tcUsed.add(ty);
           add("tc_kimlik_no", "tc", r.tc_kimlik_no, ty);
         }
-        for (const [k, l] of DATES) {
+        for (const [k] of DATES) {
           const v = T(r[k]);
           if (!v || HC_DATE.test(v)) continue;
           const iso = toIso(v);

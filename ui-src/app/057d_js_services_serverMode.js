@@ -55,13 +55,12 @@
       if (this._wired) return;
       this._wired = true;
       this._ayarYakala();
-      const { repo, docs, requests, infoForm } = this.ctx;
+      const { repo, docs } = this.ctx;
       repo.srv = this;
       if (this.ctx.org) this.ctx.org.srv = this;
       if (this.ctx.cfields) this._alanBagla(this.ctx.cfields);
       repo.onUpdated = (id, old, islem, sebep, photo) => this._touched(id, old, islem, sebep, photo);
       repo.onRemoved = (id) => this._removed(id);
-      const yok = (ad, dilim) => () => { throw new Error(`${ad} sunucu modunda henüz kullanılamıyor (${dilim})`); };
       if (docs) this._belgeBagla(docs);
       this._aktarBagla();
       this._birlestirBagla();
@@ -192,7 +191,7 @@
     }
     // ---- Günlük ve aktarma: istemcide olup sunucunun görmediği işlemler sunucu günlüğüne yazılır; içe aktarma sunucu-önce
     _aktarBagla() {
-      const srv = this, { audit, repo, exporter, access, org, database: d } = this.ctx;
+      const srv = this, { audit, repo, exporter, access, database: d } = this.ctx;
       if (!audit._srvLog) {
         audit._srvLog = true;
         const orj = audit.log.bind(audit);

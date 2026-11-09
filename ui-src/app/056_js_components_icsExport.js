@@ -44,7 +44,7 @@
       for (const r of recs) {
         const kim = `${r.adi_soyadi || ""}`, acik = `Sicil: ${r.sicil_no || ""}${T(r.bolum) ? " — " + T(r.bolum) : ""}`;
         if (ids.has("dogum") && ok(r.dogum_tarihi)) {
-          const [y, m, d] = r.dogum_tarihi.split("-");
+          const [, m, d] = r.dogum_tarihi.split("-");
           add(`dogum-${r.id}`, r.dogum_tarihi, `Doğum günü: ${kim}`, acik, m === "02" && d === "29" ? "FREQ=YEARLY;BYMONTH=2;BYMONTHDAY=-1" : "FREQ=YEARLY", alarm(RULES.icsAlarmYil, `Doğum günü: ${kim}`));
         }
         if (ids.has("ise") && ok(r.ise_baslama_tarihi)) {
