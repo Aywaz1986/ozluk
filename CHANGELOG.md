@@ -4,6 +4,13 @@ Biçim: dilim bazlı, en yeni üstte. Sürüm numarası `0.1.<Actions çalışma
 
 ## [Yayınlanmadı]
 - `docs/YETKI.md`: rol ve kapsam belgesi eklendi.
+### Dilim 13h — Düzenlemeler (yeni SQL yok)
+- Ayarlar: "Görünürlük" sekmesi kaldırıldı; kurallar **Özel alanlar** sekmesinin altında ("Görünürlük kuralları").
+- Açılış: WebView2'de (exe) ilk saniyelerde eski HTML'den kalma "klasöre/.db'ye bağlan" uyarısı gösterilmez; logolu açılış ekranı bağlantı çözülünce (bağlandı/form/bilgi ekranı) kalkar (en geç 40 sn).
+- Durum kartı pencere kenarından biraz daha uzak (sol 32 px, alt 36 px).
+- Kullanıcı listesinde olmayan veya pasif hesap: "Erişim yetkiniz yok" ekranı, sunucu bağlantısı bırakılır (`baglantiKapat`), uygulama veri yüklemez.
+- CI: Release yedeği eski sürüm silme hatası (aynı anda iki derleme) derlemeyi artık düşürmez.
+
 ### Dilim 13f — Belge resimleri özgün haliyle (yeni SQL yok)
 - Yüklenen JPG/PNG/WEBP artık küçültülmez, JPEG'e çevrilmez; bayt bayt aynı saklanır (uzantı ve tür korunur). İçerik imzası kontrol edilir (uzantısı resim olan sahte dosya reddedilir).
 - Sınır: dosya başına en çok 6 MB (sunucu sınırı); aşan resim "kendiniz küçültün veya PDF'e çevirin" uyarısıyla reddedilir.
