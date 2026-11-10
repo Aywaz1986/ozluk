@@ -32,6 +32,7 @@
       if (f.durum && f.durum !== "hepsi") p.push(f.durum === "aktif" ? "Aktif" : f.durum === "ayrilan" ? "Ayrılan" : this.c.sgroups.label(f.durum) || f.durum);
       if (f.org != null) p.push("Bölüm: " + (f.org === "none" ? "şemaya bağlı olmayanlar" : org.get(f.org) ? org.pathText(f.org) : "(silinmiş birim)"));
       if (f.bolum) p.push("Bölüm: " + f.bolum);
+      if (f.unvan) p.push("Unvan: " + f.unvan);
       if (f.masrafYeri) p.push("Masraf yeri: " + f.masrafYeri);
       if (f.klerans) p.push("Klerans sahibi");
       if (f.kayit) p.push(f.kayit === "bekliyor" ? "Bilgi bekleniyor" : "Kayıt tamamlanmış");

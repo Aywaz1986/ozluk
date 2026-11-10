@@ -41,6 +41,9 @@ Sıra: A hazırlık → B bağlantı ve yetki → C kayıt ve günlük → D bel
 27. Geçersiz alıcı (`abc`) uyarısı. Toplu talep (3 kişi) + Taslaklara kaydet: 3 taslak, hiçbiri gönderilmemiş.
 28. Talebe yanıt (içe aktarma) ve gecikme rozeti.
 
+## E2. Acil kapatma, filtre, ayrılan (Dilim 15)
+Bkz. docs/test-dilim-15.md (10 madde).
+
 ## F. Taşıma ve pilot (Dilim 10, docs/TASIMA.md)
 29. Eski `ozluk.db` kopyası al; sayıları not et (kişi, fotoğraflı, birim).
 30. SSMS: `tools/sql/01_temizlik.sql`'i aç; en üstte `@yedek_alindi`, `@onay` ve (istenirse) `@kullanici_temizle = 1` değerlerini yönergedeki gibi yaz, çalıştır. Beklenen: "silme işlemi geri alındı" yoksa temizlendi; bu betik taşıma bittikten sonra bir daha çalıştırılmaz.

@@ -6,6 +6,10 @@ Kaynak: `Sql/002_guvenlik.sql`, `Sql/004..008`, `ui-src/app/057d_js_services_ser
 ## Roller (3 adet + personel)
 Veritabanında `yonetici`, `ik`, `goruntuleyici` (`dbo.kullanicilar.rol`, CHECK ile sabit). Ekranda `ik` = **Düzenleyici**.
 
+### Acil kapatma ve ayrılanlar (Dilim 15)
+- `ayarlar.acil_kapat` dolu (yalnız yönetici yazar) → `sp_ben.kapali=1` yönetici dışı herkes için; açık oturumlar 20 sn'lik yoklamada kapanır.
+- Ayrılış tarihi dolu personel satırı `fn_kendi` ile görünmez; eşleştirme kaydı pasifleşir. Yöneticinin tanımladığı hesaplara dokunulmaz.
+
 ### Personel rolü (Dilim 14a, şema 017; SQL sınanmadı)
 - Yönetici tanımlamaz: personelin `kullanici_adi` alanı (`ALAN\kullanici` ya da yalnızca `kullanici`; alan adı yazılıysa hesabın alan adıyla da eşleşmeli) bağlanan Windows hesabıyla eşleşirse, bağlanırken `sp_personel_eslestir` `dbo.kullanicilar`'a `rol='personel'` kaydı açar. Yöneticinin tanımladığı hesaplara dokunmaz.
 - Eşleşen kişi **tam bir tane** olmalı; mükerrer kullanıcı adında kayıt açılmaz (varsa pasifleştirilir). Veri sağlığındaki "kullanıcı adı mükerrer" kontrolü canlıdan önce temiz olmalı.

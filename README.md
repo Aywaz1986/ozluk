@@ -51,6 +51,7 @@ Ayrıntı: [`docs/PLAN.md`](docs/PLAN.md). Değişiklik geçmişi: [`CHANGELOG.m
 | 13f | Belge resimleri küçültülmez/yeniden kodlanmaz, olduğu gibi saklanır (en çok 6 MB) | kodlandı; docs/test-dilim-13f.md |
 | 13h | Görünürlük Özel alanlar sekmesine taşındı; logolu açılış ekranı; yetkisiz hesap girişi kapatıldı; kart boşluğu; CI Release düzeltmesi | kodlandı (yeni SQL yok); sınama: docs/test-dilim-13h.md |
 | 13g | Toplu belge düğmesi üst çubuktan kaldırıldı; Ayarlar › Belge kontrol listesi ve kişi kartı › Belgeler sekmesinden açılır | kodlandı (SQL yok); sınama: docs/TEST-TOPLU.md madde 22 |
+| 15 | Acil kapatma, filtre sırası, ayrılan dışlama, yazı kapsamı | kodlandı; SQL (şema 019) sınanmadı; docs/test-dilim-15.md |
 | 14b | Personel değişiklik talebi + onay kutusu + alan hakları | kodlandı; SQL (şema 018) sınanmadı; docs/test-dilim-14b.md |
 | 14a | Personel rolü: kullanıcı adı eşleşmesiyle yalnızca kendi kartı (salt okunur) | kodlandı; SQL (şema 017) sınanmadı; docs/test-dilim-14a.md |
 | 13j | Görünürlük tablosu standart alan düzeninde; tüm Görünürlük düğmeleri aynı pencere (durum+birim) | kodlandı (SQL yok); docs/test-dilim-13j.md |

@@ -125,7 +125,7 @@
         <p class="muted sm mt-1">Filigran ekranda ve özlük kartının PDF/yazdırma çıktısında aynı görünürlük ve boyutla kullanılır.</p></section></div>
       ${P("org")}<section data-need="org"><h4 class="sec ft-baslik">Organizasyon şeması</h4><p class="muted sm">Direktörlük, müdürlük, birim ve alt dalları tanımlayın; bölüm filtreleri bu şemadan beslenir. Şema veritabanında (ozluk.db) saklanır.</p><button class="btn" data-a="org" type="button">Organizasyon şemasını düzenle…</button></section>
       <section class="mt-4" data-need="admin"><h4 class="sec ft-baslik">Personel sayacı ve analiz</h4><p class="muted sm">Seçtikleriniz “Personel listesi” yanındaki sayıya dahil edilmez. <b>“Ayrılan personeli sayma”</b> ayrıca Genel analiz rakamlarından da ayrılanları çıkarır. Her durumda personel tabloda ve dışa aktarmada görünmeye devam eder; kayıtlar değişmez.</p>
-        <label class="opt"><input type="checkbox" id="syAyr" ${sy.ayrilan ? "checked" : ""}> Ayrılan personeli sayma (sayaç ve analiz dışında tutar)</label>
+        <p class="muted sm">Ayrılan personel her zaman sayaç, analiz, organizasyon şeması ve durum gruplarının dışındadır; yalnızca bilgi amaçlı listede durur.</p>
         ${this.c.org.size > 0 ? `<label class="opt"><input type="checkbox" id="syBagsiz" ${sy.bagsiz ? "checked" : ""}> Şemaya bağlı olmayanları sayma</label>
         <div class="muted sm mt-1">Sayılmayacak birimler (alt dalları da dahil):</div><div class="syorg">${this.c.org.flat().map((x) => `<label class="opt" style="padding-left:${x.depth * 18}px"><input type="checkbox" data-syorg="${x.node.id}" ${sy.org.includes(x.node.id) ? "checked" : ""}> ${esc(x.node.ad)}</label>`).join("")}</div>` : '<p class="muted sm">Organizasyon şeması tanımlandığında birim bazlı hariç tutma burada görünür.</p>'}
         <p class="muted sm mt-1">Sayaç şu an: <b id="syNow">${this.c.repo.sayacCount()}</b></p></section></div>
@@ -148,6 +148,7 @@ ${(() => { const a = this.c.requests.ayar(), ta = (id, v, r) => `<textarea id="$
         </div></section>
       <section class="mt-4 srvonly" data-need="admin"><h4 class="sec ft-baslik">Kullanıcılar ve yetkiler (SQL Server)</h4><p class="muted sm">Uygulamaya girebilen kişiler, rolleri, kapsamları ve kişiye özel yetkiler sunucuda tutulur. Bağlantı izni AD grubundan gelir; kişinin rolü ve kapsamı burada tanımlanır. Yalnızca kapsamı olmayan yönetici düzenleyebilir.</p><button class="btn btn-sm btn-primary" data-a="srv-users" type="button">Kullanıcılar ve yetkiler…</button></section>
       <section class="mt-4 srvonly" data-need="admin"><h4 class="sec ft-baslik">Asgari uygulama sürümü (SQL Server)</h4><p class="muted sm">Bu sürümden eski exe sunucuya bağlanamaz. Yeni sürümü dağıttıktan sonra eskilerin kapanması için yükseltin.</p><button class="btn btn-sm" data-a="srv-asgari" type="button">Asgari sürümü görüntüle / değiştir…</button></section>
+      <section class="mt-4 srvonly" data-need="admin"><h4 class="sec ft-baslik">Acil kapatma</h4><p class="muted sm">Uygulamayı yönetici dışındaki herkese anında kapatır: açık oturumlara uyarı gösterilir ve kapanır, yeni giriş engellenir.</p><button class="btn btn-sm" data-a="srv-acil" type="button">Acil kapatma…</button></section>
       <section class="mt-4" data-need="admin" data-local="1"><h4 class="sec ft-baslik">Kullanıcı kopyaları</h4><p class="muted sm">Kullanıcılara verilecek tek dosyalık kopyalar. Her kopyanın <b>kendi kimliği, kapsamı</b> (belirli birimler ve/veya durum grupları) ve <b>sürüm kuralı</b> vardır; hepsi bu veritabanındaki kayıt defterinden yönetilir. Kopya masaüstünde kendi sekmesinde açılır ve yalnızca ortak veritabanı klasörüne bağlanır. <b>Hangi işlevlerin açık olacağını</b> (silme, içe/dışa aktarma, toplu düzenleme, hassas alan, günlük vb.) her kopya için siz seçersiniz; yedek, ayarlar ve rol/PIN hiçbir kopyada yoktur. Kısıtlar arayüz düzeyindedir; gerçek koruma için klasör izinlerini de ayarlayın.</p>
         <div class="mt-1"><button class="btn btn-sm btn-primary" data-a="ucopy" type="button">Kopyaları yönet…</button> <span class="muted sm">${this.c.copies.read().length} kopya tanımlı · Sürüm: ${esc(APP_BUILD)}</span></div></section></div>
       ${P("sg", "admin")}<div id="sgHost"></div></div>
@@ -295,8 +296,7 @@ ${(() => { const a = this.c.requests.ayar(), ta = (id, v, r) => `<textarea id="$
         this.applyLogo();
       } else if (t.id === "syAyr" || t.id === "syBagsiz" || t.dataset.syorg !== void 0) {
         const sy = this.draftSy;
-        if (t.id === "syAyr") sy.ayrilan = t.checked;
-        else if (t.id === "syBagsiz") sy.bagsiz = t.checked;
+        if (t.id === "syBagsiz") sy.bagsiz = t.checked;
         else {
           const id = +t.dataset.syorg;
           sy.org = t.checked ? [.../* @__PURE__ */ new Set([...sy.org, id])] : sy.org.filter((x) => x !== id);
@@ -441,6 +441,9 @@ ${(() => { const a = this.c.requests.ayar(), ta = (id, v, r) => `<textarea id="$
       } else if (a === "srv-users") {
         if (this.c.server?._kullaniciEkrani && this.c.server.me?.rol === "yonetici" && this.c.server.me.kapsam_org_id == null) this.c.server._kullaniciEkrani();
         else toast("Kullanıcı yönetimi için tüm kurum kapsamlı yönetici olmalısınız", "warn");
+      } else if (a === "srv-acil") {
+        if (this.c.server?._acilEkrani && this.c.server.me?.rol === "yonetici") this.c.server._acilEkrani();
+        else toast("Yalnızca yönetici kullanabilir", "warn");
       } else if (a === "srv-asgari") {
         if (this.c.server?._asgariEkrani && this.c.server.me?.rol === "yonetici") this.c.server._asgariEkrani();
         else toast("Yalnızca yönetici değiştirebilir", "warn");

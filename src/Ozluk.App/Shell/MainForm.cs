@@ -61,6 +61,16 @@ public class MainForm : Form
                 if (!e.Uri.StartsWith($"https://{Host}/", StringComparison.OrdinalIgnoreCase)) e.Cancel = true;
             };
             core.NewWindowRequested += (_, e) => e.Handled = true;
+            // Bilgisayar yazı tiplerini okuma izni sorulmadan verilir (yanlışlıkla "Engelle" seçilirse geri alınamıyordu)
+            core.PermissionRequested += (_, e) =>
+            {
+                if (e.PermissionKind == CoreWebView2PermissionKind.LocalFonts)
+                {
+                    e.State = CoreWebView2PermissionState.Allow;
+                    e.SavesInProfile = false;
+                    e.Handled = true;
+                }
+            };
             core.Settings.AreDevToolsEnabled = true;   // demo için açık; üretimde kapatılır
             core.Settings.AreDefaultContextMenusEnabled = false;
 

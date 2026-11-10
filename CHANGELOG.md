@@ -10,6 +10,15 @@ Biçim: dilim bazlı, en yeni üstte. Sürüm numarası `0.1.<Actions çalışma
 - C#: SonarAnalyzer.CSharp ve ölü kod kuralları (IDE0051/0052/0059) uyarı olarak açıldı (derlemeyi bozmaz); CA2100 yanlış alarmı `.editorconfig` ile önerilere indirildi. Dependabot (aylık: nuget, actions).
 - Kapsam ölçümü (coverlet) ve SQLFluff bilerek eklenmedi; bkz. docs/KOD-SAGLIGI.md "Durum".
 
+### Dilim 15 — Acil kapatma, filtre sırası, ayrılan dışlama (şema 019, SQL sınanmadı)
+- **Acil kapatma** (Ayarlar › Acil kapatma): `ayarlar.acil_kapat` dolunca yönetici dışındaki oturumlar en geç 20 sn'de uyarı görüp kapanır, yeni giriş engellenir (`sp_ben.kapali`). Yönetici etkilenmez, kırmızı şeritle uyarılır.
+- Ana filtre sırası: Bölüm, Unvan, Durum, Masraf yeri ("Kayıt durumu" filtresi kalktı; Unvan eklendi, kayıtlı filtre etiketinde de).
+- Ayrılanlar her zaman sayaç, analiz, organizasyon şeması sayıları ve tüm durum gruplarının dışında (ayar seçeneği kalktı); listede bilgi amaçlı görünür. Veri sağlığı ayrılan kayıtları yine denetler.
+- Ayrılış tarihi dolu personel kullanıcı adı eşleşse de kendi kartını açamaz (`fn_kendi` ayrılışı dikkate alır); tarih silinirse sonraki bağlanışta erişim döner.
+- Yazı ayarları kapsamı: eksik pencere başlıkları (Kullanıcılar, Güvenlik, Şablon, Organizasyon… ) ilgili kapsama eklendi.
+- Başlık "Personel Özlük Bilgi Yönetimi" büyük harfli, başlık ve logo büyütüldü.
+- WebView2: bilgisayar yazı tipleri izni sorulmadan verilir (yanlışlıkla Engelle seçilse de çalışır).
+
 ### Dilim 14b — Değişiklik talebi ve onay (şema 018, SQL sınanmadı)
 - Personel kartı sadeleşti: alanlar hakka göre görünür; "Bilgilerimi güncelle" ile yalnızca düzenlenebilir alanlar açılır, "Gönder" yöneticiye iletir; bekleyen değişiklik kartta şerit ve ⏳ ile görünür, reddedilirse kısa not çıkar.
 - Ayarlar › Personel hakları: her alan için Gizli / Kilitli / Onaylı düzenlenir.
