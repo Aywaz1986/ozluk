@@ -26,7 +26,7 @@
   };
   // Dilim 5: personel yazma (ekle/düzenle/sil/toplu) açık; içe aktarma, yedek, organizasyon, yönetim, belge, talep henüz kapalı
   var SRV_PERMS = {
-    yonetici: /* @__PURE__ */ new Set(["reveal", "exportSensitive", "export", "bulkout", "album", "log", "edit", "delete", "bulk", "admin", "org", "import"]),
+    yonetici: /* @__PURE__ */ new Set(["reveal", "exportSensitive", "export", "bulkout", "album", "log", "edit", "delete", "bulk", "admin", "org", "import", "onay"]),
     duzenleyici: /* @__PURE__ */ new Set(["reveal", "export", "bulkout", "album", "log", "edit", "bulk", "import"]),
     goruntuleyici: /* @__PURE__ */ new Set(["export", "bulkout", "album", "log"]),
     personel: /* @__PURE__ */ new Set()   // Dilim 14a: kendi kartını görüntüler; hiçbir yetki yok
@@ -68,6 +68,7 @@
       this._talepBagla();
       this._rozetBagla();
       this._logBagla();
+      this._degisiklikBagla();
     }
     static unb64(t) {
       const s = atob(t), u = new Uint8Array(s.length);

@@ -33,6 +33,9 @@ Her yeni komut bu tabloya eklenir (dilim bitiş şartı).
 | `personelSurum` | — | sayi, enYuksekRv, orgSayi, orgHash, alanHash, belgeSayi, belgeHash (yenileme denetimi; belge değişimi dahil) | bağlanabilen kişi | 4 |
 | `personelFoto` | id | foto (base64 veya null) | grup üyesi (RLS) | 4 (arayüze Dilim 7'de bağlanır) |
 | `personelEkle` | alanlar {kolon:{v,l}}, foto (base64, ops.) | id, rv | yonetici / ik (RLS) | 5 |
+| `degisiklikGonder` | liste [{alan, deger, eski}] | {gonderilen} | yalnızca personel rolü; yalnızca hakkı "onaylı" alanlar | 14b |
+| `degisiklikListe` | — | {satirlar: [id, personel_id, alan, eski, yeni, durum, talep_eden, tarih, karar_veren, karar_tarih, gerekce]} | personel: kendi; onay yetkilisi: kapsamındakiler | 14b |
+| `degisiklikKarar` | id, karar ("onaylandi"\|"reddedildi"), gerekce | {tamam} | yetki `onay` + yazma kapsamı; kendi talebini yalnız yönetici | 14b |
 | `personelYaz` | ops [{t:"u"\|"d", id, rv, alanlar, islem, sebep, fotoDegis, foto}], etiket | sonuc [{id, rv}], guncellenen, silinen; çakışmada `cakisma` hatası (hepsi geri alınır) | yonetici / ik; silme yalnızca yonetici | 5 |
 | `kullaniciListe` | — | kullanıcılar (+ yetkiler JSON, kisi_id, kisi_adi) | yalnızca tüm kurum yöneticisi | 9a |
 | `kullaniciYaz` | ops[] (en çok 200) | sayi | yalnızca tüm kurum yöneticisi; kendini değiştiremez | 9a |

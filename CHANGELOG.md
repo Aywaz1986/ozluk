@@ -10,6 +10,13 @@ Biçim: dilim bazlı, en yeni üstte. Sürüm numarası `0.1.<Actions çalışma
 - C#: SonarAnalyzer.CSharp ve ölü kod kuralları (IDE0051/0052/0059) uyarı olarak açıldı (derlemeyi bozmaz); CA2100 yanlış alarmı `.editorconfig` ile önerilere indirildi. Dependabot (aylık: nuget, actions).
 - Kapsam ölçümü (coverlet) ve SQLFluff bilerek eklenmedi; bkz. docs/KOD-SAGLIGI.md "Durum".
 
+### Dilim 14b — Değişiklik talebi ve onay (şema 018, SQL sınanmadı)
+- Personel kartı sadeleşti: alanlar hakka göre görünür; "Bilgilerimi güncelle" ile yalnızca düzenlenebilir alanlar açılır, "Gönder" yöneticiye iletir; bekleyen değişiklik kartta şerit ve ⏳ ile görünür, reddedilirse kısa not çıkar.
+- Ayarlar › Personel hakları: her alan için Gizli / Kilitli / Onaylı düzenlenir.
+- "Onay bekleyenler" (yönetici ve onay yetkili kişi): kalem kalem veya toplu onay/ret, ret gerekçesi, çakışma uyarısı. Kullanıcılar ekranında yeni yetki: "Personel değişikliklerini onaylama".
+- Sunucu: `degisiklik_talepleri`, `sp_degisiklik_gonder/liste/karar`, yetki kodu `onay`.
+- Bilerek yok: onaysız düzenlenir hakkı, belge/fotoğraf, e-posta bildirimi (14c).
+
 ### Dilim 14a düzeltme — şema 017 hatası
 - `Cannot ALTER dbo.fn_kapsam because it is being referenced by dbo.fn_yonetici`: 017 artık fn_yonetici'yi (ve yeni işlevleri) önce kaldırır, fn_kapsam'ı değiştirir, fn_yonetici'yi yeniden kurar; betik tekrar çalıştırılabilir (IF EXISTS). SQL sınanmadı.
 

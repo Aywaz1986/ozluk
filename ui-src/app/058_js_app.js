@@ -60,6 +60,7 @@
       ctx.cfields = new CustomFieldService(ctx);
       ctx.sgroups = new StatusGroups(ctx);
       ctx.vis = new Visibility(ctx);
+      ctx.phak = new PersonelHak(ctx);
       docs.vis = ctx.vis;
       ctx.copies = new CopyService(ctx);
       ctx.copies.manager = new CopyManager(ctx);
@@ -105,6 +106,7 @@
       this.album = new AlbumView(ctx);
       this.reqView = new RequestsView(ctx);
       this.selfCard = new SelfCard(ctx);
+      this.inbox = new ChangeInbox(ctx);
       this.reqDlg = new InfoRequestDialog(ctx);
       this.bulkReq = new BulkRequestDialog(ctx);
       this.bulkDocs = new BulkDocs(ctx);
@@ -160,6 +162,7 @@
       bus.on("ui:bulk", ({ ids }) => {
         if (access.can("bulk")) this.bulk.open(ids);
       });
+      bus.on("ui:onay", () => this.inbox.open());
       bus.on("ui:dup", (o) => {
         if (access.can("edit")) this.dups.open(o?.key);
       });
