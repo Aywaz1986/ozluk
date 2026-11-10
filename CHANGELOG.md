@@ -10,6 +10,13 @@ Biçim: dilim bazlı, en yeni üstte. Sürüm numarası `0.1.<Actions çalışma
 - C#: SonarAnalyzer.CSharp ve ölü kod kuralları (IDE0051/0052/0059) uyarı olarak açıldı (derlemeyi bozmaz); CA2100 yanlış alarmı `.editorconfig` ile önerilere indirildi. Dependabot (aylık: nuget, actions).
 - Kapsam ölçümü (coverlet) ve SQLFluff bilerek eklenmedi; bkz. docs/KOD-SAGLIGI.md "Durum".
 
+### Dilim 14d — Personel fotoğraf / belge talebi (şema 021, SQL sınanmadı)
+- Ayarlar › Personel hakları › "Dosya yükleme": personelin yükleyebileceği fotoğraf ve belge türleri işaretlenir (`ayarlar.personel_belge_hak`).
+- Personel kartında "Fotoğraf ve belgeler": dosya seçer, onay bekler; durum (bekliyor / onaylandı / kabul edilmedi + gerekçe) görünür.
+- Onay kutusunda dosya talebi "Önizle" düğmesiyle açılır; onaylanınca fotoğraf kayda, belge mevcut belge yoluyla (aynı türde belge varsa yeni sürüm) eklenir. Karar verilince bekleyen dosya sunucudan silinir.
+- Talep, 14b'deki `degisiklik_talepleri` satırıdır (alan `foto` / `belge:<tür>`); dosya baytları `talep_dosyalari`'nda bekler.
+- E-posta bildirimi yapılmayacak (Outlook güvenilmez); bildirim uygulama içi sayaçtır.
+
 ### Dilim 14c — Onaysız düzenleme hakkı (şema 020, SQL sınanmadı)
 - Personel alan hakkına dördüncü seçenek: **Onaysız düzenlenir**. Personel bu alanları kendi kartında değiştirince hemen kayda geçer; değişiklik geçmişine ("Personel kendi kartında (onaysız hak)"), işlem günlüğüne ve talep geçmişine (onaylandı) yazılır.
 - Güvenlik: personelin tabloya yazması satır düzeyi güvenlikle kapalıdır; tek yol `sp_degisiklik_gonder`. Yordam, kimsenin okuyamadığı `dbo.yazma_anahtar` değerini oturum bağlamına yazıp yalnız izinli alanları günceller, sonra siler. Kimlik alanları, bölüm, kullanıcı adı, fotoğraf ve ayrılış bilgisi hiçbir hakla değiştirilemez.
