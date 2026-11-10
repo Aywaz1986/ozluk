@@ -5,11 +5,16 @@
 -- yazma/silme blokları değişmez (personel doğrudan yazamaz; güncelleme talebi Dilim 14b).
 -- SINANMADI: gerçek sunucuda docs/test-dilim-14a.md ile sınanmalı.
 
-ALTER TABLE dbo.kullanicilar DROP CONSTRAINT CK_kullanicilar_rol;
+ALTER TABLE dbo.kullanicilar DROP CONSTRAINT IF EXISTS CK_kullanicilar_rol;
 ALTER TABLE dbo.kullanicilar ADD CONSTRAINT CK_kullanicilar_rol CHECK (rol IN (N'yonetici', N'ik', N'goruntuleyici', N'personel'));
 GO
 
-DROP SECURITY POLICY dbo.pol_personeller;
+DROP SECURITY POLICY IF EXISTS dbo.pol_personeller;
+GO
+-- fn_yonetici, fn_kapsam'a şema bağlı olduğundan önce kaldırılır, fn_kapsam değişince yeniden kurulur
+DROP FUNCTION IF EXISTS dbo.fn_satir;
+DROP FUNCTION IF EXISTS dbo.fn_kendi;
+DROP FUNCTION IF EXISTS dbo.fn_yonetici;
 GO
 ALTER FUNCTION dbo.fn_kapsam(@org_id INT, @yaz BIT)
 RETURNS TABLE WITH SCHEMABINDING AS
@@ -27,6 +32,12 @@ alt AS (
 SELECT 1 AS izin
 WHERE EXISTS (SELECT 1 FROM k WHERE rol = N'yonetici' OR kapsam_org_id IS NULL)
    OR (@org_id IS NOT NULL AND EXISTS (SELECT 1 FROM alt WHERE alt.id = @org_id));
+GO
+CREATE FUNCTION dbo.fn_yonetici(@org_id INT)
+RETURNS TABLE WITH SCHEMABINDING AS
+RETURN
+SELECT 1 AS izin
+WHERE EXISTS (SELECT 1 FROM dbo.fn_yetki(N'delete')) AND EXISTS (SELECT 1 FROM dbo.fn_kapsam(@org_id, 1));
 GO
 -- Kendi satırı: kullanici_adi hesapla eşleşir ve (personel kaydı açılmış VEYA eşleştirme yordamı çalışıyor)
 CREATE FUNCTION dbo.fn_kendi(@kullanici_adi NVARCHAR(100))
@@ -58,7 +69,7 @@ GO
 
 -- Eşleştirme: bağlanan hesap bir personelin kullanıcı adıyla TAM BİR kişide eşleşiyorsa rol='personel' kaydı açılır/etkinleştirilir.
 -- Birden fazla kişi eşleşirse (mükerrer kullanıcı adı) kayıt açılmaz, varsa pasifleştirilir. Yalnızca çağıran hesap için çalışır.
-CREATE PROCEDURE dbo.sp_personel_eslestir
+CREATE OR ALTER PROCEDURE dbo.sp_personel_eslestir
 WITH EXECUTE AS OWNER
 AS
 BEGIN
