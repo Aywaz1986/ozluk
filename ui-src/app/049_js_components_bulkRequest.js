@@ -9,7 +9,7 @@
       this.c = ctx;
     }
     open(opts = {}) {
-      const { access, org, sgroups } = this.c;
+      const { access } = this.c;
       if (!access.can("edit")) return toast("Toplu talep için düzenleme yetkisi gerekir", "warn");
       this.opts = opts;
       Object.assign(this, { units: /* @__PURE__ */ new Set(), groups: /* @__PURE__ */ new Set(), people: /* @__PURE__ */ new Map(), tur: "eksik", keys: /* @__PURE__ */ new Set(), left: false, skipOpen: true, eml: true, q: "", busy: false });
@@ -113,7 +113,7 @@
     }
     // Seçimden kişi listesi: birim alt dalları + durum grupları + tek tek seçilenler
     targets() {
-      const { database: d, org, sgroups, requests } = this.c, ids = /* @__PURE__ */ new Set(), cols = "id,sicil_no,adi_soyadi,e_mail,bolum,org_id,ayrilis_tarihi";
+      const { database: d, org, sgroups, requests } = this.c, cols = "id,sicil_no,adi_soyadi,e_mail,bolum,org_id,ayrilis_tarihi";
       const left = this.left ? "1" : "NOT " + AYRILDI;
       const rows = /* @__PURE__ */ new Map();
       const add = (r) => {

@@ -116,7 +116,7 @@
           out.push(e?.name === "NotFoundError" ? `Zaten yok: ${BACKUP_DIR}/${BACKUP_SUB}` : `Silinemedi: ${BACKUP_DIR}/${BACKUP_SUB} (${e?.message || e})`);
         }
         let left = 0;
-        for await (const _ of yd.values()) left++;
+        for await (const _unused of yd.values()) left++; // eslint-disable-line no-unused-vars
         if (!left) {
           await dir.removeEntry(BACKUP_DIR);
           out.push(`Boş ${BACKUP_DIR} klasörü silindi`);

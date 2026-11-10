@@ -51,7 +51,7 @@ SQL gerektirmeyen dilimler sunucudan bağımsız yazılır. Tahmin haftadır, te
 | 13j | Görünürlük tablo birleştirme, tek pencere (durum+birim) | kodlandı, sınama bekliyor |
 | 13k | Veri sağlığı yerinde müdahale (düzelt, yoksay, mükerrer) | kodlandı, sınama bekliyor |
 | 13i | Durum kartı menü hizası ve varsayılan küçük | kodlandı, sınama bekliyor |
-| 12 | **EN SON DİLİM** — Kod sağlığı turu: ölü kod, ESLint, SonarAnalyzer, NetArchTest, kapsam, Dependabot (docs/KOD-SAGLIGI.md) — **en sona**: birleştirmeler ve kullanıcı sınamaları bittikten sonra, canlıdan önce | hayır | 1 | [ ] hazırlık belgeli, çalıştırılmadı |
+| 12 | **EN SON DİLİM** — Kod sağlığı turu: ölü kod, ESLint, SonarAnalyzer, NetArchTest, kapsam, Dependabot (docs/KOD-SAGLIGI.md) — **en sona**: birleştirmeler ve kullanıcı sınamaları bittikten sonra, canlıdan önce | hayır | 1 | [~] çalıştırıldı (arayüz+mimari), C# uyarıları derleme logunda incelenecek |
 | 13 | Özlük dosyası ve belge yönetimi: dinamik belge türleri, sürüm geçmişi (son 3), toplu yükleme/zip indirme, rozetler, önizleme, doluluk çubuğu (docs/BELGE-MODULU.md). **Taşımadan önce** yapılır | evet | 3 | [~] 13a–13f kodlandı ve birleşti, sınama bekliyor |
 
 Toplam ≈ 17-21 hafta. Dilim 1-2 şimdi yapılabilir, dilim 3 ve sonrası sunucu gerektirir.

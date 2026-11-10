@@ -8,6 +8,8 @@
     <!-- CodeQL yerine: .NET güvenlik çözümleyicileri (SQL enjeksiyonu CA2100 vb.) uyarı olarak açık; derlemeyi bozmaz -->
     <EnableNETAnalyzers>true</EnableNETAnalyzers>
     <AnalysisModeSecurity>All</AnalysisModeSecurity>
+    <!-- Dilim 12: ölü kod (IDE0051/0052/0059) ve Sonar kuralları uyarı olarak; derlemeyi bozmaz -->
+    <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
     <ImplicitUsings>enable</ImplicitUsings>
     <AssemblyName>OzlukDemo</AssemblyName>
     <Version>0.1.0</Version>
@@ -27,6 +29,7 @@
     <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.*" />
     <PackageReference Include="Microsoft.Data.SqlClient" Version="5.*" />
     <PackageReference Include="System.Security.Cryptography.ProtectedData" Version="8.*" />
+    <PackageReference Include="SonarAnalyzer.CSharp" Version="10.*" PrivateAssets="all" />
   </ItemGroup>
 
   <ItemGroup>

@@ -32,3 +32,9 @@
 
 ## Tam fonksiyon testi (bu dilimden sonra)
 Tüm sınama listeleri (`docs/test-dilim-*.md`) yeni exe ile baştan, iki bilgisayar ve üç rolle (yönetici / düzenleyici / görüntüleyici, biri kapsamlı) yürütülür; sonra pilot ve canlıya geçiş (`docs/TASIMA.md`).
+
+## Durum (9.11.2026, tur 1)
+- **Yapıldı:** ESLint (13 bulgu → 0), jscpd (0 kopya), `tools/mimari_kontrol.py` (kurallar 1–6 betikle; 1 bulgu: ARAYUZ.md eksik komut, giderildi), `kod-sagligi.yml` CI, Dependabot, SonarAnalyzer + IDE0051/52/59 uyarıları, `.editorconfig` (CA2100 önerilere indirildi).
+- **Kural 5 (uygulanmış betik değişmez):** betik numarası denetimi var; içerik özeti `Dilim11Tests`/Migrator betik özetleriyle korunur.
+- **Bilerek yapılmayan:** coverlet (kapsam yüzdesi karar vermiyor), SQLFluff (T-SQL kuralları gürültülü; sunucu sınaması yerine geçmez), NetArchTest paketi (kurallar bağımsız betikte, derleyici gerektirmez).
+- **Sonraki adım:** derleme logundaki IDE0051/0052/0059 ve Sonar uyarıları okunur; gerçek ölü kod silinir, yanlış alarm `.editorconfig` ile bastırılır; sonra uyarılar hataya çevrilir. Tam fonksiyon testi ve pilot bundan sonra.

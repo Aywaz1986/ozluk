@@ -5,7 +5,6 @@
       this.c = ctx;
     }
     open({ ids = null, tab = "up", pid = null } = {}) {
-      const { access } = this.c;
       this.ids = ids && ids.length ? ids : pid ? [pid] : null;
       this.defPid = pid || null;
       this.tab = tab;

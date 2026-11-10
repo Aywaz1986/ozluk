@@ -1,0 +1,25 @@
+name: kod-sagligi
+
+# Dilim 12: ölü kod / tanımsız ad (ESLint), mimari kurallar (tools/mimari_kontrol.py). SQL veya .NET gerekmez.
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  kontrol:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Mimari kurallar
+        run: python3 tools/mimari_kontrol.py
+
+      - name: Arayüz (ESLint: kullanılmayan ve tanımsız ad)
+        run: |
+          mkdir /tmp/lint && cd /tmp/lint
+          npm init -y > /dev/null && npm i eslint@9 globals > /dev/null
+          cp "$GITHUB_WORKSPACE/ui-src/eslint.config.js" .
+          (echo "(() => {"; cat "$GITHUB_WORKSPACE"/ui-src/app/*.js) > app.js
+          npx eslint app.js
