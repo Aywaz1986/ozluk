@@ -32,4 +32,4 @@ Proje: Özlük personel uygulamasının SQL Server'a doğrudan bağlanan tek dos
 - Yol: uygulama `src/Ozluk.App/`, testler `tests/Ozluk.Tests/` (SQL gerektirmeyen xUnit), arayüz kaynağı `ui-src/`. Arayüz `index.html` derlemede üretilir, depoda yok.
 - Yeni mantık için mümkün olduğunca SQL'siz birim testi ekle; SQL'e bağlı olanı `docs/test-dilim-N.md` listesine yaz.
 - Bu depo `ozluk_html` (SQLite) projesinden ayrıdır; karıştırma.
-- Yayın: Aşama 1 Murat tek başına 1 hafta (taşınmış kendi verisiyle) → Aşama 2 birkaç kişi → Aşama 3 toplu yayın; Dilim 12 toplu yayından önce. Bu sürede geliştirme ve hata düzeltmesi sürer (9.11.2026).
+- Yayın: Aşama 1 Murat tek başına 1 hafta (taşınmış kendi verisiyle) → Aşama 2 birkaç kişi → Aşama 3 toplu yayın; Dilim 12 toplu yayından önce. Bu sürede geliştirme ve hata düzeltmesi sürer (9.11.2026). **Pilot veritabanı atılabilir (9.11.2026):** Aşama 1'de sunucudaki veri Murat'ın gerçek verisidir ama kalıcı sayılmaz; hafta sonunda tüm sunucu verisi silinip temiz kurulum + asıl verinin yeniden taşınmasıyla canlıya alınır (docs/TASIMA.md). Bu yüzden pilotta oluşan bozulma önemsizdir; hatalar kayda geçirilir.

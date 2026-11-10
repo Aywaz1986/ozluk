@@ -91,4 +91,4 @@ ozluk/
 | `docs/test-dilim-N.md` | Dilim başına elle sınama listesi |
 
 ## Yayın planı (9.11.2026)
-Aşama 1: Murat taşınmış verisiyle 1 hafta tek başına kullanır (hata/eksik toplanır, geliştirme sürer) → Aşama 2: birkaç kullanıcı → Aşama 3: toplu yayın (öncesinde Dilim 12 kod sağlığı turu). Toplu sınama listesi: docs/TEST-TOPLU.md.
+Aşama 1: Murat taşınmış verisiyle 1 hafta tek başına kullanır (hata/eksik toplanır, geliştirme sürer) → Aşama 2: birkaç kullanıcı → Aşama 3: toplu yayın (öncesinde Dilim 12 kod sağlığı turu). Toplu sınama listesi: docs/TEST-TOPLU.md. **Pilot veritabanı atılabilir (9.11.2026):** Aşama 1'de sunucudaki veri Murat'ın gerçek verisidir ama kalıcı sayılmaz; hafta sonunda tüm sunucu verisi silinip temiz kurulum + asıl verinin yeniden taşınmasıyla canlıya alınır (docs/TASIMA.md). Bu yüzden pilotta oluşan bozulma önemsizdir; hatalar kayda geçirilir.

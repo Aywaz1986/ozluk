@@ -21,3 +21,11 @@ Kapsam: eski `ozluk.db` (SQLite) içindeki **personel listesi ve fotoğraflar**.
 - Sicil numarası benzersiz olmalı (sunucuda zorunlu). TC kimlik de benzersiz (boşlar hariç). Eski veride aynı sicil/TC iki kişide varsa 200'lük grubun tamamı reddedilir ve hata mesajı hangi kaydı gösterir; sihirbazın mükerrer denetimi önce uyarır.
 - Fotoğraflar `personeller.foto` sütununa yazılır. Eski dosyada fotoğraflar çok büyükse (kişi başı birkaç MB) önce küçültme ayarını kullan.
 - `01_temizlik.sql` taşıma bittikten sonra bir daha çalıştırılmaz.
+
+## Pilot sonrası canlıya geçiş: sunucuyu sıfırla (karar 9.11.2026)
+Aşama 1 (1 hafta, Murat tek başına) bitince pilot veritabanı **atılır**; canlı veri temiz kurulumla yeniden yüklenir:
+1. Pilot hatalarının hepsi düzeltilmiş ve yeni exe sınanmış olmalı (Dilim 12 sonrası tam fonksiyon testi).
+2. Önlem: pilot veritabanının yedeği alınır (silinmeden önce; gerekirse karşılaştırma için).
+3. `SST_Ozluk` temizlenir/yeniden oluşturulur, şema betikleri (001…) baştan çalıştırılır, kullanıcılar (`dbo.kullanicilar`) yeniden tanımlanır.
+4. Asıl veri yeniden taşınır (ozluk.db içe aktarma, `01_temizlik.sql` / `02_dogrulama.sql`), belge ve fotoğraflar yeniden yüklenir.
+5. Aşama 2 (birkaç kişi) ve Aşama 3 (toplu yayın) bu temiz veritabanı üzerinde sürer.
