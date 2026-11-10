@@ -51,7 +51,9 @@ Ayrıntı: [`docs/PLAN.md`](docs/PLAN.md). Değişiklik geçmişi: [`CHANGELOG.m
 | 13f | Belge resimleri küçültülmez/yeniden kodlanmaz, olduğu gibi saklanır (en çok 6 MB) | kodlandı; docs/test-dilim-13f.md |
 | 13h | Görünürlük Özel alanlar sekmesine taşındı; logolu açılış ekranı; yetkisiz hesap girişi kapatıldı; kart boşluğu; CI Release düzeltmesi | kodlandı (yeni SQL yok); sınama: docs/test-dilim-13h.md |
 | 13g | Toplu belge düğmesi üst çubuktan kaldırıldı; Ayarlar › Belge kontrol listesi ve kişi kartı › Belgeler sekmesinden açılır | kodlandı (SQL yok); sınama: docs/TEST-TOPLU.md madde 22 |
+| 14a | Personel rolü: kullanıcı adı eşleşmesiyle yalnızca kendi kartı (salt okunur) | kodlandı; SQL (şema 017) sınanmadı; docs/test-dilim-14a.md |
 | 13j | Görünürlük tablosu standart alan düzeninde; tüm Görünürlük düğmeleri aynı pencere (durum+birim) | kodlandı (SQL yok); docs/test-dilim-13j.md |
+| 13k | Veri sağlığı: satır içi Düzelt / Yoksay / Mükerrer birleştir-değil | kodlandı (SQL yok); docs/test-dilim-13k.md |
 | 13i | Durum kartı menüye hizalı, menüyü geçmez, varsayılan küçük | kodlandı (SQL yok); docs/test-dilim-13i.md |
 | 12 | EN SON dilim: kod sağlığı turu | kodlandı: ESLint + mimari kontrol CI'da, C# Sonar/ölü kod uyarıları açık; docs/KOD-SAGLIGI.md |
 | 11 | Ekler: belge değişimi otomatik yenileme, asgari sürüm ekranı, gitleaks | kodlandı, sunucuda sınanmadı (docs/test-dilim-11.md) |

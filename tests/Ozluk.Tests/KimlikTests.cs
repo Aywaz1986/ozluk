@@ -75,4 +75,25 @@ public class KimlikTests
         var m = Migrator.Scripts().Single(x => x.Surum == 2).Metin;
         Assert.Contains("DEFAULT ORIGINAL_LOGIN() FOR kullanici", m);
     }
+
+    [Theory]
+    [InlineData(false, "yonetici", true)]    // kayıtsız: eşleştirme denenir
+    [InlineData(true, "personel", true)]     // personel: eşleşme yenilenir
+    [InlineData(true, "yonetici", false)]    // yöneticinin tanımlı hesabına dokunulmaz
+    [InlineData(true, "ik", false)]
+    public void EslestirGerekir_KayitsizVeyaPersonel(bool kayitli, string rol, bool beklenen)
+    {
+        var ben = new Dictionary<string, object?> { ["kayitli"] = kayitli, ["rol"] = rol };
+        Assert.Equal(beklenen, KimlikService.EslestirGerekir(ben));
+    }
+
+    [Fact]
+    public void Betik17_PersonelRolu_KapsamVeYetkiVermez()
+    {
+        var m = Migrator.Scripts().Single(x => x.Surum == 17).Metin;
+        Assert.Contains("rol <> N'personel'", m);                 // fn_kapsam personel satırını dışlar
+        Assert.Contains("GRANT EXECUTE ON dbo.sp_personel_eslestir", m);
+        Assert.DoesNotContain("INSERT dbo.rol_yetki", m);         // personel rolüne yetki kodu verilmez
+        Assert.Contains("@yaz = 0 AND EXISTS (SELECT 1 FROM dbo.fn_kendi", m);   // kendi satırı yalnızca okuma
+    }
 }

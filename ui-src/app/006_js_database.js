@@ -626,6 +626,21 @@
       this.d.run("INSERT INTO ayarlar (anahtar,deger) VALUES ('mukerrer_yoksay',?) ON CONFLICT(anahtar) DO UPDATE SET deger=excluded.deger", [JSON.stringify([...s])]);
       this.audit.log("Mükerrer", "Kayıt grubu “mükerrer değil” olarak işaretlendi: " + key);
     }
+    // Veri sağlığı: "yoksay" işaretleri ("kontrolKimliği:kişiKimliği"), ortak ayar
+    healthIgnored() {
+      try {
+        return new Set(JSON.parse(this.d.get("SELECT deger FROM ayarlar WHERE anahtar='saglik_yoksay'")?.deger) || []);
+      } catch {
+        return /* @__PURE__ */ new Set();
+      }
+    }
+    healthIgnore(keys, on = true) {
+      this.access?.require("edit");
+      const s = this.healthIgnored();
+      for (const k of keys) on ? s.add(k) : s.delete(k);
+      this.d.run("INSERT INTO ayarlar (anahtar,deger) VALUES ('saglik_yoksay',?) ON CONFLICT(anahtar) DO UPDATE SET deger=excluded.deger", [JSON.stringify([...s])]);
+      this.audit.log("Veri sağlığı", `${keys.length} kayıt için uyarı ${on ? "yoksayıldı" : "yeniden açıldı"}: ${keys.slice(0, 5).join(", ")}${keys.length > 5 ? "…" : ""}`);
+    }
     // Aynı ad soyad, e-posta veya GSM taşıyan kayıt grupları (en az 2 kayıt)
     duplicateGroups() {
       const ign = this._dupIgnored(), by = { "Aynı ad soyad": /* @__PURE__ */ new Map(), "Aynı e-posta": /* @__PURE__ */ new Map(), "Aynı GSM": /* @__PURE__ */ new Map() };

@@ -104,6 +104,7 @@
       this.dash = new DashboardView(ctx);
       this.album = new AlbumView(ctx);
       this.reqView = new RequestsView(ctx);
+      this.selfCard = new SelfCard(ctx);
       this.reqDlg = new InfoRequestDialog(ctx);
       this.bulkReq = new BulkRequestDialog(ctx);
       this.bulkDocs = new BulkDocs(ctx);
@@ -159,8 +160,8 @@
       bus.on("ui:bulk", ({ ids }) => {
         if (access.can("bulk")) this.bulk.open(ids);
       });
-      bus.on("ui:dup", () => {
-        if (access.can("edit")) this.dups.open();
+      bus.on("ui:dup", (o) => {
+        if (access.can("edit")) this.dups.open(o?.key);
       });
       bus.on("ui:org", () => {
         if (access.can("org")) this.orgEditor.open();
@@ -168,6 +169,7 @@
       });
       bus.on("ui:log", () => access.can("log") ? this.logs.open() : toast("Bu kopyada işlem günlüğü kapalıdır", "warn"));
       store.bus.on("state:view", (v) => {
+        if (access.role === "personel" && v !== "kendi") return store.set({ view: "kendi" });
         if (v === "album" && !access.can("album")) store.set({ view: "analiz" });
       });
       bus.on("ui:health", () => this.health.open());
@@ -235,7 +237,7 @@
       const show = () => {
         const v = store.get("view");
         document.body.classList.toggle("no-wm", v === "album");
-        const comp = v === "liste" ? this.table : v === "album" ? this.album : v === "talep" ? this.reqView : this.dash;
+        const comp = v === "kendi" ? this.selfCard : v === "liste" ? this.table : v === "album" ? this.album : v === "talep" ? this.reqView : this.dash;
         if (cur && cur !== comp) cur.unmount();
         if (cur === comp) return;
         cur = comp;

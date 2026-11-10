@@ -10,9 +10,20 @@ Biçim: dilim bazlı, en yeni üstte. Sürüm numarası `0.1.<Actions çalışma
 - C#: SonarAnalyzer.CSharp ve ölü kod kuralları (IDE0051/0052/0059) uyarı olarak açıldı (derlemeyi bozmaz); CA2100 yanlış alarmı `.editorconfig` ile önerilere indirildi. Dependabot (aylık: nuget, actions).
 - Kapsam ölçümü (coverlet) ve SQLFluff bilerek eklenmedi; bkz. docs/KOD-SAGLIGI.md "Durum".
 
+### Dilim 14a — Personel rolü: yalnızca kendi kartı (şema 017, SQL sınanmadı)
+- Kullanıcı adı alanı bağlanan hesapla eşleşen personel (alan adı otomatik algılanır: `ALAN\kullanici` veya `kullanici`) `personel` rolüyle girer ve yalnızca kendi kartını salt okunur görür; liste, arama ve menü yoktur.
+- Sunucu: `fn_kendi`/`fn_satir` satır filtresi, `sp_personel_eslestir`, `fn_kapsam` personeli dışlar, kullanıcı listesi ve rozet listesi personel kayıtlarını gizler. Yazma blokları aynı: personel doğrudan yazamaz.
+- Güncelleme talebi ve yönetici onayı Dilim 14b'de.
+
 ### Dilim 13j — Görünürlük tek düzen (yeni SQL yok)
 - Özel alanlar sekmesindeki "Kişi kartı sekmeleri: görünürlük" tablosu standart alan tablosunun düzenine geçti (Sekme / Durum / Birim / Görünürlük düğmesi); özel alan satırları buradan kaldırıldı (zaten üstteki tabloda düğmeleri var).
 - Özel alan, standart alan ve kart sekmesi için "Görünürlük" düğmesi aynı pencereyi açar: durum + birim. Alan satırlarında birim etiketi de görünür.
+
+### Dilim 13k — Veri sağlığında yerinde müdahale (yeni SQL yok)
+- Her kontrol satırında **Düzelt** (ilgili alanlar için küçük pencere; "bölüm atanmamış" için organizasyon seçici; kayıt geçmişine "Veri sağlığı" gerekçesiyle yazılır), **Yoksay** ve **Kartı aç** düğmeleri.
+- Mükerrer kontrolü: **Birleştir…** (Mükerrer kayıtlar penceresini ilgili grupta açar) ve **Mükerrer değil** (grubu yoksayar).
+- Yoksayılanlar kontrolün altında listelenir, **Yoksaymayı kaldır** ile geri alınır. Ayar `ayarlar.saglik_yoksay` (ortak; sunucuda yalnızca yönetici yazar).
+- Fotoğraf yok ve belge eksik: dosya yüklemesi gerektiği için Yoksay + Kartı aç.
 
 ### Dilim 13i — Durum kartı menüye hizalandı (yeni SQL yok)
 - Bağlantı durum kartı sol altta, menü düğmeleriyle aynı hizada (sol 10 px, alt 14 px) ve genişliği koyu mavi menüyü geçmez (en çok 196 px); büyütülünce de menü sınırını aşmaz.

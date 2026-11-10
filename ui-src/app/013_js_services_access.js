@@ -1,6 +1,6 @@
   // src/js/services/access.js
   var normAns = (a) => trFold(a).replace(/\s+/g, " ").trim();
-  var ROLES = { yonetici: "Yönetici", duzenleyici: "Düzenleyici", goruntuleyici: "Görüntüleyici" };
+  var ROLES = { yonetici: "Yönetici", duzenleyici: "Düzenleyici", goruntuleyici: "Görüntüleyici", personel: "Personel" };
   var ROLE_HELP = {
     yonetici: "Her şey: silme, organizasyon şeması, ayarlar, hassas veri dışa aktarma, yedekten geri yükleme, roller",
     duzenleyici: "Kayıt ekleme/düzenleme, içe aktarma, toplu düzenleme, hassas alanları görme (günlüğe yazılır), yedek alma; silme ve ayarlar yok",

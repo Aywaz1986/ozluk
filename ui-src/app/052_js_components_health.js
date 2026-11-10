@@ -135,10 +135,17 @@
       for (const g of repo.duplicateGroups()) {
         if (g.ids.filter((i) => byId.has(i)).length < 2) continue;
         const names = g.ids.map((i) => byId.get(i)?.sicil_no).filter(Boolean).join(", ");
-        for (const i of g.ids) if (byId.get(i)) add("mukerrer", byId.get(i), `${g.reasons.join(" + ")} (sicil: ${names})`);
+        for (const i of g.ids) if (byId.get(i)) {
+          add("mukerrer", byId.get(i), `${g.reasons.join(" + ")} (sicil: ${names})`);
+          out.mukerrer[out.mukerrer.length - 1].key = g.key;
+        }
       }
       const off = new Set(RULES.kapali);
-      const checks = HC_CHECKS.map((c) => ({ ...c, l: hcLabel(c), off: off.has(c.id), hid: skipLeft && c.scope === "ayrilan", items: off.has(c.id) ? [] : out[c.id] }));
+      const ig = repo.healthIgnored();
+      const checks = HC_CHECKS.map((c) => {
+        const all = off.has(c.id) ? [] : out[c.id];
+        return { ...c, l: hcLabel(c), off: off.has(c.id), hid: skipLeft && c.scope === "ayrilan", items: all.filter((it) => !ig.has(c.id + ":" + it.id)), ignored: all.filter((it) => ig.has(c.id + ":" + it.id)) };
+      });
       const bad = /* @__PURE__ */ new Set();
       for (const c of checks) if (c.sev !== "inf") for (const it of c.items) bad.add(it.id);
       return { checks, skipLeft, total: rows.length, sorunlu: bad.size, temiz: rows.length - bad.size, at: nowStamp() };
@@ -167,6 +174,8 @@
       return { blob: new Blob([bytes], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }), name: `veri_sagligi_${fileStamp()}.xlsx`, n: rows.length };
     }
   };
+  // Kontrol başına satır içi düzeltilebilen alanlar; bolum_yok için organizasyon seçici açılır
+  var HC_EDIT = { tc_gecersiz: ["tc_kimlik_no"], tc_yok: ["tc_kimlik_no"], ad_bicim: ["adi_soyadi"], mail_bicim: ["e_mail"], gsm_bicim: ["gsm_no"], bolum_yok: ["@org"], dogum_hata: ["dogum_tarihi"], ise_hata: ["ise_baslama_tarihi", "bolume_baslama_tarihi", "dogum_tarihi"], ayrilis_hata: ["ayrilis_tarihi", "ise_baslama_tarihi"], neden_yok: ["ayrilis_nedeni"], msb_tutarsiz: ["msb_no", "msb_st"], kullanici_mukerrer: ["kullanici_adi"] };
   var HealthDialog = class {
     constructor(ctx) {
       this.c = ctx;
@@ -201,9 +210,64 @@
       const left = r.checks.map((c) => `<button type="button" class="hc-item${c.id === this.sel ? " on" : ""}${c.items.length ? "" : " ok"}" data-c="${c.id}"><span class="hc-dot" style="background:${c.items.length ? dot[c.sev] : "#27ae60"}"></span><span class="hc-l">${esc(c.l)}</span><b>${c.off ? "kapalı" : c.hid ? "hariç" : c.items.length ? c.items.length : "✓"}</b></button>`).join("");
       const cur = r.checks.find((c) => c.id === this.sel);
       const right = !cur ? `<div class="hc-empty"><b>Sorun bulunmadı.</b><br>Tüm kontroller temiz.</div>` : cur.items.length ? `<h4 class="hc-h">${esc(cur.l)} <span class="muted">(${cur.items.length})</span></h4>
-        <div class="hc-tw"><table class="grid-t mini"><thead><tr><th>Sicil</th><th>Ad soyad</th><th>Bölüm</th><th>Ayrıntı</th><th></th></tr></thead><tbody>${cur.items.slice(0, 500).map((it) => `<tr><td>${esc(it.sicil_no)}</td><td>${esc(it.adi_soyadi)}</td><td>${esc(it.bolum || "")}</td><td>${esc(it.detay)}</td><td><button class="btn sm" type="button" data-hcopen="${it.id}">Kartı aç</button></td></tr>`).join("")}</tbody></table></div>${cur.items.length > 500 ? `<p class="muted sm">İlk 500 kayıt gösteriliyor; tamamı için Excel'e aktarın.</p>` : ""}` : `<div class="hc-empty"><b>${esc(cur.l)}</b><br>Bu kontrolde sorun yok.</div>`;
+        <div class="hc-tw"><table class="grid-t mini"><thead><tr><th>Sicil</th><th>Ad soyad</th><th>Bölüm</th><th>Ayrıntı</th><th>İşlem</th></tr></thead><tbody>${cur.items.slice(0, 500).map((it) => `<tr><td>${esc(it.sicil_no)}</td><td>${esc(it.adi_soyadi)}</td><td>${esc(it.bolum || "")}</td><td>${esc(it.detay)}</td><td class="hc-act">${this.rowBtns(cur, it)}</td></tr>`).join("")}</tbody></table></div>${cur.items.length > 500 ? `<p class="muted sm">İlk 500 kayıt gösteriliyor; tamamı için Excel'e aktarın.</p>` : ""}${this.ignBox(cur)}` : `<div class="hc-empty"><b>${esc(cur.l)}</b><br>Bu kontrolde sorun yok.</div>${this.ignBox(cur)}`;
       this.root.innerHTML = `<div class="hc-top"><div class="hc-score"><b>%${pct}</b><span>sorunsuz kayıt</span></div><div class="muted sm">${r.total} kayıt tarandı · ${r.sorunlu} kayıtta en az bir önemli sorun var · ${esc(r.at)}<br>Kırmızı: yüksek, turuncu: orta, mavi: bilgi (fotoğraf, ayrılış nedeni vb. puana dahil değildir).${r.skipLeft ? '<br><b>Ayrılan personel taranmadı</b> (Ayarlar › Organizasyon ve sayaç › “Ayrılan personeli sayma” işaretli).' : ''}</div></div>
         <div class="hc-grid"><div class="hc-list">${left}</div><div class="hc-detail">${right}</div></div>`;
+    }
+    rowBtns(cur, it) {
+      const b = (a, t, extra = "", cls = "") => `<button class="btn sm ${cls}" type="button" data-hr="${a}" data-id="${it.id}" data-ck="${cur.id}"${extra}>${t}</button>`;
+      let s = "";
+      if (cur.id === "mukerrer") s += b("merge", "Birleştir…", ` data-key="${esc(it.key || "")}"`) + b("notdup", "Mükerrer değil", ` data-key="${esc(it.key || "")}"`);
+      else {
+        if (HC_EDIT[cur.id]) s += b("fix", "Düzelt");
+        s += b("ign", "Yoksay");
+      }
+      return s + b("open", "Kartı aç");
+    }
+    // Yoksayılan kayıtlar: görüntüle ve geri al
+    ignBox(cur) {
+      if (!cur.ignored?.length) return "";
+      if (!this.showIgn) return `<p class="muted sm mt-2">${cur.ignored.length} kayıt yoksayıldı. <button class="btn sm" type="button" data-hr="showign">Göster</button></p>`;
+      return `<h4 class="hc-h mt-2">Yoksayılanlar <span class="muted">(${cur.ignored.length})</span> <button class="btn sm" type="button" data-hr="hideign">Gizle</button></h4><div class="hc-tw"><table class="grid-t mini"><tbody>${cur.ignored.map((it) => `<tr><td>${esc(it.sicil_no)}</td><td>${esc(it.adi_soyadi)}</td><td>${esc(it.detay)}</td><td><button class="btn sm" type="button" data-hr="unign" data-id="${it.id}" data-ck="${cur.id}">Yoksaymayı kaldır</button></td></tr>`).join("")}</tbody></table></div>`;
+    }
+    // Satır içi düzeltme penceresi: kontrolün ilgili alanları (veya organizasyon seçici)
+    fixOne(ck, id) {
+      const c = this.c, r = c.repo.get(id);
+      if (!r) return toast("Kayıt bulunamadı", "err");
+      if (!c.access.can("edit")) return toast("Düzenleme yetkiniz yok", "warn");
+      const keys = (HC_EDIT[ck] || []).filter((k) => k === "@org" || FIELD_MAP[k]);
+      let org = r.org_id ?? null;
+      const body = document.createElement("div");
+      body.innerHTML = `<p class="muted sm"><b>${esc(r.sicil_no)} ${esc(r.adi_soyadi)}</b> — değişiklik, kayıt geçmişine “Veri sağlığı” gerekçesiyle yazılır.</p>${keys.map((k) => k === "@org" ? '<label class="fld"><span>Organizasyon birimi</span><div data-org></div></label>' : `<label class="fld"><span>${esc(FIELD_MAP[k].l)}</span><input class="inp" data-k="${k}" value="${esc(r[k] ?? "")}" ${FIELD_MAP[k].t === "date" ? 'placeholder="GG.AA.YYYY"' : ""}></label>`).join("")}<p class="errtxt" data-err></p>`;
+      const foot = document.createElement("div");
+      foot.className = "flex gap-2 justify-end w-full";
+      foot.innerHTML = '<button class="btn" data-x type="button">Vazgeç</button><button class="btn btn-primary" data-go type="button">Kaydet</button>';
+      const m = openModal({ title: "Veri sağlığı: düzelt", content: body, footer: foot, width: 520, cls: "fit" });
+      const oh = body.querySelector("[data-org]");
+      if (oh) new OrgPicker(c, oh, { value: org, allLabel: "— Seçiniz —", onChange: (v) => {
+        org = v;
+      } });
+      foot.querySelector("[data-x]").addEventListener("click", () => m.close());
+      foot.querySelector("[data-go]").addEventListener("click", () => {
+        const d = {};
+        for (const i of body.querySelectorAll("[data-k]")) if (String(i.value).trim() !== String(r[i.dataset.k] ?? "").trim()) d[i.dataset.k] = i.value.trim();
+        const opt = { sebep: "Veri sağlığı" };
+        if (oh) {
+          if (org == null) return body.querySelector("[data-err]").textContent = "Bir birim seçin.";
+          opt.org = org;
+        }
+        if (!Object.keys(d).length && !oh) return m.close();
+        const er = c.repo.validate({ ...r, ...d }, id).errors;
+        if (er.length) return body.querySelector("[data-err]").textContent = er.map((x) => x.msg).join("; ");
+        try {
+          c.repo.update(id, d, opt);
+          c.bus.emit("db:changed", { lazy: false });
+          m.close();
+          toast("Kayıt düzeltildi");
+        } catch (err) {
+          body.querySelector("[data-err]").textContent = err.message;
+        }
+      });
     }
     // Kalıp hatalarını (büyük/küçük harf, telefon, e-posta, TC, tarih biçimi) önizleyip onayla düzeltir
     openFix() {
@@ -272,7 +336,30 @@
       });
     }
     onClick(e) {
-      const c = e.target.closest("[data-c]"), o = e.target.closest("[data-hcopen]"), a = e.target.closest("[data-a]")?.dataset.a;
+      const c = e.target.closest("[data-c]"), o = e.target.closest("[data-hcopen]"), a = e.target.closest("[data-a]")?.dataset.a, hr = e.target.closest("[data-hr]");
+      if (hr) {
+        const { hr: act, id, ck, key } = hr.dataset;
+        try {
+          if (act === "open") this.c.bus.emit("personel:open", { id: +id });
+          else if (act === "fix") this.fixOne(ck, +id);
+          else if (act === "merge") this.c.bus.emit("ui:dup", { key });
+          else if (act === "notdup") {
+            this.c.repo.dupIgnore(key);
+            this.c.bus.emit("db:changed", {});
+            toast("Mükerrer değil olarak işaretlendi");
+          } else if (act === "ign" || act === "unign") {
+            this.c.repo.healthIgnore([ck + ":" + id], act === "ign");
+            this.scan(true);
+            toast(act === "ign" ? "Yoksayıldı" : "Yeniden açıldı");
+          } else if (act === "showign" || act === "hideign") {
+            this.showIgn = act === "showign";
+            this.draw();
+          }
+        } catch (err) {
+          toast(err.message, "err");
+        }
+        return;
+      }
       if (c) {
         this.sel = c.dataset.c;
         this.draw();

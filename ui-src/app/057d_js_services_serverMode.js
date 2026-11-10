@@ -28,9 +28,10 @@
   var SRV_PERMS = {
     yonetici: /* @__PURE__ */ new Set(["reveal", "exportSensitive", "export", "bulkout", "album", "log", "edit", "delete", "bulk", "admin", "org", "import"]),
     duzenleyici: /* @__PURE__ */ new Set(["reveal", "export", "bulkout", "album", "log", "edit", "bulk", "import"]),
-    goruntuleyici: /* @__PURE__ */ new Set(["export", "bulkout", "album", "log"])
+    goruntuleyici: /* @__PURE__ */ new Set(["export", "bulkout", "album", "log"]),
+    personel: /* @__PURE__ */ new Set()   // Dilim 14a: kendi kartını görüntüler; hiçbir yetki yok
   };
-  var SRV_ROLE = { yonetici: "yonetici", ik: "duzenleyici", goruntuleyici: "goruntuleyici" };
+  var SRV_ROLE = { yonetici: "yonetici", ik: "duzenleyici", goruntuleyici: "goruntuleyici", personel: "personel" };
   var ServerMode = class {
     static available() {
       return !!globalThis.chrome?.webview && !/[?&]dosya\b/.test(location.search);
@@ -183,6 +184,11 @@
         const r = mr(mainId, otherIds, values, photo);
         await srv.flush();
         return r;
+      };
+      const hi = repo.healthIgnore.bind(repo);
+      repo.healthIgnore = (keys, on) => {
+        access.require("admin");   // ortak ayar: yalnızca yönetici yazabilir
+        return hi(keys, on);
       };
       repo.dupIgnore = (key) => {
         access.require("admin");   // ortak ayar: yalnızca yönetici yazabilir
@@ -873,6 +879,8 @@ ${yok ? "" : '<button id="srvRe">Yeniden dene</button>'}
         access.can = (perm) => !!access.role && (this.perms || SRV_PERMS[access.role] || SRV_PERMS.goruntuleyici).has(perm);
       }
       document.body.classList.add("srv");
+      document.body.classList.toggle("personel", this.me.rol === "personel");
+      if (this.me.rol === "personel") store.set({ view: "kendi" });
       this._wire();
       store.set({ readOnly: false, folderName: this._yonetici() ? this._host() : "SQL Server" });
       access.apply();
