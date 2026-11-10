@@ -17,7 +17,7 @@
     { id: "album", l: "Albüm ekranı (kontrol paneli)", h: "Albüm ekranındaki ayar paneli, alan seçimi, birleştirme listesi, sayfa çubuğu ve önizleme özeti. Albüm sayfalarının içindeki yazılar (bölüm başlığı, ad, bilgi satırları) albümün kendi yazı ayarlarını kullanır", v: "--fs-album", ff: "--ff-album", d: null },
     { id: "cikti", l: "Yazdırma ve PDF çıktıları", h: "Özlük kartı yazdır/PDF/Word çıktısı ve toplu çıktı (dizin, imza listesi). Boyut punto (pt) cinsindendir; albüm çıktısı albümün kendi ayarını kullanır", v: "--fs-cikti", ff: "--ff-cikti", d: 11, pt: true }
   ];
-  var STABS = [["gorunum", "Görünüm", ""], ["org", "Organizasyon ve sayaç", "org"], ["guv", "Kullanıcılar ve güvenlik", "admin"], ["alan", "Özel alanlar", "admin"], ["talep", "Bilgi talebi", "admin"], ["sg", "Durum grupları", "admin"], ["belge", "Belge kontrol listesi", "admin"], ["ics", "Takvim aktarımı", "reveal"], ["kural", "Kurallar ve eşikler", "admin"], ["veri", "Veri koruma", "admin"]];
+  var STABS = [["gorunum", "Görünüm", ""], ["org", "Organizasyon ve sayaç", "org"], ["guv", "Kullanıcılar ve güvenlik", "admin"], ["alan", "Özel alanlar", "admin"], ["talep", "Bilgi talebi", "admin"], ["phak", "Personel hakları", "admin"], ["sg", "Durum grupları", "admin"], ["belge", "Belge kontrol listesi", "admin"], ["ics", "Takvim aktarımı", "reveal"], ["kural", "Kurallar ve eşikler", "admin"], ["veri", "Veri koruma", "admin"]];
   var SYS = "Segoe UI, system-ui, -apple-system, Arial, sans-serif";
   var COMMON = ["Segoe UI", "Calibri", "Arial", "Tahoma", "Verdana", "Trebuchet MS", "Cambria", "Georgia", "Consolas"];
   var FontSettings = class {
@@ -151,6 +151,7 @@ ${(() => { const a = this.c.requests.ayar(), ta = (id, v, r) => `<textarea id="$
       <section class="mt-4" data-need="admin" data-local="1"><h4 class="sec ft-baslik">Kullanıcı kopyaları</h4><p class="muted sm">Kullanıcılara verilecek tek dosyalık kopyalar. Her kopyanın <b>kendi kimliği, kapsamı</b> (belirli birimler ve/veya durum grupları) ve <b>sürüm kuralı</b> vardır; hepsi bu veritabanındaki kayıt defterinden yönetilir. Kopya masaüstünde kendi sekmesinde açılır ve yalnızca ortak veritabanı klasörüne bağlanır. <b>Hangi işlevlerin açık olacağını</b> (silme, içe/dışa aktarma, toplu düzenleme, hassas alan, günlük vb.) her kopya için siz seçersiniz; yedek, ayarlar ve rol/PIN hiçbir kopyada yoktur. Kısıtlar arayüz düzeyindedir; gerçek koruma için klasör izinlerini de ayarlayın.</p>
         <div class="mt-1"><button class="btn btn-sm btn-primary" data-a="ucopy" type="button">Kopyaları yönet…</button> <span class="muted sm">${this.c.copies.read().length} kopya tanımlı · Sürüm: ${esc(APP_BUILD)}</span></div></section></div>
       ${P("sg", "admin")}<div id="sgHost"></div></div>
+      ${P("phak", "admin")}<div id="phHost"></div></div>
       ${P("belge", "admin")}<div id="bgHost"></div></div>
       ${P("ics", "reveal")}<div id="icsHost"></div></div>
       ${P("kural", "admin")}${(() => {
@@ -203,6 +204,8 @@ ${(() => { const a = this.c.requests.ayar(), ta = (id, v, r) => `<textarea id="$
       if (er) this.c.crypto.isRemembered().then((v) => {
         er.checked = v;
       });
+      const phh = this.root.querySelector("#phHost");
+      if (phh) new PhPanel(this.c).mount(phh);
       const bgh = this.root.querySelector("#bgHost");
       if (bgh) new DocTypesPanel(this.c).mount(bgh);
       const ich = this.root.querySelector("#icsHost");

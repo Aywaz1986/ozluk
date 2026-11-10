@@ -12,6 +12,7 @@
     ["bulkout", "Toplu çıktı", "Rehber, imza föyü, kartlar (yalnızca arayüz)"],
     ["album", "Albüm", "(yalnızca arayüz)"],
     ["log", "İşlem günlüğü ve denetim", "(yalnızca arayüz)"],
+    ["onay", "Personel değişikliklerini onaylama", "Personelin kendi kartından gönderdiği değişiklikleri onaylar/reddeder; yalnızca kapsamındaki kişiler; uygulamak için Düzenleme de gerekir (sunucuda zorunlu)"],
     ["org", "Organizasyon, özel alan, belge türü", "Yalnızca kapsamı olmayan kullanıcıda çalışır (sunucuda zorunlu)"],
     ["admin", "Ortak ayarlar", "(sunucuda zorunlu)"],
     ["backup", "Yedekleme", "(yalnızca arayüz)"]

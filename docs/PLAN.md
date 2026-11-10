@@ -47,6 +47,7 @@ SQL gerektirmeyen dilimler sunucudan bağımsız yazılır. Tahmin haftadır, te
 | 13f | Belge resimleri özgün haliyle saklanır (küçültme kaldırıldı) | kodlandı, sınama bekliyor |
 | 13h | Görünürlük→Özel alanlar, açılış ekranı, yetkisiz hesap kapısı, kart boşluğu | kodlandı, sınama bekliyor |
 | 13g | Toplu belge düğmesi: Ayarlar › Belge kontrol listesi ve kart › Belgeler sekmesi (üst çubuktan kaldırıldı) | kodlandı, sınama bekliyor |
+| 14b | Değişiklik talebi, onay, alan hakları (14c: bildirim, belge/fotoğraf, onaysız hak) | kodlandı, sınama bekliyor |
 | 14a | Personel rolü, kendi kartı (salt okunur); 14b güncelleme talebi + onay, 14c bildirim/belge | kodlandı, sınama bekliyor |
 | 13j | Görünürlük tablo birleştirme, tek pencere (durum+birim) | kodlandı, sınama bekliyor |
 | 13k | Veri sağlığı yerinde müdahale (düzelt, yoksay, mükerrer) | kodlandı, sınama bekliyor |

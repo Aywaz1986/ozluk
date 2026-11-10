@@ -12,7 +12,7 @@ public class KimlikService
     public static OzlukException? Cevir(SqlException e) => e.Number switch
     {
         50001 or 229 or 230 or 262 or 297 => new OzlukException("yetki", e.Number >= 50000 ? e.Message : "Bu işlem için SQL yetkiniz yok."),
-        50002 => new OzlukException("dogrulama", e.Message),
+        50002 or 50003 => new OzlukException("dogrulama", e.Message),
         _ => null,
     };
 

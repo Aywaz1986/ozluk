@@ -26,6 +26,9 @@ public static class PersonelCommands
         r.Register("logYukle", async (st, a) => await new LogService(st.RequireSql).ListeAsync(Args.S(a, "bas"), Args.S(a, "bit"), Args.I(a, "son"), Args.I(a, "adet", 5000)));
         r.Register("talepYukle", async (st, a) => await new TalepService(st.RequireSql).ListeAsync(Args.I(a, "son"), Args.I(a, "adet")));
         r.Register("talepYaz", async (st, a) => await new TalepService(st.RequireSql).YazAsync(a.GetProperty("ops")));
+        r.Register("degisiklikGonder", async (st, a) => await new DegisiklikService(st.RequireSql).GonderAsync(a.GetProperty("liste")));
+        r.Register("degisiklikListe", async (st, a) => await new DegisiklikService(st.RequireSql).ListeAsync());
+        r.Register("degisiklikKarar", async (st, a) => await new DegisiklikService(st.RequireSql).KararAsync(Args.I(a, "id"), Args.S(a, "karar"), Args.S(a, "gerekce")));
         r.Register("belgeMeta", async (st, a) => await new BelgeService(st.RequireSql).MetaAsync(Args.I(a, "son"), Args.I(a, "adet")));
         r.Register("belgeVeri", async (st, a) => await new BelgeService(st.RequireSql).VeriAsync(Args.I(a, "id")));
         r.Register("belgeEkle", async (st, a) => await new BelgeService(st.RequireSql).EkleAsync(Args.I(a, "pid"),
