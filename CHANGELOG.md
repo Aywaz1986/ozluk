@@ -10,6 +10,9 @@ Biçim: dilim bazlı, en yeni üstte. Sürüm numarası `0.1.<Actions çalışma
 - C#: SonarAnalyzer.CSharp ve ölü kod kuralları (IDE0051/0052/0059) uyarı olarak açıldı (derlemeyi bozmaz); CA2100 yanlış alarmı `.editorconfig` ile önerilere indirildi. Dependabot (aylık: nuget, actions).
 - Kapsam ölçümü (coverlet) ve SQLFluff bilerek eklenmedi; bkz. docs/KOD-SAGLIGI.md "Durum".
 
+### Dilim 14a düzeltme — şema 017 hatası
+- `Cannot ALTER dbo.fn_kapsam because it is being referenced by dbo.fn_yonetici`: 017 artık fn_yonetici'yi (ve yeni işlevleri) önce kaldırır, fn_kapsam'ı değiştirir, fn_yonetici'yi yeniden kurar; betik tekrar çalıştırılabilir (IF EXISTS). SQL sınanmadı.
+
 ### Dilim 14a — Personel rolü: yalnızca kendi kartı (şema 017, SQL sınanmadı)
 - Kullanıcı adı alanı bağlanan hesapla eşleşen personel (alan adı otomatik algılanır: `ALAN\kullanici` veya `kullanici`) `personel` rolüyle girer ve yalnızca kendi kartını salt okunur görür; liste, arama ve menü yoktur.
 - Sunucu: `fn_kendi`/`fn_satir` satır filtresi, `sp_personel_eslestir`, `fn_kapsam` personeli dışlar, kullanıcı listesi ve rozet listesi personel kayıtlarını gizler. Yazma blokları aynı: personel doğrudan yazamaz.

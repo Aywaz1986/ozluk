@@ -95,5 +95,8 @@ public class KimlikTests
         Assert.Contains("GRANT EXECUTE ON dbo.sp_personel_eslestir", m);
         Assert.DoesNotContain("INSERT dbo.rol_yetki", m);         // personel rolüne yetki kodu verilmez
         Assert.Contains("@yaz = 0 AND EXISTS (SELECT 1 FROM dbo.fn_kendi", m);   // kendi satırı yalnızca okuma
+        // fn_yonetici, fn_kapsam'a şema bağlı: önce kaldırılmadan fn_kapsam ALTER edilemez (sunucu hatası 3729 benzeri)
+        Assert.True(m.IndexOf("DROP FUNCTION IF EXISTS dbo.fn_yonetici", StringComparison.Ordinal) < m.IndexOf("ALTER FUNCTION dbo.fn_kapsam", StringComparison.Ordinal));
+        Assert.True(m.IndexOf("ALTER FUNCTION dbo.fn_kapsam", StringComparison.Ordinal) < m.IndexOf("CREATE FUNCTION dbo.fn_yonetici", StringComparison.Ordinal));
     }
 }
