@@ -1,7 +1,7 @@
   // src/js/services/degisiklik.js — Dilim 14b: personel alan hakları, değişiklik talebi ve onay kutusu
   // Haklar: ayarlar.personel_alan_hak = [{alan, hak}], hak: gizli | kilitli | onayli. Belirtilmeyen: hassas alan gizli, diğerleri kilitli.
-  var PH_NOEDIT = ["sicil_no", "adi_soyadi", "bolum", "kullanici_adi", "foto", "durum"];   // hiçbir zaman değiştirilemez (kimlik/yetki alanları)
-  var PH_LABEL = { gizli: "Gizli", kilitli: "Kilitli (salt okunur)", onayli: "Onaylı düzenlenir" };
+  var PH_NOEDIT = ["sicil_no", "adi_soyadi", "bolum", "kullanici_adi", "foto", "durum", "ayrilis_tarihi", "ayrilis_nedeni"];   // hiçbir zaman değiştirilemez (kimlik/yetki alanları)
+  var PH_LABEL = { gizli: "Gizli", kilitli: "Kilitli (salt okunur)", onayli: "Onaylı düzenlenir", onaysiz: "Onaysız düzenlenir (doğrudan işlenir)" };
   var PersonelHak = class {
     constructor(ctx) {
       this.c = ctx;
@@ -49,7 +49,7 @@
         const opts = Object.entries(PH_LABEL).map(([k, l]) => `<option value="${k}" ${k === h ? "selected" : ""}>${l}</option>`).join("");
         return `<tr><td><b>${esc(f.l)}</b>${f.s ? ' <span class="tag t-amb">hassas</span>' : ""}</td><td>${kilit ? `<span class="muted">${h === "gizli" ? "Gizli" : "Kilitli (değiştirilemez)"}</span>` : `<select class="inp ph-sel" data-k="${esc(f.k)}">${opts}</select>`}</td></tr>`;
       }).join("");
-      this.host.innerHTML = `<p class="muted sm">Personel rolündeki kişinin <b>kendi kartında</b> her alan için hakkı. <b>Gizli</b>: görmez. <b>Kilitli</b>: görür, değiştiremez. <b>Onaylı düzenlenir</b>: değişikliği gönderir, onaydan sonra kayda geçer. Varsayılan: hassas alanlar gizli, diğerleri kilitli. Kimlik alanları (sicil, ad, bölüm, kullanıcı adı) hiçbir zaman değiştirilemez. Kişiyi eşleştirmek için personel kaydındaki <b>Kullanıcı adı</b> alanı kullanılır (ALAN\\kullanici ya da kullanici).</p>
+      this.host.innerHTML = `<p class="muted sm">Personel rolündeki kişinin <b>kendi kartında</b> her alan için hakkı. <b>Gizli</b>: görmez. <b>Kilitli</b>: görür, değiştiremez. <b>Onaylı düzenlenir</b>: değişikliği gönderir, onaydan sonra kayda geçer. <b>Onaysız düzenlenir</b>: hemen kayda geçer, değişiklik geçmişine ve günlüğe yazılır. Varsayılan: hassas alanlar gizli, diğerleri kilitli. Kimlik alanları (sicil, ad, bölüm, kullanıcı adı) hiçbir zaman değiştirilemez. Kişiyi eşleştirmek için personel kaydındaki <b>Kullanıcı adı</b> alanı kullanılır (ALAN\\kullanici ya da kullanici).</p>
       <div class="cf-wrap"><table class="grid-t mini cf-t"><thead><tr><th>Alan</th><th>Personel için</th></tr></thead><tbody>${rows}</tbody></table></div>
       <div class="mt-2"><button class="btn btn-primary btn-sm" type="button" data-phsave>Kaydet</button></div>`;
       this.host.querySelector("[data-phsave]").addEventListener("click", () => {
@@ -171,8 +171,9 @@
         return d.list;
       },
       gonder: async (liste) => {
-        await srv.b.call("degisiklikGonder", { liste });
+        const r = await srv.b.call("degisiklikGonder", { liste });
         await d.yukle();
+        return r;
       },
       karar: async (id, k, g) => {
         await srv.b.call("degisiklikKarar", { id, karar: k, gerekce: g || "" });

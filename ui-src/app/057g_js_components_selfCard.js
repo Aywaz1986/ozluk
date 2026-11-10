@@ -45,7 +45,7 @@
         this.root.innerHTML = '<div class="sc-box"><h2>Kartınız bulunamadı</h2><p class="muted">Hesabınız bir personel kaydıyla eşleşmedi. Lütfen İK ile iletişime geçin.</p></div>';
         return;
       }
-      const L = this.fields(), bek = this.bekleyen(), duz = L.some((x) => x.h === "onayli") && this.c.degisiklik;
+      const L = this.fields(), bek = this.bekleyen(), duz = L.some((x) => x.h === "onayli" || x.h === "onaysiz") && this.c.degisiklik;
       const retler = this.ret().map((x) => `<div class="sc-ret">${esc((FIELD_MAP[x.alan] || { l: x.alan }).l)} güncellemeniz kabul edilmedi${x.gerekce ? ": " + esc(x.gerekce) : ""}</div>`).join("");
       const satir = L.map(({ f }) => {
         const b = bek.get(f.k);
@@ -57,7 +57,7 @@
         ${duz ? '<div class="mt-2"><button class="btn btn-primary" type="button" data-self-edit>Bilgilerimi güncelle</button></div>' : '<p class="muted sm mt-2">Bilgilerinizde bir değişiklik varsa İK ile iletişime geçin.</p>'}</div>`;
     }
     form() {
-      const r = this.row(), L = this.fields().filter((x) => x.h === "onayli");
+      const r = this.row(), L = this.fields().filter((x) => x.h === "onayli" || x.h === "onaysiz");
       this.edit = true;
       const inp = (f) => {
         const v = r[f.k] ?? "";
@@ -65,8 +65,8 @@
         if (f.t === "textarea") return `<textarea class="inp" rows="2" data-k="${f.k}">${esc(v)}</textarea>`;
         return `<input class="inp" data-k="${f.k}" ${f.t === "date" ? 'type="date"' : f.t === "int" || f.t === "num" ? 'type="number"' : ""} value="${esc(v)}">`;
       };
-      this.root.innerHTML = `<div class="sc-box sc-wide"><h2>Bilgilerimi güncelle</h2><p class="muted sm">Değiştirmek istediğiniz bilgileri yazın. Değişiklikler yöneticiye iletilir ve onaylanınca kartınıza işlenir.</p>
-        ${L.map(({ f }) => `<label class="fld"><span>${esc(f.l)}</span>${inp(f)}</label>`).join("")}<p class="errtxt" data-err></p>
+      this.root.innerHTML = `<div class="sc-box sc-wide"><h2>Bilgilerimi güncelle</h2><p class="muted sm">Değiştirmek istediğiniz bilgileri yazın. <b>Onaysız</b> işaretli bilgiler hemen kartınıza işlenir; diğerleri yöneticiye iletilir ve onaylanınca işlenir.</p>
+        ${L.map(({ f, h }) => `<label class="fld"><span>${esc(f.l)}${h === "onaysiz" ? ' <small class="muted">(hemen işlenir)</small>' : ""}</span>${inp(f)}</label>`).join("")}<p class="errtxt" data-err></p>
         <div class="flex gap-2 mt-2"><button class="btn" type="button" data-self-cancel>Vazgeç</button><button class="btn btn-primary" type="button" data-self-send>Gönder</button></div></div>`;
     }
     async gonder() {
@@ -82,10 +82,12 @@
       const v = this.c.repo.validate({ ...r, ...ch }, r.id).errors;
       if (v.length) return er.textContent = v.map((x) => x.msg).join("; ");
       try {
-        await this.c.degisiklik.gonder(liste);
+        const res = await this.c.degisiklik.gonder(liste);
+        const dog = res?.dogrudan || 0, onay = liste.length - dog;
+        if (dog) await this.c.server._load(() => { });   // doğrudan işlenenler kartta görünsün
         this.edit = false;
         this.draw();
-        toast("Değişiklikleriniz yöneticiye iletildi. Onaylanınca kartınızda görünecek.");
+        toast(dog && onay ? `${dog} bilgi işlendi, ${onay} bilgi yöneticiye iletildi.` : dog ? "Bilgileriniz güncellendi." : "Değişiklikleriniz yöneticiye iletildi. Onaylanınca kartınızda görünecek.");
       } catch (e) {
         er.textContent = e.message || String(e);
       }

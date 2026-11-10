@@ -10,6 +10,11 @@ Biçim: dilim bazlı, en yeni üstte. Sürüm numarası `0.1.<Actions çalışma
 - C#: SonarAnalyzer.CSharp ve ölü kod kuralları (IDE0051/0052/0059) uyarı olarak açıldı (derlemeyi bozmaz); CA2100 yanlış alarmı `.editorconfig` ile önerilere indirildi. Dependabot (aylık: nuget, actions).
 - Kapsam ölçümü (coverlet) ve SQLFluff bilerek eklenmedi; bkz. docs/KOD-SAGLIGI.md "Durum".
 
+### Dilim 14c — Onaysız düzenleme hakkı (şema 020, SQL sınanmadı)
+- Personel alan hakkına dördüncü seçenek: **Onaysız düzenlenir**. Personel bu alanları kendi kartında değiştirince hemen kayda geçer; değişiklik geçmişine ("Personel kendi kartında (onaysız hak)"), işlem günlüğüne ve talep geçmişine (onaylandı) yazılır.
+- Güvenlik: personelin tabloya yazması satır düzeyi güvenlikle kapalıdır; tek yol `sp_degisiklik_gonder`. Yordam, kimsenin okuyamadığı `dbo.yazma_anahtar` değerini oturum bağlamına yazıp yalnız izinli alanları günceller, sonra siler. Kimlik alanları, bölüm, kullanıcı adı, fotoğraf ve ayrılış bilgisi hiçbir hakla değiştirilemez.
+- Onaylı ve onaysız alanlar aynı formda gönderilebilir; sonuç mesajı ikisini ayırır.
+
 ### Dilim 15 — Acil kapatma, filtre sırası, ayrılan dışlama (şema 019, SQL sınanmadı)
 - **Acil kapatma** (Ayarlar › Acil kapatma): `ayarlar.acil_kapat` dolunca yönetici dışındaki oturumlar en geç 20 sn'de uyarı görüp kapanır, yeni giriş engellenir (`sp_ben.kapali`). Yönetici etkilenmez, kırmızı şeritle uyarılır.
 - Ana filtre sırası: Bölüm, Unvan, Durum, Masraf yeri ("Kayıt durumu" filtresi kalktı; Unvan eklendi, kayıtlı filtre etiketinde de).
