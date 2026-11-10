@@ -298,7 +298,7 @@
           } else w.push("0");
         }
       }
-      for (const [key, col] of [["bolum", "bolum"], ["masrafYeri", "masraf_yeri"]]) {
+      for (const [key, col] of [["bolum", "bolum"], ["unvan", "unvan"], ["masrafYeri", "masraf_yeri"]]) {
         if (!f[key]) continue;
         if (f[key] === NONE_BOLUM) w.push(`(${col} IS NULL OR TRIM(${col})='')`);
         else {
@@ -688,14 +688,14 @@
     sayacAyar() {
       try {
         const v = JSON.parse(this.d.get("SELECT deger FROM ayarlar WHERE anahtar='sayac_haric'")?.deger);
-        return { ayrilan: !!v.ayrilan, bagsiz: !!v.bagsiz, org: Array.isArray(v.org) ? v.org.map(Number) : [] };
+        return { ayrilan: true, bagsiz: !!v.bagsiz, org: Array.isArray(v.org) ? v.org.map(Number) : [] };
       } catch {
-        return { ayrilan: false, bagsiz: false, org: [] };
+        return { ayrilan: true, bagsiz: false, org: [] };
       }
     }
     setSayacAyar(a) {
       this.access?.require("admin");
-      this.d.run("INSERT INTO ayarlar (anahtar,deger) VALUES ('sayac_haric',?) ON CONFLICT(anahtar) DO UPDATE SET deger=excluded.deger", [JSON.stringify({ ayrilan: !!a.ayrilan, bagsiz: !!a.bagsiz, org: (a.org || []).map(Number) })]);
+      this.d.run("INSERT INTO ayarlar (anahtar,deger) VALUES ('sayac_haric',?) ON CONFLICT(anahtar) DO UPDATE SET deger=excluded.deger", [JSON.stringify({ ayrilan: true, bagsiz: !!a.bagsiz, org: (a.org || []).map(Number) })]);
     }
     // Sayaç/analiz dışı bırakma koşulu (Ayarlar > Organizasyon ve sayaç): SQL parçası + parametreler
     _sayacWhere({ analiz = false } = {}) {

@@ -51,7 +51,7 @@
         p.push(...g.persons);
       }
       if (!parts.length) return ["0", []];
-      return [`((${parts.join(" OR ")})${g.aktif ? " AND NOT " + AYRILDI : ""})`, p];
+      return [`((${parts.join(" OR ")})${" AND NOT " + AYRILDI})`, p];
     }
     count(id) {
       const [s, p] = this.clause(id);
@@ -75,7 +75,7 @@
         if (s === "ayrilan" && left) return true;
         if (s.startsWith("grp:")) {
           const g = this.get(s.slice(4));
-          if (!g || g.aktif && left) continue;
+          if (!g || left) continue;   // ayrılanlar hiçbir durum grubuna girmez
           if (rec?.org_id != null && g.units.includes(+rec.org_id) || rec?.id != null && g.persons.includes(+rec.id)) return true;
         }
       }
@@ -145,7 +145,7 @@
         const units = org.size > 0 ? org.flat().map((x) => `<label class="opt" style="padding-left:${x.depth * 18}px"><input type="checkbox" data-unit="${x.node.id}" ${g.units.includes(x.node.id) ? "checked" : ""}> ${esc(x.node.ad)}</label>`).join("") : '<p class="muted sm">Organizasyon şeması tanımlı değil (Ayarlar › Organizasyon ve sayaç).</p>';
         const chosen = g.persons.length ? this.c.database.all(`SELECT id,sicil_no,adi_soyadi FROM personeller WHERE id IN (${g.persons.map(() => "?").join(",")}) ORDER BY adi_soyadi`, g.persons) : [];
         right = `<div class="setrow"><b>Grup adı</b><input id="sgAd" class="inp ft-form" style="width:240px" maxlength="40" value="${esc(g.ad)}" placeholder="Örn. HASC"></div>
-        <label class="opt"><input type="checkbox" id="sgAktif" ${g.aktif ? "checked" : ""}> Yalnızca aktif (ayrılmamış) personeli göster</label>
+        <p class="muted sm">Ayrılan personel hiçbir durum grubuna dahil edilmez.</p>
         <label class="opt"><input type="checkbox" id="sgKart" ${g.kart ? "checked" : ""}> Genel analiz sayfasında “Aktif” kartının yanında kart olarak göster</label>
         <h5 class="sec mt-3">Organizasyon birimleri <span class="muted sm">(yalnızca işaretlediğiniz birim eklenir; alt dalları için ayrıca işaretleyin)</span></h5><div class="syorg">${units}</div>
         <h5 class="sec mt-3">Tek tek personel</h5>
@@ -201,8 +201,7 @@
     onChange(e) {
       const t = e.target, g = this.cur();
       if (!g) return;
-      if (t.id === "sgAktif") g.aktif = t.checked;
-      else if (t.id === "sgKart") g.kart = t.checked;
+      if (t.id === "sgKart") g.kart = t.checked;
       else if (t.dataset.unit) {
         const id = +t.dataset.unit;
         g.units = t.checked ? [...new Set([...g.units, id])] : g.units.filter((x) => x !== id);

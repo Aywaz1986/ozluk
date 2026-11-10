@@ -14,7 +14,7 @@ Her yeni komut bu tabloya eklenir (dilim bitiş şartı).
 | `initSchema`, `dropSchema`, `addPerson`, `listPeople`, `updateBolum`, `blobTest` | — | kanıt çalışması komutları (demo tabloları) | db_owner | 0 |
 | `semaDurum` | — | harmanlama, uygulanan/bekleyen betikler | db_owner | 2 |
 | `semaUygula` | zorla | uygulanan betik adları | db_owner | 2 |
-| `ben` | — | hesap, ad, rol, kapsam_org_id, aktif, kayitli | bağlanabilen kişi | 3 |
+| `ben` | — | hesap, ad, rol, kapsam_org_id, aktif, kayitli, kapali, kapali_mesaj | bağlanabilen kişi | 3 |
 | `surumKontrol` | — | durum (tamam/semaYok/semaEski/semaYeni/uygulamaEski), mesaj, engelle, uygulama | bağlanabilen kişi | 3 |
 | `gorunenPersonel` | — | sayi (satır düzeyi güvenlikle süzülmüş) | bağlanabilen kişi | 3 |
 | `logYukle` | bas, bit (yyyy-AA-gg), son, adet | satirlar, son, bitti | etkin `log` yetkisi; kapsam süzgeci | 9b |

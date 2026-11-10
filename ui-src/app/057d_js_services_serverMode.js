@@ -697,8 +697,8 @@ body.srv #banner,body.srv #b_connect,body.srv #b_backups,body.srv #pill,body.srv
       document.getElementById("srvOv")?.remove();
       const yok = !saved?.Server;
       document.body.insertAdjacentHTML("beforeend", `<div id="srvOv"><div class="box">
-<h2>${yok ? "Bağlantı ayarı yapılmamış" : this._yetkisiz ? "Erişim yetkiniz yok" : "Sunucuya bağlanılamadı"}</h2>
-<p>${yok ? "Bu bilgisayar için sunucu bağlantısı tanımlı değil. Lütfen yöneticinize başvurun." : "Bağlantı kurulamadı. Ağ bağlantınızı kontrol edip yeniden deneyin; sorun sürerse yöneticinize başvurun."}</p>
+<h2>${yok ? "Bağlantı ayarı yapılmamış" : this._kapali ? "Uygulama kullanıma kapalı" : this._yetkisiz ? "Erişim yetkiniz yok" : "Sunucuya bağlanılamadı"}</h2>
+<p>${yok ? "Bu bilgisayar için sunucu bağlantısı tanımlı değil. Lütfen yöneticinize başvurun." : this._kapali ? "Çalışmanızı kaydedip bu pencereyi kapatın. Uygulama yeniden açıldığında bu ekran kalkar; sorun sürerse yöneticinize başvurun." : "Bağlantı kurulamadı. Ağ bağlantınızı kontrol edip yeniden deneyin; sorun sürerse yöneticinize başvurun."}</p>
 ${mesaj && !yok ? `<div class="err" id="srvE">${esc(mesaj)}</div>` : ""}
 ${yok ? "" : '<button id="srvRe">Yeniden dene</button>'}
 <p style="margin-top:14px;font-size:11px"><a href="#" id="srvAdm" style="color:#94a3b8">Yönetici: bağlantı ayarları</a></p></div></div>`);
@@ -725,6 +725,12 @@ ${yok ? "" : '<button id="srvRe">Yeniden dene</button>'}
         const sk = await this.b.call("surumKontrol").catch(() => null);
         throw new Error(sk?.engelle ? sk.mesaj : e.message || String(e));
       }
+      if (me.kapali) {
+        await this.b.call("baglantiKapat").catch(() => { });
+        this._kapali = me.kapali_mesaj || "Uygulama geçici olarak kullanıma kapatıldı.";
+        throw new Error(this._kapali);
+      }
+      this._kapali = null;
       if (!me.kayitli || !me.aktif) {
         await this.b.call("baglantiKapat").catch(() => { });
         this._yetkisiz = true;
@@ -953,13 +959,33 @@ ${yok ? "" : '<button id="srvRe">Yeniden dene</button>'}
         !document.querySelector(".modal-wrap") && !document.getElementById("srvOv") &&
         !/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName || "");
     }
+    // Acil kapatma (ayarlar.acil_kapat dolu): yönetici dışındakilerin oturumu kapanır, ekrana uyarı çıkar.
+    _acilKontrol(ayL) {
+      const k = (ayL || []).find((x) => x[0] === "acil_kapat" && String(x[1] ?? "").trim());
+      document.getElementById("srvAcil")?.remove();
+      if (!k) return false;
+      const msg = String(k[1]);
+      if (this.me?.rol === "yonetici") {
+        document.body.insertAdjacentHTML("afterbegin", `<div id="srvAcil" style="background:#b91c1c;color:#fff;padding:6px 12px;font-size:13px;text-align:center;position:relative;z-index:9999">Uygulama diğer kullanıcılara KAPALI: ${esc(msg)} (Ayarlar › Acil kapatma’dan kaldırabilirsiniz)</div>`);
+        return false;
+      }
+      clearInterval(this.timer);
+      this._kapali = msg;
+      this.b.call("baglantiKapat").catch(() => { });
+      document.getElementById("srvOv")?.remove();
+      document.querySelectorAll(".modal-wrap").forEach((m) => m.remove());
+      this._bilgiEkrani(msg, { Server: "x" });
+      return true;
+    }
     _poll() {
       clearInterval(this.timer);
       this.timer = setInterval(async () => {
         if (this.oto || this.sending || this.asending) return;
         try {
           const f = await this.b.call("personelSurum");
-          const ay = JSON.stringify(await this.b.call("ayarYukle"));
+          const ayL = await this.b.call("ayarYukle");
+          const ay = JSON.stringify(ayL);
+          if (this._acilKontrol(ayL)) return;
           if (this._hata === "Bağlanamadı") { this._hata = null; this._status(); }
           if (!this.fp) return;
           if (this.ayIz === void 0) this.ayIz = ay;

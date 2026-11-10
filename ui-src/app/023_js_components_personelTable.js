@@ -63,11 +63,10 @@
       const tree = org.size > 0;
       const opt = (list, cur, all) => `<option value="">${all}</option>${list.map((v) => `<option value="${esc(v)}" ${cur === v ? "selected" : ""}>${esc(v)}</option>`).join("")}`;
       this.root.querySelector("#tbar").innerHTML = `
+      ${tree ? '<div class="fl2 ft-form">Bölüm<div id="orgFilter"></div></div>' : `<label class="fl2 ft-form">Bölüm <select class="sel ft-form" data-f="bolum">${opt([...repo.distinct("bolum"), NONE_BOLUM], f.bolum, "Tümü")}</select></label>`}
+      ${FIELD_MAP.unvan ? `<label class="fl2 ft-form">Unvan <select class="sel ft-form" data-f="unvan">${opt([...repo.distinct("unvan"), NONE_BOLUM], f.unvan, "Tümü")}</select></label>` : ""}
       <label class="fl2 ft-form">Durum <select class="sel ft-form" data-f="durum">
         ${[["hepsi", "Tümü"], ["aktif", "Aktif"], ["ayrilan", "Ayrılan"], ...this.c.sgroups.list().map((g) => ["grp:" + g.id, g.ad])].map(([v, l]) => `<option value="${esc(v)}" ${(f.durum || "hepsi") === v ? "selected" : ""}>${esc(l)}</option>`).join("")}</select></label>
-      <label class="fl2 ft-form">Kayıt durumu <select class="sel ft-form" data-f="kayit">
-        ${[["", "Tümü"], ["tamam", "Tamamlanmış"], ["bekliyor", "Bilgi bekleniyor"]].map(([v, l]) => `<option value="${v}" ${(f.kayit || "") === v ? "selected" : ""}>${l}</option>`).join("")}</select></label>
-      ${tree ? '<div class="fl2 ft-form">Bölüm<div id="orgFilter"></div></div>' : `<label class="fl2 ft-form">Bölüm <select class="sel ft-form" data-f="bolum">${opt([...repo.distinct("bolum"), NONE_BOLUM], f.bolum, "Tümü")}</select></label>`}
       ${FIELD_MAP.masraf_yeri ? `<label class="fl2 ft-form">Masraf yeri <select class="sel ft-form" data-f="masrafYeri">${opt([...repo.distinct("masraf_yeri"), NONE_BOLUM], f.masrafYeri, "Tümü")}</select></label>` : ""}
       <div class="grow"></div>
       <button class="btn" data-act="savedf" type="button">Kayıtlı filtreler${this.saved.list().length ? ` (${this.saved.list().length})` : ""}</button>

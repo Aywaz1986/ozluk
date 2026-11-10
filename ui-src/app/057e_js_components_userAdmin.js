@@ -204,3 +204,27 @@
       catch (e) { toast("Kaydedilemedi: " + (e.message || e), "err"); }
     };
   };
+
+  // Acil kapatma: ayarlar.acil_kapat dolu iken yönetici dışındaki herkes en geç 20 sn içinde oturumdan atılır ve yeni giriş yapamaz.
+  ServerMode.prototype._acilEkrani = async function () {
+    let ay;
+    try { ay = await this.b.call("ayarYukle"); } catch (e) { return toast("Okunamadı: " + (e.message || e), "err"); }
+    const mevcut = String((ay.find((x) => x[0] === "acil_kapat") || [])[1] ?? "").trim();
+    const fo = document.createElement("div");
+    fo.className = "flex gap-2 justify-end w-full";
+    fo.innerHTML = '<button class="btn" data-x type="button">Kapat</button>' + (mevcut ? '<button class="btn" data-ac type="button">Kapatmayı kaldır</button>' : '<button class="btn btn-primary" data-kp type="button">Uygulamayı şimdi kapat</button>');
+    const m = openModal({ title: "Acil kapatma", width: 560, footer: fo, content: `
+      <p class="muted sm">Durum: <b>${mevcut ? "KAPALI (yönetici dışında kimse giremez)" : "Açık"}</b></p>
+      <p class="muted sm">Kapatınca açık oturumlar en geç 20 saniye içinde aşağıdaki uyarıyı görüp kapanır; yeni girişler engellenir. Yönetici rolü etkilenmez.</p>
+      <label class="fl">Kullanıcılara gösterilecek mesaj</label>
+      <textarea id="acM" class="inp" style="width:100%;height:70px" maxlength="300">${esc(mevcut || "Bakım nedeniyle uygulama geçici olarak kapatıldı. Lütfen çalışmanızı bırakın.")}</textarea>` });
+    const yaz = async (v, ok) => {
+      try { await this.b.call("ayarYaz", { anahtar: "acil_kapat", deger: v, kisisel: false }); toast(ok, "ok"); m.close(); }
+      catch (e) { toast("Kaydedilemedi: " + (e.message || e), "err"); }
+    };
+    fo.querySelector("[data-x]").onclick = () => m.close();
+    const kp = fo.querySelector("[data-kp]");
+    if (kp) kp.onclick = () => { const v = m.body.querySelector("#acM").value.trim(); if (!v) return toast("Mesaj boş olamaz", "warn"); yaz(v, "Uygulama kapatıldı"); };
+    const ac = fo.querySelector("[data-ac]");
+    if (ac) ac.onclick = () => yaz(null, "Kapatma kaldırıldı");
+  };

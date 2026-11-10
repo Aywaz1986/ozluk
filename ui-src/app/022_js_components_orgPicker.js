@@ -30,7 +30,7 @@
     counts() {
       if (!this.o.counts) return null;
       const d = this.c.store.get("filters")?.durum || "hepsi", m = this.c.org.counts(), out = /* @__PURE__ */ new Map();
-      for (const [id, c] of m) out.set(id, d === "aktif" ? c.aktifTotal : d === "ayrilan" ? c.total - c.aktifTotal : c.total);
+      for (const [id, c] of m) out.set(id, d === "ayrilan" ? c.total - c.aktifTotal : c.aktifTotal);
       return out;
     }
     rowsHtml() {
