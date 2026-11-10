@@ -4,6 +4,11 @@ Biçim: dilim bazlı, en yeni üstte. Sürüm numarası `0.1.<Actions çalışma
 
 ## [Yayınlanmadı]
 - `docs/YETKI.md`: rol ve kapsam belgesi eklendi.
+### Dilim 14a — Personel rolü: yalnızca kendi kartı (şema 017, SQL sınanmadı)
+- Kullanıcı adı alanı bağlanan hesapla eşleşen personel (alan adı otomatik algılanır: `ALAN\kullanici` veya `kullanici`) `personel` rolüyle girer ve yalnızca kendi kartını salt okunur görür; liste, arama ve menü yoktur.
+- Sunucu: `fn_kendi`/`fn_satir` satır filtresi, `sp_personel_eslestir`, `fn_kapsam` personeli dışlar, kullanıcı listesi ve rozet listesi personel kayıtlarını gizler. Yazma blokları aynı: personel doğrudan yazamaz.
+- Güncelleme talebi ve yönetici onayı Dilim 14b'de.
+
 ### Dilim 13j — Görünürlük tek düzen (yeni SQL yok)
 - Özel alanlar sekmesindeki "Kişi kartı sekmeleri: görünürlük" tablosu standart alan tablosunun düzenine geçti (Sekme / Durum / Birim / Görünürlük düğmesi); özel alan satırları buradan kaldırıldı (zaten üstteki tabloda düğmeleri var).
 - Özel alan, standart alan ve kart sekmesi için "Görünürlük" düğmesi aynı pencereyi açar: durum + birim. Alan satırlarında birim etiketi de görünür.

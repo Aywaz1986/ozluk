@@ -3,8 +3,14 @@
 Asıl denetim sunucudadır (satır düzeyi güvenlik + yordamlar). Arayüz yalnızca düğmeleri gizler/gösterir.
 Kaynak: `Sql/002_guvenlik.sql`, `Sql/004..008`, `ui-src/app/057d_js_services_serverMode.js` (`SRV_PERMS`), `Security/Yetki.cs`.
 
-## Roller (3 adet)
+## Roller (3 adet + personel)
 Veritabanında `yonetici`, `ik`, `goruntuleyici` (`dbo.kullanicilar.rol`, CHECK ile sabit). Ekranda `ik` = **Düzenleyici**.
+
+### Personel rolü (Dilim 14a, şema 017; SQL sınanmadı)
+- Yönetici tanımlamaz: personelin `kullanici_adi` alanı (`ALAN\kullanici` ya da yalnızca `kullanici`; alan adı yazılıysa hesabın alan adıyla da eşleşmeli) bağlanan Windows hesabıyla eşleşirse, bağlanırken `sp_personel_eslestir` `dbo.kullanicilar`'a `rol='personel'` kaydı açar. Yöneticinin tanımladığı hesaplara dokunmaz.
+- Eşleşen kişi **tam bir tane** olmalı; mükerrer kullanıcı adında kayıt açılmaz (varsa pasifleştirilir). Veri sağlığındaki "kullanıcı adı mükerrer" kontrolü canlıdan önce temiz olmalı.
+- Yalnızca kendi satırını okur (`fn_kendi` + `fn_satir`); kapsam ve hiçbir yetki kodu yoktur (`fn_kapsam` personeli dışlar). Yazma/silme blokları değişmez: personel doğrudan yazamaz. Güncelleme talebi ve onay Dilim 14b.
+- Arayüz: yalnızca kendi kartı (liste, arama, menü yok), salt okunur; kullanıcı yönetimi listesinde görünmez.
 
 ## Kapsam
 `dbo.kullanicilar.kapsam_org_id`, kişi başına, rolden bağımsız.

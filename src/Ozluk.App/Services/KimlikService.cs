@@ -25,11 +25,36 @@ public class KimlikService
     public Task<Dictionary<string, object?>> BenAsync() => Sarmala(async () =>
     {
         await using var cn = await _sql.OpenAsync();
+        var ben = await BenOkuAsync(cn);
+        // Dilim 14a: kayıtsız hesap ya da personel rolü: kullanıcı adı eşleşmesini sunucuda yenile (yöneticinin tanımladığı hesaplara dokunmaz)
+        if (EslestirGerekir(ben))
+        {
+            try
+            {
+                await using var es = new SqlCommand("dbo.sp_personel_eslestir", cn) { CommandType = System.Data.CommandType.StoredProcedure };
+                await es.ExecuteNonQueryAsync();
+                ben = await BenOkuAsync(cn);
+            }
+            catch (SqlException e) when (e.Number == 2812) { /* şema 017'den eski: eşleştirme yok */ }
+        }
+        return ben;
+    });
+
+    private static async Task<Dictionary<string, object?>> BenOkuAsync(SqlConnection cn)
+    {
         await using var cmd = new SqlCommand("dbo.sp_ben", cn) { CommandType = System.Data.CommandType.StoredProcedure };
         await using var r = await cmd.ExecuteReaderAsync();
         await r.ReadAsync();
         return Satir(r);
-    });
+    }
+
+    /// <summary>Kayıtlı değilse ya da rolü "personel" ise eşleştirme yordamı çağrılır.</summary>
+    public static bool EslestirGerekir(IReadOnlyDictionary<string, object?> ben)
+    {
+        var kayitli = ben.TryGetValue("kayitli", out var k) && k is true;
+        var rol = ben.TryGetValue("rol", out var r) ? r as string : null;
+        return !kayitli || rol == "personel";
+    }
 
     public record SurumBilgi(string? Asgari, int? Sema);
 
