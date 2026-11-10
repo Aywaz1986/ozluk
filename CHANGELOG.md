@@ -10,6 +10,10 @@ Biçim: dilim bazlı, en yeni üstte. Sürüm numarası `0.1.<Actions çalışma
 - C#: SonarAnalyzer.CSharp ve ölü kod kuralları (IDE0051/0052/0059) uyarı olarak açıldı (derlemeyi bozmaz); CA2100 yanlış alarmı `.editorconfig` ile önerilere indirildi. Dependabot (aylık: nuget, actions).
 - Kapsam ölçümü (coverlet) ve SQLFluff bilerek eklenmedi; bkz. docs/KOD-SAGLIGI.md "Durum".
 
+### Dilim 16 — Belge adı standartlaştırma, fotoğraf kalitesi (şema 022, SQL sınanmadı)
+- Ayarlar › Belge kontrol listesi › "Mevcut belge adlarını standart ada çevir…": önce değişecek adlar örnekle listelenir, onaylanınca "NN - Ad Soyad - Tür" biçimine çevrilir (kişi içinde çakışırsa " (2)"). Yalnızca ad değişir; kişinin değişiklik geçmişine yazılır.
+- Fotoğraf kırpma çıktısı 300×400'den 900×1200'e, JPEG kalitesi %92'ye çıkarıldı (yeni yüklenen fotoğraflar küçülmez). Eski fotoğraflar yeniden yüklenince yeni kalitede olur.
+
 ### Dilim 14d — Personel fotoğraf / belge talebi (şema 021, SQL sınanmadı)
 - Ayarlar › Personel hakları › "Dosya yükleme": personelin yükleyebileceği fotoğraf ve belge türleri işaretlenir (`ayarlar.personel_belge_hak`).
 - Personel kartında "Fotoğraf ve belgeler": dosya seçer, onay bekler; durum (bekliyor / onaylandı / kabul edilmedi + gerekçe) görünür.

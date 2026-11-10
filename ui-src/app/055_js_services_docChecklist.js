@@ -117,7 +117,8 @@
       const n = this.list.length, rows = this.list.map((t, i) => `<div class="setrow" style="${t.aktif ? "" : "opacity:.55"}"><div style="flex:1"><input class="inp ft-form" type="number" min="1" max="99" data-bn="${i}" value="${t.no}" style="width:64px" title="Belge numarası (dosya adı ve toplu yükleme eşleştirmesi)"> <b>${esc(t.ad)}</b>${t.aktif ? "" : ' <span class="tag">pasif</span>'}<div><input class="inp ft-form" data-bx="${i}" maxlength="120" style="width:100%;max-width:420px" placeholder="Açıklama (isteğe bağlı)" value="${esc(t.aciklama || "")}"></div></div><div class="flex gap-2 items-center" style="flex-wrap:wrap"><button class="btn btn-sm" type="button" data-bu="${i}" ${i === 0 ? "disabled" : ""} title="Yukarı">↑</button><button class="btn btn-sm" type="button" data-bw="${i}" ${i === n - 1 ? "disabled" : ""} title="Aşağı">↓</button><label class="opt"><input type="checkbox" data-bz="${i}" ${t.zorunlu ? "checked" : ""}> Zorunlu</label><label class="opt"><input type="checkbox" data-bs="${i}" ${t.sureli ? "checked" : ""}> Süreli</label><label class="opt"><input type="checkbox" data-bk="${i}" ${t.aktif ? "checked" : ""}> Aktif</label><button class="btn btn-sm" type="button" data-br="${i}">Yeniden adlandır</button><button class="btn btn-sm" type="button" data-bd="${i}">Sil</button></div></div>`).join("");
       this.host.innerHTML = `<section><h4 class="sec ft-baslik">Belge kontrol listesi</h4><p class="muted sm">Belge ekleme listesinde görünen türleri buradan yönetin (“Diğer” her zaman vardır). Sıra ↑↓ ile değişir. <b>Zorunlu</b> işaretli türler kapsamdaki (Ayarlar › Görünürlük › Belgeler) personel için beklenir; <b>Süreli</b> türlerde belgeye geçerlilik tarihi girilir; <b>Pasif</b> tür yeni belge eklerken görünmez ama eski belgeler durur. Kontrol: kartın Belgeler sekmesinde onay listesi görünür, eksik olanlar Veri sağlığı ekranında listelenir. Bir türü silmek, o türle yüklenmiş belgeleri silmez.</p><p><button class="btn btn-primary" type="button" data-bb="toplu">Toplu belge yükleme / indirme…</button></p>
       ${rows || '<p class="muted">Henüz tür yok.</p>'}
-      <div class="flex gap-2 mt-2"><input id="bzAd" class="inp ft-form" maxlength="40" style="width:240px" placeholder="Yeni belge türü (örn. Adli sicil kaydı)"><button class="btn btn-primary" type="button" data-ba="1">Ekle</button></div></section>`;
+      <div class="flex gap-2 mt-2"><input id="bzAd" class="inp ft-form" maxlength="40" style="width:240px" placeholder="Yeni belge türü (örn. Adli sicil kaydı)"><button class="btn btn-primary" type="button" data-ba="1">Ekle</button></div>
+      <div class="mt-3"><h4 class="sec ft-baslik">Mevcut belge adları</h4><p class="muted sm">Daha önce yüklenen belgelerin dosya adlarını “NN - Ad Soyad - Tür” biçimine çevirir. Yalnızca ad değişir; içerik ve sürümler aynı kalır. Önce değişecekler listelenir, onaylamadan yazılmaz.</p><button class="btn" type="button" data-bstd="1">Mevcut belge adlarını standart ada çevir…</button></div></section>`;
     }
     commit(next) {
       try {
@@ -130,6 +131,7 @@
     }
     onClick(e) {
       if (e.target.closest("[data-bb]")) return this.c.bus.emit("ui:belgeler", { tab: "up" });
+      if (e.target.closest("[data-bstd]")) return void this.standartlastir().catch((er) => toast(er.message || String(er), "err"));
       const b = e.target.closest("[data-bd],[data-ba],[data-br],[data-bu],[data-bw]");
       if (!b) return;
       if (b.dataset.bu != null || b.dataset.bw != null) {
@@ -160,6 +162,41 @@
         if (!v) return toast("Tür adı yazın", "warn");
         this.commit([...this.list, { no: Math.max(0, ...this.list.map((x) => x.no)) + 1, ad: v, aciklama: "", zorunlu: false, sureli: false, aktif: true }]);
       }
+    }
+    // Mevcut belgelerin adı standart ada çevrilir (kişi içinde çakışma olursa " (2)" eklenir)
+    async standartlastir() {
+      this.c.access.require("edit");
+      const d = this.c.database, plan = [], used = /* @__PURE__ */ new Map();
+      for (const r of d.all("SELECT id,personel_id,tur,dosya_adi FROM belgeler ORDER BY personel_id,id")) {
+        const rec = this.c.repo.get(r.personel_id);
+        if (!rec) continue;
+        const tam = this.c.docs.stdName(rec, r.tur, r.dosya_adi, null), nokta = tam.search(/\.[A-Za-z0-9]{1,5}$/), stem = nokta < 0 ? tam : tam.slice(0, nokta), ext = nokta < 0 ? "" : tam.slice(nokta);
+        const set = used.get(r.personel_id) || used.set(r.personel_id, /* @__PURE__ */ new Set()).get(r.personel_id);
+        let ad = tam, k = 2;
+        while (set.has(ad.toLowerCase())) ad = `${stem} (${k++})${ext}`;
+        set.add(ad.toLowerCase());
+        if (ad !== r.dosya_adi) plan.push({ id: r.id, eski: r.dosya_adi, ad });
+      }
+      if (!plan.length) return toast("Tüm belge adları zaten standart", "ok");
+      const ornek = plan.slice(0, 8).map((x) => `<li class="sm"><span class="muted">${esc(x.eski || "")}</span> → <b>${esc(x.ad)}</b></li>`).join("");
+      const r = await confirmDialog({
+        title: "Belge adları standartlaştırılsın mı?",
+        message: `<p><b>${plan.length}</b> belgenin dosya adı değişecek (örnekler):</p><ul>${ornek}</ul>${plan.length > 8 ? `<p class="muted sm">… ve ${plan.length - 8} belge daha.</p>` : ""}<p class="muted sm">İçerik değişmez; her değişiklik kişinin değişiklik geçmişine yazılır.</p>`,
+        buttons: [{ id: "x", label: "Vazgeç" }, { id: "ok", label: "Adları değiştir", kind: "primary" }]
+      });
+      if (r !== "ok") return;
+      let n = 0;
+      for (let i = 0; i < plan.length; i += 500) {
+        const part = plan.slice(i, i + 500);
+        if (this.c.server) await this.c.server.b.call("belgeAdlandir", { ops: part.map((x) => ({ id: x.id, ad: x.ad })) });
+        d.tx(() => {
+          for (const x of part) d.run("UPDATE belgeler SET dosya_adi=? WHERE id=?", [x.ad, x.id]);
+        });
+        n += part.length;
+      }
+      this.c.audit.log("Belge", `${n} belgenin dosya adı standartlaştırıldı`);
+      this.c.bus.emit("db:changed", { lazy: true });
+      toast(`${n} belgenin adı güncellendi`, "ok");
     }
     onChange(e) {
       const t = e.target, k = ["bz", "bs", "bk", "bx", "bn"].find((x) => t.dataset[x] != null);

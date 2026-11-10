@@ -169,6 +169,23 @@ public class BelgeService
         catch (SqlException e) when (YazmaService.SqlHata(e) is { } oe) { throw oe; }
     }
 
+    public const int EnCokAdlandir = 500;
+
+    /// <summary>Dilim 16: [{id, ad}] — mevcut belgelerin dosya adını toplu değiştirir (yalnızca ad).</summary>
+    public async Task<object> AdlandirAsync(JsonElement ops)
+    {
+        if (ops.ValueKind != JsonValueKind.Array || ops.GetArrayLength() == 0) throw new OzlukException("dogrulama", "Değişiklik yok.");
+        if (ops.GetArrayLength() > EnCokAdlandir) throw new OzlukException("dogrulama", $"Tek seferde en çok {EnCokAdlandir} belge.");
+        try
+        {
+            await using var cn = await _sql.OpenAsync();
+            await using var c = new SqlCommand("dbo.sp_belge_adlandir", cn) { CommandType = System.Data.CommandType.StoredProcedure, CommandTimeout = 120 };
+            c.Parameters.AddWithValue("@ops", ops.GetRawText());
+            return new { degisen = Convert.ToInt32(await c.ExecuteScalarAsync()) };
+        }
+        catch (SqlException e) when (YazmaService.SqlHata(e) is { } oe) { throw oe; }
+    }
+
     public async Task TurDegistirAsync(string eski, string yeni)
     {
         try

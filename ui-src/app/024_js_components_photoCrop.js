@@ -10,8 +10,8 @@
   }
   var W = 270;
   var H = 360;
-  var OUT_W = 300;
-  var OUT_H = 400;
+  var OUT_W = 900;
+  var OUT_H = 1200;
   async function cropPhoto(file) {
     const url = URL.createObjectURL(file);
     let img;
@@ -96,7 +96,7 @@
         o.fillStyle = "#fff";
         o.fillRect(0, 0, OUT_W, OUT_H);
         o.drawImage(img, ox * k, oy * k, img.width * base * z * k, img.height * base * z * k);
-        const blob = await new Promise((r) => out.toBlob(r, "image/jpeg", 0.88));
+        const blob = await new Promise((r) => out.toBlob(r, "image/jpeg", 0.92));
         done(new Uint8Array(await blob.arrayBuffer()));
       };
       draw();
