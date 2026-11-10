@@ -65,3 +65,25 @@ public class OnaysizHakTests
         Assert.Contains("Onaysız hak: doğrudan işlendi", m);
     }
 }
+
+public class DosyaTalebiTests
+{
+    [Theory]
+    [InlineData("foto", true)]
+    [InlineData("belge:Diploma", true)]
+    [InlineData("belge:", false)]
+    [InlineData("gsm_no", false)]
+    [InlineData(null, false)]
+    public void DosyaAlanGecerli(string? alan, bool beklenen) => Assert.Equal(beklenen, DegisiklikService.DosyaAlanGecerli(alan));
+
+    [Fact]
+    public void Betik21_HakVeBoyutSunucudaDenetlenir_KararDosyayiSiler()
+    {
+        var m = Migrator.Scripts().Single(x => x.Surum == 21).Metin;
+        Assert.Contains("personel_belge_hak", m);
+        Assert.Contains("6 * 1024 * 1024", m);
+        Assert.Contains("DELETE dbo.talep_dosyalari WHERE talep_id = @id", m);
+        Assert.Contains("GRANT EXECUTE ON dbo.sp_dosya_talep_gonder", m);
+        Assert.DoesNotContain("GRANT SELECT", m);   // dosya tablosuna doğrudan izin yok
+    }
+}

@@ -6,6 +6,9 @@ Kaynak: `Sql/002_guvenlik.sql`, `Sql/004..008`, `ui-src/app/057d_js_services_ser
 ## Roller (3 adet + personel)
 Veritabanında `yonetici`, `ik`, `goruntuleyici` (`dbo.kullanicilar.rol`, CHECK ile sabit). Ekranda `ik` = **Düzenleyici**.
 
+### Dosya talebi (Dilim 14d)
+- Personel yalnızca `personel_belge_hak`te izin verilen fotoğraf/belge türünü yükleyebilir (`sp_dosya_talep_gonder`, sunucuda denetlenir). Onay: yetki `onay` + kişi kapsamı; dosya yalnızca talebi açan kişi ve onay yetkilisi tarafından okunabilir (`sp_dosya_talep_veri`).
+
 ### Onaysız düzenleme (Dilim 14c)
 - Alan hakkı `onaysiz`: `sp_degisiklik_gonder` alanı doğrudan yazar (anahtar + `fn_yaz` blok koşulu, şema 020). Günlük: `personel_degisiklik` (kullanıcı = personel hesabı), `degisiklik_talepleri` (onaylandı, karar veren = kendisi).
 - Yasaklı alanlar (hiçbir hakla): id, sicil_no, adi_soyadi, org_id, kullanici_adi, rv, foto, ayrilis_tarihi, ayrilis_nedeni.

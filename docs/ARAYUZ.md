@@ -33,6 +33,8 @@ Her yeni komut bu tabloya eklenir (dilim bitiş şartı).
 | `personelSurum` | — | sayi, enYuksekRv, orgSayi, orgHash, alanHash, belgeSayi, belgeHash (yenileme denetimi; belge değişimi dahil) | bağlanabilen kişi | 4 |
 | `personelFoto` | id | foto (base64 veya null) | grup üyesi (RLS) | 4 (arayüze Dilim 7'de bağlanır) |
 | `personelEkle` | alanlar {kolon:{v,l}}, foto (base64, ops.) | id, rv | yonetici / ik (RLS) | 5 |
+| `dosyaTalepGonder` | alan (`foto` / `belge:<tür>`), ad, mime, veri (base64) | {id} | yalnızca personel rolü; hak `personel_belge_hak`; en çok 6 MB (foto 2 MB) | 14d |
+| `dosyaTalepVeri` | id | {ad, mime, veri} | talebi açan personel ya da onay yetkilisi | 14d |
 | `degisiklikGonder` | liste [{alan, deger, eski}] | {gonderilen} | yalnızca personel rolü; yalnızca hakkı "onaylı" alanlar | 14b |
 | `degisiklikListe` | — | {satirlar: [id, personel_id, alan, eski, yeni, durum, talep_eden, tarih, karar_veren, karar_tarih, gerekce]} | personel: kendi; onay yetkilisi: kapsamındakiler | 14b |
 | `degisiklikKarar` | id, karar ("onaylandi"\|"reddedildi"), gerekce | {tamam} | yetki `onay` + yazma kapsamı; kendi talebini yalnız yönetici | 14b |

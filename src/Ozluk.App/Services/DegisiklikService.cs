@@ -48,6 +48,45 @@ public class DegisiklikService
         catch (SqlException e) when (YazmaService.SqlHata(e) is { } oe) { throw oe; }
     }
 
+    public static bool DosyaAlanGecerli(string? a) => a == "foto" || (a is not null && a.StartsWith("belge:", StringComparison.Ordinal) && a.Length > 6 && a.Length <= 60);
+
+    /// <summary>Dilim 14d: fotoğraf / belge yükleme talebi (alan: "foto" ya da "belge:&lt;tür&gt;"). Hak ve boyut sunucuda yeniden denetlenir.</summary>
+    public async Task<object> DosyaGonderAsync(string alan, string dosyaAdi, string mime, string veriB64)
+    {
+        if (!DosyaAlanGecerli(alan)) throw new OzlukException("dogrulama", "Geçersiz alan.");
+        if (!BelgeService.GecerliMime(mime)) throw new OzlukException("dogrulama", "Yalnızca PDF, JPG, PNG veya WEBP yüklenebilir.");
+        if (string.IsNullOrEmpty(veriB64)) throw new OzlukException("dogrulama", "Dosya boş.");
+        if (BelgeService.CokBuyuk(veriB64)) throw new OzlukException("dogrulama", "Dosya en çok 6 MB olabilir.");
+        byte[] veri;
+        try { veri = Convert.FromBase64String(veriB64); }
+        catch (FormatException) { throw new OzlukException("dogrulama", "Dosya verisi bozuk."); }
+        try
+        {
+            await using var cn = await _sql.OpenAsync();
+            await using var c = new SqlCommand("dbo.sp_dosya_talep_gonder", cn) { CommandType = System.Data.CommandType.StoredProcedure, CommandTimeout = 120 };
+            c.Parameters.AddWithValue("@alan", alan);
+            c.Parameters.AddWithValue("@dosya_adi", (dosyaAdi ?? "").Length > 300 ? dosyaAdi![..300] : dosyaAdi ?? "");
+            c.Parameters.AddWithValue("@mime", mime);
+            c.Parameters.Add("@veri", System.Data.SqlDbType.VarBinary, -1).Value = veri;
+            return new { id = Convert.ToInt32(await c.ExecuteScalarAsync()) };
+        }
+        catch (SqlException e) when (YazmaService.SqlHata(e) is { } oe) { throw oe; }
+    }
+
+    public async Task<object> DosyaVeriAsync(int id)
+    {
+        try
+        {
+            await using var cn = await _sql.OpenAsync();
+            await using var c = new SqlCommand("dbo.sp_dosya_talep_veri", cn) { CommandType = System.Data.CommandType.StoredProcedure, CommandTimeout = 120 };
+            c.Parameters.AddWithValue("@id", id);
+            await using var r = await c.ExecuteReaderAsync();
+            if (!await r.ReadAsync()) throw new OzlukException("dogrulama", "Dosya bulunamadı (karar verilmiş olabilir).");
+            return new { ad = r.IsDBNull(0) ? "" : r.GetString(0), mime = r.GetString(1), veri = Convert.ToBase64String((byte[])r.GetValue(2)) };
+        }
+        catch (SqlException e) when (YazmaService.SqlHata(e) is { } oe) { throw oe; }
+    }
+
     public static bool KararGecerli(string? k) => k is "onaylandi" or "reddedildi";
 
     public async Task<object> KararAsync(int id, string karar, string? gerekce)
