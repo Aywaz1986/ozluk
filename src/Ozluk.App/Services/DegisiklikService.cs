@@ -22,7 +22,9 @@ public class DegisiklikService
             await using var cn = await _sql.OpenAsync();
             await using var c = new SqlCommand("dbo.sp_degisiklik_gonder", cn) { CommandType = System.Data.CommandType.StoredProcedure };
             c.Parameters.AddWithValue("@liste", liste.GetRawText());
-            return new { gonderilen = Convert.ToInt32(await c.ExecuteScalarAsync()) };
+            await using var r = await c.ExecuteReaderAsync();
+            await r.ReadAsync();
+            return new { gonderilen = r.GetInt32(0), dogrudan = r.FieldCount > 1 ? r.GetInt32(1) : 0 };
         }
         catch (SqlException e) when (YazmaService.SqlHata(e) is { } oe) { throw oe; }
     }

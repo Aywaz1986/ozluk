@@ -31,3 +31,37 @@ public class AcilKapatTests
         Assert.Contains("AS kapali_mesaj", m);
     }
 }
+
+public class OnaysizHakTests
+{
+    [Fact]
+    public void Betik20_YazmaAnahtariVeBlokYuklemi()
+    {
+        var m = Migrator.Scripts().Single(x => x.Surum == 20).Metin;
+        Assert.Contains("dbo.fn_yaz(org_id, kullanici_adi, ayrilis_tarihi) ON dbo.personeller AFTER UPDATE", m);
+        Assert.Contains("SESSION_CONTEXT(N'yaz_anahtar')", m);
+        Assert.DoesNotContain("GRANT", m);   // anahtar tablosuna kimseye izin verilmez
+        // anahtar yalnızca try içinde yazılır, hem sonda hem hata yolunda silinir
+        Assert.Equal(2, System.Text.RegularExpressions.Regex.Matches(m, @"@key = N'yaz_anahtar', @value = NULL").Count);
+    }
+
+    [Theory]
+    [InlineData("N'kullanici_adi'")]
+    [InlineData("N'org_id'")]
+    [InlineData("N'ayrilis_tarihi'")]
+    [InlineData("N'foto'")]
+    public void Betik20_KimlikVeYetkiAlanlariDegistirilemez(string alan)
+    {
+        var m = Migrator.Scripts().Single(x => x.Surum == 20).Metin;
+        int i = m.IndexOf("alan IN (N'id'", StringComparison.Ordinal);
+        Assert.True(i > 0 && m.IndexOf(alan, i, 250, StringComparison.Ordinal) > 0);
+    }
+
+    [Fact]
+    public void Betik20_OnayliVeOnaysizHaklarIslenir()
+    {
+        var m = Migrator.Scripts().Single(x => x.Surum == 20).Metin;
+        Assert.Contains("j.hak IN (N'onayli', N'onaysiz')", m);
+        Assert.Contains("Onaysız hak: doğrudan işlendi", m);
+    }
+}
