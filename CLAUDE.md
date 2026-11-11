@@ -10,7 +10,7 @@ Proje: Özlük personel uygulamasının SQL Server'a doğrudan bağlanan tek dos
 - Derleme loglarını tamamını okuma: `gh run view --log-failed | tail -40`.
 - Belgeler (CLAUDE.md, README.md, docs/YETKI.md dahil) her zaman güncel olur: karar, yetki, komut veya durum değişince aynı dalda, aynı commit'te güncelle; kullanıcı bunu kalıcı kural olarak istedi (7.11.2026).
 - Dilim bitince güncelle: `docs/PLAN.md` durumu, `CHANGELOG.md`, `README.md` durum tablosu, yeni komutlar `docs/ARAYUZ.md`, mimari değişirse `docs/MIMARI.md`.
-- Word/artifact/rapor yalnızca istenirse.
+- Word/artifact/rapor yalnızca istenirse. İSTİSNA: `docs/Kullanma-Kilavuzu.docx` (resimli kullanma kılavuzu) her zaman güncel tutulur (kullanıcı kalıcı kural olarak istedi, 11.11.2026): ekran, menü, komut, yetki veya akış değişen her dilimde aynı commit'te `tools/kilavuz/kilavuz.js` içindeki ilgili bölümü düzelt, gerekiyorsa `tools/kilavuz/ekran_goruntusu.py` ile görüntüleri yenile, `node kilavuz.js` ile docx'i üret (bkz. tools/kilavuz/README.md).
 - Dilim teslim mesajına sınama listesini (madde madde, kim/ne yapar/beklenen) sohbette yaz; kullanıcı birleştirmeden önce depodaki belgeleri göremiyor.
 
 ## Kararlar (değişmez, kullanıcı onayladı)

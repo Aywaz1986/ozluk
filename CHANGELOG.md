@@ -13,6 +13,9 @@ Biçim: dilim bazlı, en yeni üstte. Sürüm numarası `0.1.<Actions çalışma
 ### Dilim 17b — Zaman aşımı payı
 - Başka bilgisayarlardan bağlanırken "Execution Timeout Expired" / geç bağlanma: bağlantı bekleme süresi 10 → 20 sn, komut süresi 30 → 120 sn.
 
+### Kılavuz
+- `docs/Kullanma-Kilavuzu.docx`: resimli kullanma kılavuzu eklendi; üretim araçları `tools/kilavuz/`. Her dilimde güncel tutulur (CLAUDE.md).
+
 ### Dilim 20 — Düzen (şema 024)
 - Organizasyon › Tanımsız bölümler: "Personel" sütunu genişletildi, tablo ortalandı; "Ata" düğmesi "Şemaya Bağla" oldu, sığacak şekilde genişletildi.
 - Kullanıcılar ve yetkiler: satırda "Kaldır" (yeni SQL 024 `sp_kullanici_kaldir`): `dbo.kullanicilar` satırı ve özel yetkileri silinir. Kişi personel listesinde kullanıcı adıyla varsa bir sonraki girişte yalnız Personel yetkisi açılır. Kendini/personel kaydını kaldıramaz, son yönetici korunur (SQL sınanmadı).

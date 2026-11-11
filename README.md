@@ -8,7 +8,7 @@ Teknoloji: .NET 10 + WinForms kabuğu + WebView2 (mevcut Özlük arayüzü) + Mi
 
 ## Çalışma kuralları (önce bunları okuyun)
 1. **Dallı akış.** `main`'e doğrudan yazılmaz. Her dilim `dilim-N-ad` dalında gelir, GitHub Actions derler, **exe indirilip denenir**, onaylanırsa birleştirme isteği (PR) birleştirilir.
-2. **Bir dilim bitmiş sayılması için:** kod derleniyor + C# testleri geçiyor + `docs/test-dilim-N.md` yazılmış + `CHANGELOG.md` ve `docs/PLAN.md` güncel + (varsa) yeni köprü komutları `docs/ARAYUZ.md`'ye işlenmiş.
+2. **Bir dilim bitmiş sayılması için:** kod derleniyor + C# testleri geçiyor + `docs/test-dilim-N.md` yazılmış + `CHANGELOG.md` ve `docs/PLAN.md` güncel + (varsa) yeni köprü komutları `docs/ARAYUZ.md`'ye işlenmiş + ekran/menü/yetki değiştiyse `docs/Kullanma-Kilavuzu.docx` güncel (üretim: `tools/kilavuz/`).
 3. **Sınanmayan şey "bitti" değildir.** SQL Server gerektiren dilimler sunucuda denenmeden `[~]` (sınanmadı) kalır.
 4. **Depoya veri girmez:** personel verisi, fotoğraf, Excel, `.db`, parola, bağlantı bilgisi, anahtar. Sınama verisi uydurmadır.
 5. **Kararlar `CLAUDE.md` içinde ve değişmezdir**; değişecekse önce yazılı onay.
