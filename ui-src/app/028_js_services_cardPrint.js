@@ -27,7 +27,7 @@ tr{break-inside:avoid}.wmk{position:fixed;left:0;top:0;width:100%;height:100%;di
       if (f.s && !sensitive) return "••••••";
       return f.t === "date" ? fmtDate(v) : f.k === "gsm_no" ? fmtPhone(v) : String(v);
     };
-    const sections = TABS.filter((t) => t.id !== 8 || rec.ayrilis_tarihi).map((t) => ({ title: t.l, rows: FIELDS.filter((f) => f.tab === t.id && (!sg || sg.shows(f.k, rec))).map((f) => ({ l: f.l, v: val(f), s: !!f.s && sensitive })) })).filter((s) => !sg || s.rows.length);
+    const sections = TABS.filter((t) => !t.off && (t.id !== 8 || rec.ayrilis_tarihi)).map((t) => ({ title: t.l, rows: FIELDS.filter((f) => f.tab === t.id && (!sg || sg.shows(f.k, rec))).map((f) => ({ l: f.l, v: val(f), s: !!f.s && sensitive })) })).filter((s) => !sg || s.rows.length);
     const ayr = rec.ayrilis_tarihi ? `Ayrıldı ${fmtDate(rec.ayrilis_tarihi)}` : "Aktif";
     return { name: rec.adi_soyadi || "", sub: [rec.sicil_no && "Sicil " + rec.sicil_no, rec.unvan, val({ k: "bolum" })].filter(Boolean).join("  /  "), ayr, sections, photo, logo, sensitive };
   }

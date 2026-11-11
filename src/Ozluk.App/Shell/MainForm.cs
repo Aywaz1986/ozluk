@@ -80,7 +80,17 @@ public class MainForm : Form
             SchemaCommands.Register(reg);
             KimlikCommands.Register(reg);
             PersonelCommands.Register(reg);
-            _bridge = new Bridge(core, new AppState(loc), reg);
+            var state = new AppState(loc);
+            var zoomDosya = Path.Combine(userData, "zoom.txt");
+            _wv.ZoomFactor = ZoomAyar.Oku(zoomDosya);
+            state.ZoomOku = () => (double)Invoke((Func<double>)(() => _wv.ZoomFactor));
+            state.ZoomYaz = f => (double)Invoke((Func<double>)(() => { _wv.ZoomFactor = ZoomAyar.Sinirla(f); ZoomAyar.Yaz(zoomDosya, _wv.ZoomFactor); return _wv.ZoomFactor; }));
+            // Ctrl + fare tekerleği / Ctrl +,- ile yapılan yakınlaştırma da hatırlansın
+            var zt = new System.Windows.Forms.Timer { Interval = 2000 };
+            var son = _wv.ZoomFactor;
+            zt.Tick += (_, _) => { var z = _wv.ZoomFactor; if (Math.Abs(z - son) > 0.001) { son = z; ZoomAyar.Yaz(zoomDosya, z); } };
+            zt.Start();
+            _bridge = new Bridge(core, state, reg);
             core.WebMessageReceived += async (_, e) =>
             {
                 // Yalnızca kendi sayfamızdan gelen mesajlar işlenir

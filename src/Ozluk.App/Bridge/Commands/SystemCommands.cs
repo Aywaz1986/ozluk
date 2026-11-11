@@ -7,6 +7,14 @@ public static class SystemCommands
 {
     public static void Register(CommandRegistry r)
     {
+        r.Register("yakinlastirOku", (st, a) =>
+            Task.FromResult<object?>(new { yuzde = (int)Math.Round((st.ZoomOku?.Invoke() ?? 1.0) * 100) }));
+        r.Register("yakinlastirYaz", (st, a) =>
+        {
+            int y = Math.Clamp(Args.I(a, "yuzde"), ZoomAyar.Min, ZoomAyar.Max);
+            double f = st.ZoomYaz?.Invoke(y / 100.0) ?? 1.0;
+            return Task.FromResult<object?>(new { yuzde = (int)Math.Round(f * 100) });
+        });
         r.Register("ping", (st, a) =>
             Task.FromResult<object?>(new { pong = true, time = DateTime.Now.ToString("HH:mm:ss.fff") }));
 

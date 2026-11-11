@@ -61,6 +61,8 @@
       ctx.sgroups = new StatusGroups(ctx);
       ctx.vis = new Visibility(ctx);
       ctx.phak = new PersonelHak(ctx);
+      TabCfg.apply(database);
+      bus.on("db:changed", () => TabCfg.apply(database));
       docs.vis = ctx.vis;
       ctx.copies = new CopyService(ctx);
       ctx.copies.manager = new CopyManager(ctx);

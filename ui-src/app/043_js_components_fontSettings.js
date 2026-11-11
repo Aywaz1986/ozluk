@@ -17,7 +17,8 @@
     { id: "album", l: "Albüm ekranı (kontrol paneli)", h: "Albüm ekranındaki ayar paneli, alan seçimi, birleştirme listesi, sayfa çubuğu ve önizleme özeti. Albüm sayfalarının içindeki yazılar (bölüm başlığı, ad, bilgi satırları) albümün kendi yazı ayarlarını kullanır", v: "--fs-album", ff: "--ff-album", d: null },
     { id: "cikti", l: "Yazdırma ve PDF çıktıları", h: "Özlük kartı yazdır/PDF/Word çıktısı ve toplu çıktı (dizin, imza listesi). Boyut punto (pt) cinsindendir; albüm çıktısı albümün kendi ayarını kullanır", v: "--fs-cikti", ff: "--ff-cikti", d: 11, pt: true }
   ];
-  var STABS = [["gorunum", "Görünüm", ""], ["org", "Organizasyon ve sayaç", "org"], ["guv", "Kullanıcılar ve güvenlik", "admin"], ["alan", "Özel alanlar", "admin"], ["talep", "Bilgi talebi", "admin"], ["phak", "Personel hakları", "admin"], ["sg", "Durum grupları", "admin"], ["belge", "Belge kontrol listesi", "admin"], ["ics", "Takvim aktarımı", "reveal"], ["kural", "Kurallar ve eşikler", "admin"], ["veri", "Veri koruma", "admin"]];
+  var ZOOM_STEPS = [50, 67, 75, 80, 90, 100, 110, 125, 150, 175, 200];
+  var STABS = [["gorunum", "Görünüm", ""], ["org", "Organizasyon ve sayaç", "org"], ["guv", "Kullanıcılar ve güvenlik", "admin"], ["alan", "Özel alanlar", "admin"], ["talep", "Bilgi talebi", "admin"], ["sg", "Durum grupları", "admin"], ["belge", "Belge kontrol listesi", "admin"], ["ics", "Takvim aktarımı", "reveal"], ["kural", "Kurallar ve eşikler", "admin"], ["veri", "Veri koruma", "admin"]];
   var SYS = "Segoe UI, system-ui, -apple-system, Arial, sans-serif";
   var COMMON = ["Segoe UI", "Calibri", "Arial", "Tahoma", "Verdana", "Trebuchet MS", "Cambria", "Georgia", "Consolas"];
   var FontSettings = class {
@@ -118,7 +119,8 @@
       const { mask } = this.c;
       const sy = this.draftSy || (this.draftSy = this.c.repo.sayacAyar());
       const P = (id, need = "") => `<div class="spanel" data-p="${id}" ${need ? `data-need="${need}"` : ""} ${this.tab === id ? "" : "hidden"}>`;
-      this.root.innerHTML = `<div class="stabs" role="tablist">${STABS.map(([id, l, need]) => `<button type="button" class="stabbtn" role="tab" data-st="${id}" ${need ? `data-need="${need}"` : ""} aria-selected="${this.tab === id}">${l}</button>`).join("")}</div>${P("gorunum")}<section><h4 class="sec ft-baslik">Adınız</h4><div class="setrow"><div><b>Bu bilgisayardaki kullanıcı adı</b><div class="muted sm">Dosya başkasında açıkken karşı tarafa “kim düzenliyor” bilgisi olarak gösterilir.</div></div><input id="myName" class="inp ft-form" maxlength="40" value="${esc(myName())}" placeholder="Örn: Murat"></div></section>${fontSec()}
+      this.root.innerHTML = `<div class="stabs" role="tablist">${STABS.map(([id, l, need]) => `<button type="button" class="stabbtn" role="tab" data-st="${id}" ${need ? `data-need="${need}"` : ""} aria-selected="${this.tab === id}">${l}</button>`).join("")}</div>${P("gorunum")}<section><h4 class="sec ft-baslik">Ekran yakınlaştırma</h4><p class="muted sm">Tüm arayüzü büyütür veya küçültür (tarayıcıdaki gibi). Klavyeden <b>Ctrl +</b>, <b>Ctrl −</b>, <b>Ctrl 0</b> ve <b>Ctrl + fare tekerleği</b> de çalışır; seçim bu bilgisayarda hatırlanır.</p>
+      <div class="flex gap-2 items-center flex-wrap"><button class="btn btn-sm" data-a="zoom-out" type="button" aria-label="Uzaklaştır">−</button><select class="sel ft-form" id="zmSel" aria-label="Yakınlaştırma yüzdesi">${ZOOM_STEPS.map((p) => `<option value="${p}" ${p === 100 ? "selected" : ""}>%${p}</option>`).join("")}</select><button class="btn btn-sm" data-a="zoom-in" type="button" aria-label="Yakınlaştır">+</button><button class="btn btn-sm" data-a="zoom-0" type="button">%100</button><span class="muted sm" id="zmNote"></span></div></section><section class="mt-4"><h4 class="sec ft-baslik">Adınız</h4><div class="setrow"><div><b>Bu bilgisayardaki kullanıcı adı</b><div class="muted sm">Dosya başkasında açıkken karşı tarafa “kim düzenliyor” bilgisi olarak gösterilir.</div></div><input id="myName" class="inp ft-form" maxlength="40" value="${esc(myName())}" placeholder="Örn: Murat"></div></section>${fontSec()}
       <section class="mt-4"><h4 class="sec ft-baslik">Logo</h4><div class="flex gap-2 items-center flex-wrap"><label class="btn btn-sm">Logo seç<input type="file" id="logoIn" accept="image/*" hidden></label><button class="btn btn-sm" data-a="rmlogo" type="button">Kaldır</button>
         <label class="opt"><input type="checkbox" id="wmOn" ${w.on ? "checked" : ""}> Arka plan filigranı</label><label class="opt">Görünürlük <input type="range" id="wmOp" min="2" max="30" value="${w.op}"> <span id="wmVal">%${w.op}</span></label>
         <label class="opt">Boyut <input type="range" id="wmSz" min="20" max="200" step="5" value="${w.sz}" aria-label="Filigran boyutu"> <span id="wmSzVal">%${w.sz}</span></label></div>
@@ -152,7 +154,6 @@ ${(() => { const a = this.c.requests.ayar(), ta = (id, v, r) => `<textarea id="$
       <section class="mt-4" data-need="admin" data-local="1"><h4 class="sec ft-baslik">Kullanıcı kopyaları</h4><p class="muted sm">Kullanıcılara verilecek tek dosyalık kopyalar. Her kopyanın <b>kendi kimliği, kapsamı</b> (belirli birimler ve/veya durum grupları) ve <b>sürüm kuralı</b> vardır; hepsi bu veritabanındaki kayıt defterinden yönetilir. Kopya masaüstünde kendi sekmesinde açılır ve yalnızca ortak veritabanı klasörüne bağlanır. <b>Hangi işlevlerin açık olacağını</b> (silme, içe/dışa aktarma, toplu düzenleme, hassas alan, günlük vb.) her kopya için siz seçersiniz; yedek, ayarlar ve rol/PIN hiçbir kopyada yoktur. Kısıtlar arayüz düzeyindedir; gerçek koruma için klasör izinlerini de ayarlayın.</p>
         <div class="mt-1"><button class="btn btn-sm btn-primary" data-a="ucopy" type="button">Kopyaları yönet…</button> <span class="muted sm">${this.c.copies.read().length} kopya tanımlı · Sürüm: ${esc(APP_BUILD)}</span></div></section></div>
       ${P("sg", "admin")}<div id="sgHost"></div></div>
-      ${P("phak", "admin")}<div id="phHost"></div></div>
       ${P("belge", "admin")}<div id="bgHost"></div></div>
       ${P("ics", "reveal")}<div id="icsHost"></div></div>
       ${P("kural", "admin")}${(() => {
@@ -183,7 +184,7 @@ ${(() => { const a = this.c.requests.ayar(), ta = (id, v, r) => `<textarea id="$
         <p class="muted sm">Kurallar, içe aktarma şablonları, yedek ve sayaç ayarları, bilgi talebi şablonu, organizasyon seviye adları ile bu tarayıcıya özel ayarlar (yazı tipleri, logo, filigran, tablo sütunları, albüm yazıları) tek JSON dosyasına alınır. Kullanıcı PIN’leri ve güvenlik sorusu dosyaya <b>yazılmaz</b>.</p>
         <div class="flex gap-2 flex-wrap"><button class="btn btn-sm" data-a="set-export" type="button">Ayarları dosyaya aktar</button><label class="btn btn-sm">Ayar dosyası yükle<input type="file" id="setImp" accept=".json,application/json" hidden></label></div></section>`;
       })()}</div>
-      ${P("alan", "admin")}<div id="cfHost"></div><section style="margin-top:22px"><h4 class="sec ft-baslik">Kişi kartı sekmeleri: görünürlük</h4><div id="gvHost"></div></section></div>
+      ${P("alan", "admin")}<div id="cfHost"></div><section style="margin-top:22px"><h4 class="sec ft-baslik">Kişi kartı sekmeleri: görünürlük</h4><div id="gvHost"></div></section><section style="margin-top:22px" class="srvonly" data-need="admin"><div id="phHost"></div></section></div>
       ${P("veri", "admin")}<section><h4 class="sec ft-baslik">Belgeler ve dosya boyutu</h4>${(() => {
         const d = this.c.docs.stats();
         return `<p class="sm">Veritabanı dosyası: <b>${fmtBytes(d.db)}</b> · Belgeler: <b>${d.n}</b> dosya, <b>${fmtBytes(d.bytes)}</b>${d.orig > d.bytes * 1.15 ? ` <span class="muted">(sıkıştırma ile ${fmtBytes(d.orig - d.bytes)} tasarruf)</span>` : ""}</p><p class="muted sm">Belgeler ozluk.db içinde saklanır; her yedek de aynı oranda büyür. Otomatik yedek sayısını belge hacmine göre ayarlayın.${d.db > 314572800 ? " <b>Dosya 300 MB’ı aştı: yavaşlama olabilir, eski belgeleri azaltmayı düşünün.</b>" : ""}</p>`;
@@ -213,12 +214,45 @@ ${(() => { const a = this.c.requests.ayar(), ta = (id, v, r) => `<textarea id="$
       if (ich) this.c.ics.mount(ich);
       const gvh = this.root.querySelector("#gvHost");
       if (gvh) new VisibilityPanel(this.c).mount(gvh);
+      this.zoomOku();
       const cf = this.root.querySelector("#cfHost");
       if (cf) new CustomFieldsPanel(this.c).mount(cf);
+    }
+    // Ekran yakınlaştırma (yalnızca exe içinde; tarayıcıda köprü yoktur)
+    async zoomSet(p) {
+      const b = this.c.server?.b, note = this.root.querySelector("#zmNote");
+      if (!b) return void (note && (note.textContent = "Yalnızca masaüstü uygulamasında çalışır"));
+      try {
+        const r = await b.call("yakinlastirYaz", { yuzde: p });
+        const sel = this.root.querySelector("#zmSel");
+        if (sel) {
+          if (![...sel.options].some((o) => +o.value === r.yuzde)) sel.add(new Option("%" + r.yuzde, r.yuzde));
+          sel.value = String(r.yuzde);
+        }
+      } catch (er) {
+        toast(er.message || String(er), "err");
+      }
+    }
+    async zoomOku() {
+      const b = this.c.server?.b;
+      if (!b) return;
+      try {
+        const r = await b.call("yakinlastirOku"), sel = this.root.querySelector("#zmSel");
+        if (sel) {
+          if (![...sel.options].some((o) => +o.value === r.yuzde)) sel.add(new Option("%" + r.yuzde, r.yuzde));
+          sel.value = String(r.yuzde);
+        }
+      } catch {
+      }
+    }
+    zoomAdim(d) {
+      const cur = +(this.root.querySelector("#zmSel")?.value || 100);
+      return d > 0 ? ZOOM_STEPS.find((x) => x > cur) ?? cur : [...ZOOM_STEPS].reverse().find((x) => x < cur) ?? cur;
     }
     async onInput(e) {
       var _a, _b, _c, _d;
       const t = e.target;
+      if (t.id === "zmSel") return e.type === "change" ? this.zoomSet(+t.value) : void 0;
       if (e.type === "change" && (/^rl(Msb|Kilit|YMin|YMax|Ise|AdB|AdK|Yeni|Foto|Pdf|BMB|BAd|BKe|BKa|Oz|AnS|FS|DMax)$/.test(t.id || "") || t.dataset.rlchk)) {
         const q = (id) => this.root.querySelector(id);
         try {
@@ -441,6 +475,8 @@ ${(() => { const a = this.c.requests.ayar(), ta = (id, v, r) => `<textarea id="$
       } else if (a === "srv-users") {
         if (this.c.server?._kullaniciEkrani && this.c.server.me?.rol === "yonetici" && this.c.server.me.kapsam_org_id == null) this.c.server._kullaniciEkrani();
         else toast("Kullanıcı yönetimi için tüm kurum kapsamlı yönetici olmalısınız", "warn");
+      } else if (a === "zoom-in" || a === "zoom-out" || a === "zoom-0") {
+        this.zoomSet(a === "zoom-0" ? 100 : this.zoomAdim(a === "zoom-in" ? 1 : -1));
       } else if (a === "srv-acil") {
         if (this.c.server?._acilEkrani && this.c.server.me?.rol === "yonetici") this.c.server._acilEkrani();
         else toast("Yalnızca yönetici kullanabilir", "warn");

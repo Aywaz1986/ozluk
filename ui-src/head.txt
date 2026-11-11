@@ -168,7 +168,7 @@ body.personel #side nav,body.personel #quick,body.personel #b_connect,body.perso
 <div id="boot" class="bootmsg">Yükleniyor…</div>
 <div id="app">
   <aside id="side">
-    <div class="brand"><div class="brand-mark"><span>ÖB</span></div><div><div class="brand-t">Personel Özlük Bilgi Yönetimi</div><div class="brand-s">Bilgi yönetimi</div></div></div>
+    <div class="brand"><div class="brand-mark"><span>ÖB</span></div><div><div class="brand-t">Personel Özlük Bilgi Yönetimi</div></div></div>
     <nav aria-label="Ana menü">
       <button class="nav" data-nav="analiz" type="button">Genel analiz</button>
       <button class="nav" data-nav="liste" type="button">Personel listesi <span class="navcount" id="navcount"></span></button>

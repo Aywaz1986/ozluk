@@ -7,6 +7,8 @@ Her yeni komut bu tabloya eklenir (dilim bitiş şartı).
 | Komut | Args | Dönüş | Yetki | Dilim |
 |---|---|---|---|---|
 | `ping` | — | `{pong, time}` | herkes | 1 |
+| `yakinlastirOku` | — | {yuzde} | herkes; geçerli ekran yakınlaştırması | 17 |
+| `yakinlastirYaz` | yuzde (50–200) | {yuzde} | herkes; %100 = normal; kullanıcı verisi klasöründe zoom.txt'ye yazılır | 17 |
 | `runtime` | — | uygulama sürümü, WebView2, işletim sistemi, kullanıcı, yönetici mi | herkes | 1 |
 | `loadConn` / `clearConn` | — | kayıtlı bağlantı bilgisi (parolasız) / siler | herkes | 0 |
 | `baglantiKapat` | — | sunucu bağlantısını kapatır (yetkisiz hesapta oturum sonlandırma) | herkes | 13h |

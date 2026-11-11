@@ -47,6 +47,7 @@ SQL gerektirmeyen dilimler sunucudan bağımsız yazılır. Tahmin haftadır, te
 | 13f | Belge resimleri özgün haliyle saklanır (küçültme kaldırıldı) | kodlandı, sınama bekliyor |
 | 13h | Görünürlük→Özel alanlar, açılış ekranı, yetkisiz hesap kapısı, kart boşluğu | kodlandı, sınama bekliyor |
 | 13g | Toplu belge düğmesi: Ayarlar › Belge kontrol listesi ve kart › Belgeler sekmesi (üst çubuktan kaldırıldı) | kodlandı, sınama bekliyor |
+| 17 | Ayar düzeni, kart sekmeleri, ekran yakınlaştırma | kodlandı, sınama bekliyor |
 | 16 | Belge adı toplu standartlaştırma, fotoğraf kalitesi | kodlandı, sınama bekliyor |
 | 14d | Personel fotoğraf/belge talebi (kalan: gizli alanın sunucuda saklanması = 14e) | kodlandı, sınama bekliyor |
 | 14c | Onaysız düzenleme hakkı (kalan: e-posta bildirimi, belge/fotoğraf talebi, gizli alanın sunucuda saklanması) | kodlandı, sınama bekliyor |

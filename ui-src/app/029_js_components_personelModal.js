@@ -88,7 +88,7 @@
       const edit = this.mode === "edit";
       const ayr = this.rec.durum === "ayrilan";
       const photo = this.photoChange === null ? null : this.photoChange ? this.photoTmp : this.photoUrl;
-      const tabs = [...TABS.filter((t) => (t.id !== 8 || this.id && ayr) && (!FIELDS.some((f) => f.tab === t.id) || this.visFields(t.id).length) && this.tabOk(t.id)), ...this.id ? [...this.tabOk(9) ? [{ id: 9, l: "Belgeler" + (this.c.docs.count(this.id) ? ` (${this.c.docs.count(this.id)})` : "") }] : [], { id: 6, l: "Değişiklik geçmişi" }] : []];
+      const tabs = [...TABS.filter((t) => (t.id !== 8 || this.id && ayr) && !t.off && (!FIELDS.some((f) => f.tab === t.id) || this.visFields(t.id).length) && this.tabOk(t.id)), ...this.id ? [...this.tabOk(9) ? [{ id: 9, l: "Belgeler" + (this.c.docs.count(this.id) ? ` (${this.c.docs.count(this.id)})` : "") }] : [], { id: 6, l: "Değişiklik geçmişi" }] : []];
       if ((![6, 9].includes(this.tab) || this.tab === 9 && !this.tabOk(9)) && !tabs.some((t) => t.id === this.tab) && tabs.length) this.tab = tabs[0].id;
       this.root.innerHTML = `
       <div class="idbar">
