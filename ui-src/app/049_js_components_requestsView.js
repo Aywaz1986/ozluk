@@ -11,6 +11,7 @@
       const again = () => this.active && this.render();
       ctx.bus.on("db:changed", again);
       ctx.bus.on("db:replaced", again);
+      ctx.bus.on("degisiklik:changed", again);
     }
     mount(el) {
       this.root = document.createElement("div");
@@ -75,7 +76,7 @@
         if (r.state === "iptal") return b("resend", "Yeniden gönder");
         return "";
       };
-      this.root.innerHTML = `<div class="pane fs-talep scroll"><div class="bt-head"><h2 class="ft-baslik">Bilgi talepleri</h2><div class="grow"></div>
+      this.root.innerHTML = `<div class="pane fs-talep scroll"><div class="bt-head"><h2 class="ft-baslik">Bilgi talepleri ve güncelleme</h2><div class="grow"></div>${access.can("onay") && this.c.degisiklik ? `<button class="btn" data-act="onay" type="button">Onay bekleyenler <span class="navcount navbadge" id="onaycount" ${this.c.degisiklik.bekleyen().length ? "" : "hidden"}>${this.c.degisiklik.bekleyen().length}</span></button>` : ""}
       <input type="search" id="btQ" class="inp" style="width:260px" placeholder="Ad, sicil veya e-posta ara…" value="${esc(this.q)}" aria-label="Talep ara"><button class="btn" data-act="load" data-need="edit" type="button">Yanıt dosyalarını yükle…</button>
       <button class="btn" data-act="bulk" data-need="edit" type="button">Toplu talep…</button><button class="btn btn-primary" data-act="new" data-need="edit" type="button">+ Yeni talep</button></div>
       <div class="bt-tabs" role="tablist">${TABS2.map(([k, l]) => `<button class="bt-tab" role="tab" aria-selected="${this.tab === k}" data-tab="${k}" type="button">${l} <span class="bt-n">${cnt[k]}</span></button>`).join("")}</div>
@@ -97,6 +98,7 @@
       const a = e.target.closest("[data-act]");
       if (!a) return;
       const act = a.dataset.act, id = +a.dataset.id;
+      if (act === "onay") return bus.emit("ui:onay");
       try {
         if (act === "new") return this.pickPerson();
         if (act === "bulk") return bus.emit("info:bulk", { onDone: () => this.active && this.render() });

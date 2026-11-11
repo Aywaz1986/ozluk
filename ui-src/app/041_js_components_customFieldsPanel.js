@@ -60,10 +60,13 @@
       <section class="mt-4"><h4 class="sec ft-baslik">Kart sekmeleri</h4>
       <p class="muted sm">Özlük kartındaki sekme başlıklarının sırasını, görünen adını ve durumunu buradan değiştirin. <b>Pasife alınan sekme</b> kartta görünmez; içindeki alanların verisi silinmez, yeniden etkinleştirince geri gelir. İlk sekme (çekirdek alanlar) ve Ayrılış bilgileri pasife alınamaz; Ek bilgiler ve Ayrılış bilgileri sırada hep sonda kalır.</p>
       <div class="cf-wrap"><table class="grid-t mini cf-t"><thead><tr><th>Sekme</th><th>Durum</th><th></th></tr></thead><tbody>${tcfg.map(trow).join("")}</tbody></table></div>
-      <div class="mt-2"><button class="btn btn-sm" data-ct="reset:0" type="button">Özgün ad, sıra ve duruma döndür</button></div></section>
+      <div class="mt-2"><button class="btn btn-sm" data-ct="reset:0" type="button">Özgün ad, sıra ve duruma döndür</button></div>
+      <h5 class="mt-4"><b>Hangi durum ve birimlerde görünsün</b></h5><div id="gvHost"></div></section>
       <section class="mt-4"><h4 class="sec ft-baslik">Standart alanlar</h4>
       <p class="muted sm">Hazır gelen alanlar. Kullanmadığınız alanı pasife alabilirsiniz; ekranlardan kalkar, <b>kayıtlardaki veri silinmez</b>. “Çekirdek” alanlar sistemin çalışması için gereklidir.</p>
       <div class="cf-wrap"><table class="grid-t mini cf-t"><thead><tr><th>Alan</th><th>Tür</th><th>Yer</th><th>Dolu kayıt</th><th>Personel hakkı</th><th>Durum</th><th></th></tr></thead><tbody>${std.map(srow).join("")}</tbody></table></div></section>`;
+      const gv = this.host.querySelector("#gvHost");
+      if (gv) new VisibilityPanel(this.c).mount(gv);
     }
     // "Ad / yer" düzenleme penceresi (açılır pencere)
     openStdEdit(k) {

@@ -41,6 +41,9 @@ Sıra: A hazırlık → B bağlantı ve yetki → C kayıt ve günlük → D bel
 27. Geçersiz alıcı (`abc`) uyarısı. Toplu talep (3 kişi) + Taslaklara kaydet: 3 taslak, hiçbiri gönderilmemiş.
 28. Talebe yanıt (içe aktarma) ve gecikme rozeti.
 
+## E8. Menü ve görünürlük (Dilim 19)
+Bkz. docs/test-dilim-19.md (5 madde).
+
 ## E7. Düzeltmeler (Dilim 18)
 Bkz. docs/test-dilim-18.md (5 madde).
 

@@ -13,6 +13,11 @@ Biçim: dilim bazlı, en yeni üstte. Sürüm numarası `0.1.<Actions çalışma
 ### Dilim 17b — Zaman aşımı payı
 - Başka bilgisayarlardan bağlanırken "Execution Timeout Expired" / geç bağlanma: bağlantı bekleme süresi 10 → 20 sn, komut süresi 30 → 120 sn.
 
+### Dilim 19 — Menü ve görünürlük (yeni SQL yok)
+- "Bilgi talepleri" → "Bilgi talepleri ve güncelleme"; "Onay bekleyenler" sol menüden kalktı, bu ekranın başlığındaki düğmeye taşındı (rozetle).
+- Ayarlar › Özel alanlar: "Kişi kartı sekmeleri: görünürlük" ayrı bölüm olmaktan çıktı, "Kart sekmeleri" bölümünün içine alındı.
+- Personel kendi kartında ve "Bilgilerimi güncelle" formunda: görünürlüğü (durum/birim) kaldırılan alan ve pasif/uygun olmayan sekmedeki alanlar artık görünmez.
+
 ### Dilim 18 — Düzeltmeler (şema 023, SQL sınanmadı)
 - **Harmanlama hatası** ("Cannot resolve the collation conflict between Latin1_General_CI_AS and Turkish_CI_AS"): personelin değişiklik gönderirken kullandığı yordamın geçici tablosu tempdb harmanlamasıyla açılıyordu; şema 023 yordamı `COLLATE DATABASE_DEFAULT` ile yeniden kurar. Test: sonraki betiklerde metin sütunlu geçici tabloda harmanlama zorunlu.
 - Medeni durum seçenekleri: yalnız Bekar, Evli (Dul ve Boşanmış kaldırıldı; kayıtlı eski değerler silinmez).
