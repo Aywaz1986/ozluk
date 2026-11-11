@@ -174,8 +174,8 @@ body.personel #side nav,body.personel #quick,body.personel #b_connect,body.perso
       <button class="nav" data-nav="analiz" type="button">Genel analiz</button>
       <button class="nav" data-nav="liste" type="button">Personel listesi <span class="navcount" id="navcount"></span></button>
       <button class="nav" data-nav="album" type="button">Personel albümü</button>
-      <button class="nav" data-nav="talep" type="button">Bilgi talepleri <span class="navcount navbadge" id="talepcount" hidden></span></button>
-      <button class="nav" id="b_onay" data-need="onay" type="button" hidden>Onay bekleyenler <span class="navcount navbadge" id="onaycount" hidden></span></button>
+      <button class="nav" data-nav="talep" type="button">Bilgi talepleri ve güncelleme <span class="navcount navbadge" id="talepcount" hidden></span></button>
+      
       <div class="navsep" role="separator"></div>
       <button class="nav" id="b_import" data-need="import" type="button">İçe aktar</button>
       <button class="nav" id="b_export" type="button">Dışa aktar</button>

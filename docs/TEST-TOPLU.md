@@ -41,23 +41,8 @@ Sıra: A hazırlık → B bağlantı ve yetki → C kayıt ve günlük → D bel
 27. Geçersiz alıcı (`abc`) uyarısı. Toplu talep (3 kişi) + Taslaklara kaydet: 3 taslak, hiçbiri gönderilmemiş.
 28. Talebe yanıt (içe aktarma) ve gecikme rozeti.
 
-## E7. Düzeltmeler (Dilim 18)
-Bkz. docs/test-dilim-18.md (5 madde).
-
-## E6. Ayar düzeni, kart sekmeleri, yakınlaştırma (Dilim 17)
-Bkz. docs/test-dilim-17.md (12 madde).
-
-## E5. Belge adı ve fotoğraf kalitesi (Dilim 16)
-Bkz. docs/test-dilim-16.md (9 madde).
-
-## E4. Personel dosya talebi (Dilim 14d)
-Bkz. docs/test-dilim-14d.md (11 madde).
-
-## E3. Onaysız düzenleme (Dilim 14c)
-Bkz. docs/test-dilim-14c.md (10 madde).
-
-## E2. Acil kapatma, filtre, ayrılan (Dilim 15)
-Bkz. docs/test-dilim-15.md (10 madde).
+## E9. Düzen (Dilim 20)
+Bkz. docs/test-dilim-20.md (5 madde). E2–E8 (Dilim 14c–19) 11.11.2026'da sınandı, listeden kaldırıldı.
 
 ## F. Taşıma ve pilot (Dilim 10, docs/TASIMA.md)
 29. Eski `ozluk.db` kopyası al; sayıları not et (kişi, fotoğraflı, birim).

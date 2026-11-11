@@ -26,8 +26,13 @@
     }
     // Hakka göre alanlar: görünür (gizli olmayan) ve düzenlenebilir (onaylı)
     fields() {
-      const ph = this.c.phak, m = ph.rules();
-      return ph.fields().map((f) => ({ f, h: ph.hak(f, m) })).filter((x) => x.h !== "gizli");
+      const ph = this.c.phak, m = ph.rules(), rec = this.row() || {}, { sgroups, vis } = this.c;
+      const tabOk = (id) => {
+        const t = [...TABS, ...PLACE_TABS].find((x) => x.id === id);
+        return !(t && t.off) && vis.tabApplies(id, rec);
+      };
+      // Görünürlüğü kaldırılan alan / sekme personelin kartında ve güncelleme formunda da görünmez (Dilim 19)
+      return ph.fields().filter((f) => sgroups.applies(f.k, rec) && tabOk(f.tab)).map((f) => ({ f, h: ph.hak(f, m) })).filter((x) => x.h !== "gizli");
     }
     bekleyen() {
       const m = /* @__PURE__ */ new Map();

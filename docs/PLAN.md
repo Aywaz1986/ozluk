@@ -58,6 +58,26 @@ SQL gerektirmeyen dilimler sunucudan bağımsız yazılır. Tahmin haftadır, te
 | 13j | Görünürlük tablo birleştirme, tek pencere (durum+birim) | sınandı (11.11.2026) |
 | 13k | Veri sağlığı yerinde müdahale (düzelt, yoksay, mükerrer) | sınandı (11.11.2026) |
 | 13i | Durum kartı menü hizası ve varsayılan küçük | sınandı (11.11.2026) |
+| 13b | Belge yeni sürüm, son 3 sürüm, geçmiş penceresi, günlük/değişiklik kaydı (şema 016) | kodlandı, sınama bekliyor |
+| 13c | Belgeler sekmesi kart arayüzü (onaylı taslak): doluluk halkası, durum rengi, önizleme, süz, sürükle-bırak | kodlandı, sınama bekliyor |
+| 13d | Toplu belge yükleme (dosya adından kişi+tür eşleştirme, önizleme/onay) ve zip indirme (Birim/Personel/Tür) | kodlandı, sınama bekliyor. Dilim 13 kodlandı |
+| 13e | Belge türü numarası + standart dosya adı + sayıyla toplu eşleştirme | kodlandı, sınama bekliyor |
+| 13f | Belge resimleri özgün haliyle saklanır (küçültme kaldırıldı) | kodlandı, sınama bekliyor |
+| 13h | Görünürlük→Özel alanlar, açılış ekranı, yetkisiz hesap kapısı, kart boşluğu | kodlandı, sınama bekliyor |
+| 13g | Toplu belge düğmesi: Ayarlar › Belge kontrol listesi ve kart › Belgeler sekmesi (üst çubuktan kaldırıldı) | kodlandı, sınama bekliyor |
+| 20 | Şema "Şemaya Bağla" düzeni, kullanıcıyı Personel rolüne döndürme, personel listesi ortalama | kodlandı, sınama bekliyor |
+| 19 | Menü düzeni, görünürlük birleştirme, personel kartı görünürlük filtresi | sınandı (11.11.2026) |
+| 18 | Düzeltmeler: harmanlama (şema 023), medeni durum, kart kaydırma | kodlandı, sınama bekliyor |
+| 17 | Ayar düzeni, kart sekmeleri, ekran yakınlaştırma | kodlandı, sınama bekliyor |
+| 16 | Belge adı toplu standartlaştırma, fotoğraf kalitesi | kodlandı, sınama bekliyor |
+| 14d | Personel fotoğraf/belge talebi (kalan: gizli alanın sunucuda saklanması = 14e) | kodlandı, sınama bekliyor |
+| 14c | Onaysız düzenleme hakkı (kalan: e-posta bildirimi, belge/fotoğraf talebi, gizli alanın sunucuda saklanması) | kodlandı, sınama bekliyor |
+| 15 | Acil kapatma, filtre sırası (Bölüm/Unvan/Durum/Masraf yeri), ayrılan dışlama, yazı kapsamı | kodlandı, sınama bekliyor |
+| 14b | Değişiklik talebi, onay, alan hakları (14c: bildirim, belge/fotoğraf, onaysız hak) | kodlandı, sınama bekliyor |
+| 14a | Personel rolü, kendi kartı (salt okunur); 14b güncelleme talebi + onay, 14c bildirim/belge | kodlandı, sınama bekliyor |
+| 13j | Görünürlük tablo birleştirme, tek pencere (durum+birim) | kodlandı, sınama bekliyor |
+| 13k | Veri sağlığı yerinde müdahale (düzelt, yoksay, mükerrer) | kodlandı, sınama bekliyor |
+| 13i | Durum kartı menü hizası ve varsayılan küçük | kodlandı, sınama bekliyor |
 | 12 | **EN SON DİLİM** — Kod sağlığı turu: ölü kod, ESLint, SonarAnalyzer, NetArchTest, kapsam, Dependabot (docs/KOD-SAGLIGI.md) — **en sona**: birleştirmeler ve kullanıcı sınamaları bittikten sonra, canlıdan önce | hayır | 1 | [~] çalıştırıldı (arayüz+mimari), C# uyarıları derleme logunda incelenecek |
 | 13 | Özlük dosyası ve belge yönetimi: dinamik belge türleri, sürüm geçmişi (son 3), toplu yükleme/zip indirme, rozetler, önizleme, doluluk çubuğu (docs/BELGE-MODULU.md). **Taşımadan önce** yapılır | evet | 3 | [~] 13a–13f kodlandı ve birleşti, sınama bekliyor |
 

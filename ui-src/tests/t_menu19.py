@@ -1,0 +1,20 @@
+# Dilim 19: menü/başlık, görünürlük birleştirme, personel kartında görünürlük filtresi
+src=open('t_degisiklik14b.py',encoding='utf-8').read()
+exec(src.split("pg,errs=run(")[0])
+# 1) Personel: görünürlüğü kaldırılan alan kartta ve formda yok
+pg,errs=run("personel","null")
+sat=lambda:pg.evaluate("[...document.querySelectorAll('.sc-l')].map(x=>x.textContent).join('|')")
+print('onceki gsm var:','GSM' in sat() or 'Cep' in sat(), sat()[:80])
+pg.evaluate("const v=__ozlukApp.ctx.vis,o=v.fieldOrgOk.bind(v);v.fieldOrgOk=(k,r)=>k==='gsm_no'?false:o(k,r);__ozlukApp.selfCard.draw()");pg.wait_for_timeout(200)
+pg.evaluate("document.querySelector('[data-self-edit]').click()");pg.wait_for_timeout(200)
+print('form alanlari (gsm_no olmamali):',pg.evaluate("[...document.querySelectorAll('.selfcard [data-k]')].map(x=>x.dataset.k).join()"))
+print('errs',errs)
+# 2) Yönetici: başlık, nav, Onay bekleyenler görünümde, görünürlük paneli Kart sekmeleri içinde
+pg2,errs2=run("yonetici",'[{"kod":"edit"},{"kod":"onay"},{"kod":"reveal"}]')
+print('nav:',pg2.evaluate("document.querySelector('[data-nav=talep]').textContent.trim()"),'| b_onay yok:',pg2.evaluate("!document.getElementById('b_onay')"))
+pg2.evaluate("document.querySelector('[data-nav=talep]').click()");pg2.wait_for_timeout(300)
+print('baslik:',pg2.evaluate("document.querySelector('.ft-baslik').textContent"),'| onay dugmesi:',pg2.evaluate("!!document.querySelector('[data-act=onay]')"))
+pg2.evaluate("__ozlukApp.fonts.open()");pg2.wait_for_timeout(300)
+pg2.click('[data-st=alan]');pg2.wait_for_timeout(300)
+print('gvHost Kart sekmeleri icinde:',pg2.evaluate("!![...document.querySelectorAll('section')].find(s=>s.querySelector('h4')?.textContent==='Kart sekmeleri')?.querySelector('#gvHost [data-vt]')"),'| tek gvHost:',pg2.evaluate("document.querySelectorAll('#gvHost').length"),'| eski baslik yok:',pg2.evaluate("![...document.querySelectorAll('h4')].some(h=>h.textContent.includes('görünürlük'))"))
+print('errs2',errs2)
