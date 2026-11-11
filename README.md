@@ -51,7 +51,10 @@ Ayrıntı: [`docs/PLAN.md`](docs/PLAN.md). Değişiklik geçmişi: [`CHANGELOG.m
 | 13f | Belge resimleri küçültülmez/yeniden kodlanmaz, olduğu gibi saklanır (en çok 6 MB) | kodlandı; docs/test-dilim-13f.md |
 | 13h | Görünürlük Özel alanlar sekmesine taşındı; logolu açılış ekranı; yetkisiz hesap girişi kapatıldı; kart boşluğu; CI Release düzeltmesi | kodlandı (yeni SQL yok); sınama: docs/test-dilim-13h.md |
 | 13g | Toplu belge düğmesi üst çubuktan kaldırıldı; Ayarlar › Belge kontrol listesi ve kişi kartı › Belgeler sekmesinden açılır | kodlandı (SQL yok); sınama: docs/TEST-TOPLU.md madde 22 |
-| 19 | Menü düzeni, görünürlük birleştirme, personel kartı filtresi | kodlandı; docs/test-dilim-19.md |
+| 20 | Şema "Şemaya Bağla" düzeni, kullanıcı kaldırma (SQL 024), personel listesi ortalama | kodlandı; docs/test-dilim-20.md |
+| 18 | Harmanlama düzeltmesi (şema 023), medeni durum, kart kaydırma | sınandı; docs/test-dilim-18.md |
+| 17 | Ayar düzeni: hak sütunu, kart sekmeleri, ekran yakınlaştırma | sınandı; docs/test-dilim-17.md |
+| 19 | Menü düzeni, görünürlük birleştirme, personel kartı filtresi | sınandı; docs/test-dilim-19.md |
 | 18 | Harmanlama düzeltmesi (şema 023), medeni durum, kart kaydırma | kodlandı; docs/test-dilim-18.md |
 | 17 | Ayar düzeni: hak sütunu, kart sekmeleri, ekran yakınlaştırma | kodlandı; docs/test-dilim-17.md |
 | 16 | Mevcut belge adlarını standartlaştırma, fotoğraf kalitesi | kodlandı; SQL (şema 022) sınanmadı; docs/test-dilim-16.md |

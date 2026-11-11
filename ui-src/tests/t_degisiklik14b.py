@@ -37,7 +37,7 @@ MOCK='''
  if(m.cmd==="talepYaz"){if(window.__tfail2)return E("yetki","Bilgi talebi işlemi için yetkiniz yok.");return R({harita:m.args.ops.map((o,i)=>[i,o.t==="a"?(window.__tid?++window.__tid:41):o.id]).filter((x,i)=>m.args.ops[i].t==="a")})}
  if(m.cmd==="kullaniciRozet")return R([{hesap:"ASELSAN\\\\kisi5",rol:"ik",kapsam_org_id:null,aktif:true,ozel:true},{hesap:"ASELSAN\\\\test",rol:"ik",kapsam_org_id:null,aktif:true,ozel:false}]);
  if(m.cmd==="kullaniciListe")return R([{id:1,hesap:"ASELSAN\\\\kisi5",ad:"G",rol:"ik",kapsam_org_id:null,aktif:true,yetkiler:'[{"kod":"export","izin":false}]',kisi_id:5,kisi_adi:"Kişi 5"}]);
- if(m.cmd==="kullaniciYaz"){if(window.__kfail)return E("dogrulama","En az bir etkin, tüm kurum kapsamlı yönetici kalmalıdır.");return R({sayi:m.args.ops.length})}
+ if(m.cmd==="kullaniciKaldir"){window.__kaldir=m.args.hesap;return R({sayi:1});}if(m.cmd==="kullaniciYaz"){if(window.__kfail)return E("dogrulama","En az bir etkin, tüm kurum kapsamlı yönetici kalmalıdır.");return R({sayi:m.args.ops.length})}
  if(m.cmd==="logYukle"){if(window.__lfail)return E("yetki","İşlem günlüğünü görme yetkiniz yok.");window.__lcalls=(window.__lcalls||[]);window.__lcalls.push([m.args.bas,m.args.bit]);return R({satirlar:[[900,"2026-11-05 10:00:00","Erişim","Kart açıldı",5,"ASELSAN\\\\x"],[901,"2026-11-05 11:00:00","Kullanıcı yönetimi","a → ik",null,"ASELSAN\\\\y"]],son:901,bitti:true})}
  if(m.cmd==="personelSurum")return R({sayi:2500,enYuksekRv:5,orgSayi:1,orgHash:window.__oh||7,belgeSayi:3,belgeHash:window.__bh||11});
  if(m.cmd==="surumKontrol")return R({durum:"ok",mesaj:"",engelle:false,uygulama:"0.1.30"});

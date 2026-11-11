@@ -92,6 +92,7 @@
 .modal.setmodal{max-width:calc((100vw - 32px)*.8)!important}
 .fit .modal-body,.fitw .modal-body{overflow-x:hidden}
 .fit .grid-t,.fitw .grid-t,.fit table.cf-t,.fitw table.cf-t{width:100%;min-width:0;table-layout:auto}
+.pt-c th,.pt-c td{text-align:center!important}.ot-u th,.ot-u td{text-align:center;vertical-align:middle}.ot-u th:nth-child(2),.ot-u td:nth-child(2){min-width:90px;white-space:nowrap}.ot-u td:last-child{min-width:130px;white-space:nowrap}.ot-u .btn{white-space:nowrap}
 .fit .grid-t th,.fitw .grid-t th,.fit .cm-t th,.fitw .cm-t th{white-space:normal}
 .fit .grid-t td,.fitw .grid-t td,.fit .grid-t th,.fitw .grid-t th,.fit .cm-t td,.fit .cm-t th{overflow-wrap:anywhere}
 .fit .grid-t td.nw,.fitw .grid-t td.nw{white-space:normal}

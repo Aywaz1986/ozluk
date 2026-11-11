@@ -65,8 +65,13 @@
       m.body.innerHTML = `<p class="muted sm">Sunucuya bağlanabilen herkes uygulamayı açabilir, ancak yalnızca bu listedeki etkin hesaplar kayıt görür; burada kişinin <b>rolü, kapsamı ve özel yetkileri</b> tanımlanır. Kaydı olmayan kişi bağlansa da hiç kayıt göremez.</p>
       <table class="tbl" style="width:100%"><thead><tr><th>Hesap</th><th>Ad / Özlük kartı</th><th>Rol</th><th>Kapsam</th><th>Özel yetki</th><th>Durum</th><th></th></tr></thead><tbody>${liste.map((k) => {
         const y = k.yetkiler ? JSON.parse(k.yetkiler) : [];
-        return `<tr><td>${esc(k.hesap)}</td><td>${esc(k.kisi_adi || k.ad || "")}${k.kisi_adi ? "" : ' <span class="muted sm">(kartı yok)</span>'}</td><td>${esc(UA_ROL[k.rol] || k.rol)}</td><td>${esc(orgAd(k.kapsam_org_id))}</td><td>${y.length ? y.length + " fark" : "—"}</td><td>${k.aktif ? "Etkin" : "<b>Pasif</b>"}</td><td><button class="btn btn-sm" data-d="${k.id}" type="button">Düzenle</button></td></tr>`;
+        return `<tr><td>${esc(k.hesap)}</td><td>${esc(k.kisi_adi || k.ad || "")}${k.kisi_adi ? "" : ' <span class="muted sm">(kartı yok)</span>'}</td><td>${esc(UA_ROL[k.rol] || k.rol)}</td><td>${esc(orgAd(k.kapsam_org_id))}</td><td>${y.length ? y.length + " fark" : "—"}</td><td>${k.aktif ? "Etkin" : "<b>Pasif</b>"}</td><td><button class="btn btn-sm" data-d="${k.id}" type="button">Düzenle</button> ${k.rol === "personel" ? "" : `<button class="btn btn-sm" data-pr="${k.id}" type="button" title="Kaydı listeden siler; kişi personel listesinde varsa yalnız Personel yetkisiyle girer">Kaldır</button>`}</td></tr>`;
       }).join("")}</tbody></table>`;
+      m.body.querySelectorAll("[data-pr]").forEach((b) => b.onclick = async () => {
+        const k = liste.find((x) => x.id === Number(b.dataset.pr));
+        if (!k || !confirm(`${k.hesap} kullanıcılar listesinden kaldırılacak (rol, kapsam ve özel yetkiler silinir). Personel listesinde kayıtlıysa yalnız Personel yetkisiyle girer. Onaylıyor musunuz?`)) return;
+        try { await srv.b.call("kullaniciKaldir", { hesap: k.hesap }); await yenile(); } catch (e) { toast("Kaldırılamadı: " + (e.message || e), "err"); }
+      });
       m.body.querySelectorAll("[data-d]").forEach((b) => b.onclick = () => duzenle(liste.find((x) => x.id === Number(b.dataset.d))));
     };
     const yenile = async () => {

@@ -113,6 +113,16 @@ public class KimlikService
         return Convert.ToInt32(await cmd.ExecuteScalarAsync());
     });
 
+    /// <summary>Kullanıcıyı listeden kaldırır (satır + özel yetkiler); yetki/son yönetici denetimi sp_kullanici_kaldir'da.</summary>
+    public Task<int> KullaniciKaldirAsync(string hesap) => Sarmala(async () =>
+    {
+        if (string.IsNullOrWhiteSpace(hesap) || hesap.Length > 256) throw new OzlukException("dogrulama", "Hesap boş olamaz.");
+        await using var cn = await _sql.OpenAsync();
+        await using var cmd = new SqlCommand("dbo.sp_kullanici_kaldir", cn) { CommandType = System.Data.CommandType.StoredProcedure };
+        cmd.Parameters.AddWithValue("@hesap", hesap);
+        return Convert.ToInt32(await cmd.ExecuteScalarAsync());
+    });
+
     /// <summary>Asgari sürüm ekranı için: veritabanındaki asgari sürüm, çalışan sürüm ve şema sürümü.</summary>
     public async Task<object> AsgariSurumOkuAsync()
     {

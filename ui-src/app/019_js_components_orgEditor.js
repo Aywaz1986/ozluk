@@ -94,9 +94,9 @@
       if (!list.length) return '<div class="empty"><p class="ft-baslik">Tüm personel şemadaki bir düğüme bağlı</p></div>';
       if (!org.size) return '<div class="empty"><p class="ft-baslik">Önce şemayı oluşturun</p><p>Personeli bağlayabilmek için “Şema” sekmesinde düğümleri tanımlayın.</p></div>';
       const opt = this.options();
-      return `<p>Aşağıdaki bölüm değerleri henüz şemadaki bir düğüme bağlı değil. Her satır için hedef düğümü seçip <b>Ata</b>’ya basın; o değere sahip tüm personel bağlanır ve bölüm metni düğümün yoluyla değişir. <b>Otomatik eşleştir</b>, metni bir düğümün adı veya yoluyla birebir uyanları (ve yalnızca tek düğümde geçenleri) kendisi atar.</p>
+      return `<p>Aşağıdaki bölüm değerleri henüz şemadaki bir düğüme bağlı değil. Her satır için hedef düğümü seçip <b>Şemaya Bağla</b>’ya basın; o değere sahip tüm personel bağlanır ve bölüm metni düğümün yoluyla değişir. <b>Otomatik eşleştir</b>, metni bir düğümün adı veya yoluyla birebir uyanları (ve yalnızca tek düğümde geçenleri) kendisi atar.</p>
       <div class="mb-2"><button class="btn btn-primary btn-sm" data-oa="auto" type="button">Otomatik eşleştir</button></div>
-      <div class="prevbox tall"><table class="grid-t mini"><thead><tr><th>Mevcut bölüm değeri</th><th>Personel</th><th>Hedef düğüm</th><th></th></tr></thead><tbody>${list.map((r, i) => `<tr><td>${r.v ? esc(r.v) : '<span class="muted">(bölüm boş)</span>'}</td><td>${r.n}</td><td><select class="sel ft-form" style="max-width:420px" data-asg="${i}"><option value="">— seçin —</option>${opt}</select></td><td><button class="btn btn-sm" data-oa="assign" data-i="${i}" type="button">Ata</button></td></tr>`).join("")}</tbody></table></div>`;
+      <div class="prevbox tall"><table class="grid-t mini ot-u"><thead><tr><th>Mevcut bölüm değeri</th><th>Personel</th><th>Hedef düğüm</th><th>İşlem</th></tr></thead><tbody>${list.map((r, i) => `<tr><td>${r.v ? esc(r.v) : '<span class="muted">(bölüm boş)</span>'}</td><td>${r.n}</td><td><select class="sel ft-form" style="max-width:420px" data-asg="${i}"><option value="">— seçin —</option>${opt}</select></td><td><button class="btn btn-sm" data-oa="assign" data-i="${i}" type="button">Şemaya Bağla</button></td></tr>`).join("")}</tbody></table></div>`;
     }
     // ---------------------------------------------------------------- Olaylar
     async onClick(e) {

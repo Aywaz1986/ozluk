@@ -30,16 +30,34 @@ SQL gerektirmeyen dilimler sunucudan bağımsız yazılır. Tahmin haftadır, te
 | 6 | Organizasyon şeması, özel alanlar, durum grupları, belge kontrol listesi, kurallar | evet | 2-3 | [ ] |
 | 7 | Belge ve fotoğraf, albüm, kart ve toplu çıktılar (belge yordamları 007, fotoğraf arka planda sürüm önbellekli) | evet | 2 | [~] dal dilim-7-belge-foto, SQL kısmı SINANMADI |
 | 8 | İçe/dışa aktarma, bilgi talepleri, toplu düzenleme, mükerrer, veri sağlığı, imza föyü, takvim | evet | 3 | [ ] |
-| 9a | Kullanıcılar ve yetkiler ekranı, kişiye özel yetki (sunucuda zorunlu), kartta rol rozeti | evet | 2 | [~] kodlandı, sınama bekliyor |
-| 9b | İşlem günlüğü ve denetim raporu sunucudaki `islem_log`'dan (tarih aralığıyla, `log` yetkisi, kapsam süzgeci) | evet | 1 | [~] kodlandı, sınama bekliyor |
-| 9d | Sol alttaki sunucu durum çubuğu kare bilgi kartına çevrildi (sunucu adı/veritabanı yalnızca yönetici; Kullanıcılar düğmesi Ayarlar'da) | evet | 1 | [~] kodlandı, sınama bekliyor |
-| 9c | Ayar sekmeleri: Bilgi talebi şablonu açıldı; "Kullanıcılar ve güvenlik" uyarlandı (PIN/rol/kopya gizli); "Veri koruma" kapalı (yedek ve şifreleme SQL Server tarafında) | evet | 1 | [~] kodlandı, sınama bekliyor |
+| 9a | Kullanıcılar ve yetkiler ekranı, kişiye özel yetki (sunucuda zorunlu), kartta rol rozeti | evet | 2 | [~] sınandı (11.11.2026) |
+| 9b | İşlem günlüğü ve denetim raporu sunucudaki `islem_log`'dan (tarih aralığıyla, `log` yetkisi, kapsam süzgeci) | evet | 1 | [~] sınandı (11.11.2026) |
+| 9d | Sol alttaki sunucu durum çubuğu kare bilgi kartına çevrildi (sunucu adı/veritabanı yalnızca yönetici; Kullanıcılar düğmesi Ayarlar'da) | evet | 1 | [~] sınandı (11.11.2026) |
+| 9c | Ayar sekmeleri: Bilgi talebi şablonu açıldı; "Kullanıcılar ve güvenlik" uyarlandı (PIN/rol/kopya gizli); "Veri koruma" kapalı (yedek ve şifreleme SQL Server tarafında) | evet | 1 | [~] sınandı (11.11.2026) |
 | 10 | `ozluk.db` → SQL taşıma aracı, doğrulama (sayı + hash), pilot, geri dönüş planı | evet | 2-3 | [ ] |
-| 11 | Ekler: belge değişimi otomatik yenileme, asgari sürüm yönetici ekranı, gitleaks (CodeQL özel depoda ücretli: kullanılmaz) | kısmen | 0,5 | [~] kodlandı, sınama bekliyor |
+| 11 | Ekler: belge değişimi otomatik yenileme, asgari sürüm yönetici ekranı, gitleaks (CodeQL özel depoda ücretli: kullanılmaz) | kısmen | 0,5 | [~] sınandı (11.11.2026) |
 | 11b | Outlook bağlantısı (klasik Outlook, COM): bilgi talebi taslağı ekli açılır; toplu taslak kaydı; otomatik gönderim yok | hayır | 0,5 | [~] kodlandı, Outlook ile sınama bekliyor |
 | 11c | Durum kartı düzeltmeleri (kart boyutu, sunucu tipi, durum başlıkları, sunucu/veritabanı yalnız yönetici) | hayır | 0,5 | [~] kodlandı, birleşti; sınama bekliyor |
 | 11d | Görünürlük (organizasyon+durum; kart sekmeleri ve özel alanlar), sessiz bağlanma (ortak bağlantı dosyası, sırayla bağlan/doğrula/sürüm/yetki), talepler rozeti, kullanıcı seçici, Outlook hata yedeği | hayır | 1 | [~] kodlandı, birleşti; sınama bekliyor |
 | 13a | Belge türleri (açıklama, sıra, zorunlu, süreli, aktif), geçerlilik tarihi (şema 015), kapsam = Görünürlük › Belgeler. docs/BELGE-MODULU.md | kodlandı, birleşti; sınama bekliyor |
+| 13b | Belge yeni sürüm, son 3 sürüm, geçmiş penceresi, günlük/değişiklik kaydı (şema 016) | sınandı (11.11.2026) |
+| 13c | Belgeler sekmesi kart arayüzü (onaylı taslak): doluluk halkası, durum rengi, önizleme, süz, sürükle-bırak | sınandı (11.11.2026) |
+| 13d | Toplu belge yükleme (dosya adından kişi+tür eşleştirme, önizleme/onay) ve zip indirme (Birim/Personel/Tür) | sınandı (11.11.2026). Dilim 13 kodlandı |
+| 13e | Belge türü numarası + standart dosya adı + sayıyla toplu eşleştirme | sınandı (11.11.2026) |
+| 13f | Belge resimleri özgün haliyle saklanır (küçültme kaldırıldı) | sınandı (11.11.2026) |
+| 13h | Görünürlük→Özel alanlar, açılış ekranı, yetkisiz hesap kapısı, kart boşluğu | sınandı (11.11.2026) |
+| 13g | Toplu belge düğmesi: Ayarlar › Belge kontrol listesi ve kart › Belgeler sekmesi (üst çubuktan kaldırıldı) | sınandı (11.11.2026) |
+| 18 | Düzeltmeler: harmanlama (şema 023), medeni durum, kart kaydırma | sınandı (11.11.2026) |
+| 17 | Ayar düzeni, kart sekmeleri, ekran yakınlaştırma | sınandı (11.11.2026) |
+| 16 | Belge adı toplu standartlaştırma, fotoğraf kalitesi | sınandı (11.11.2026) |
+| 14d | Personel fotoğraf/belge talebi (kalan: gizli alanın sunucuda saklanması = 14e) | sınandı (11.11.2026) |
+| 14c | Onaysız düzenleme hakkı (kalan: e-posta bildirimi, belge/fotoğraf talebi, gizli alanın sunucuda saklanması) | sınandı (11.11.2026) |
+| 15 | Acil kapatma, filtre sırası (Bölüm/Unvan/Durum/Masraf yeri), ayrılan dışlama, yazı kapsamı | sınandı (11.11.2026) |
+| 14b | Değişiklik talebi, onay, alan hakları (14c: bildirim, belge/fotoğraf, onaysız hak) | sınandı (11.11.2026) |
+| 14a | Personel rolü, kendi kartı (salt okunur); 14b güncelleme talebi + onay, 14c bildirim/belge | sınandı (11.11.2026) |
+| 13j | Görünürlük tablo birleştirme, tek pencere (durum+birim) | sınandı (11.11.2026) |
+| 13k | Veri sağlığı yerinde müdahale (düzelt, yoksay, mükerrer) | sınandı (11.11.2026) |
+| 13i | Durum kartı menü hizası ve varsayılan küçük | sınandı (11.11.2026) |
 | 13b | Belge yeni sürüm, son 3 sürüm, geçmiş penceresi, günlük/değişiklik kaydı (şema 016) | kodlandı, sınama bekliyor |
 | 13c | Belgeler sekmesi kart arayüzü (onaylı taslak): doluluk halkası, durum rengi, önizleme, süz, sürükle-bırak | kodlandı, sınama bekliyor |
 | 13d | Toplu belge yükleme (dosya adından kişi+tür eşleştirme, önizleme/onay) ve zip indirme (Birim/Personel/Tür) | kodlandı, sınama bekliyor. Dilim 13 kodlandı |
@@ -47,7 +65,8 @@ SQL gerektirmeyen dilimler sunucudan bağımsız yazılır. Tahmin haftadır, te
 | 13f | Belge resimleri özgün haliyle saklanır (küçültme kaldırıldı) | kodlandı, sınama bekliyor |
 | 13h | Görünürlük→Özel alanlar, açılış ekranı, yetkisiz hesap kapısı, kart boşluğu | kodlandı, sınama bekliyor |
 | 13g | Toplu belge düğmesi: Ayarlar › Belge kontrol listesi ve kart › Belgeler sekmesi (üst çubuktan kaldırıldı) | kodlandı, sınama bekliyor |
-| 19 | Menü düzeni, görünürlük birleştirme, personel kartı görünürlük filtresi | kodlandı, sınama bekliyor |
+| 20 | Şema "Şemaya Bağla" düzeni, kullanıcı kaldırma (SQL 024), personel listesi ortalama | kodlandı, sınama bekliyor |
+| 19 | Menü düzeni, görünürlük birleştirme, personel kartı görünürlük filtresi | sınandı (11.11.2026) |
 | 18 | Düzeltmeler: harmanlama (şema 023), medeni durum, kart kaydırma | kodlandı, sınama bekliyor |
 | 17 | Ayar düzeni, kart sekmeleri, ekran yakınlaştırma | kodlandı, sınama bekliyor |
 | 16 | Belge adı toplu standartlaştırma, fotoğraf kalitesi | kodlandı, sınama bekliyor |
