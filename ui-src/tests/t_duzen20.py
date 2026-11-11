@@ -6,6 +6,5 @@ print('liste th ortali:',pg.evaluate("getComputedStyle(document.querySelector('t
 pg.evaluate("window.__dlg=1;window.confirm=()=>true;__ozlukApp.ctx.server._kullaniciEkrani()");pg.wait_for_timeout(500)
 print('personele dondur dugmeleri:',pg.evaluate("document.querySelectorAll('[data-pr]').length"))
 pg.evaluate("document.querySelector('[data-pr]').click()");pg.wait_for_timeout(500)
-print('gonderilen:',pg.evaluate("JSON.stringify(window.__posted.filter(m=>m.cmd==='kullaniciYaz').pop().args.ops)"))
-pg.evaluate("__ozlukApp.ctx.org&&0");
+print('kaldirilan hesap:',pg.evaluate('window.__kaldir'))
 print('errs',errs)

@@ -24,6 +24,7 @@ public static class KimlikCommands
         r.Register("kullaniciListe", async (st, a) => await new KimlikService(st.RequireSql).KullaniciListeAsync());
         r.Register("kullaniciRozet", async (st, a) => await new KimlikService(st.RequireSql).KullaniciRozetAsync());
         r.Register("kullaniciYaz", async (st, a) => new { sayi = await new KimlikService(st.RequireSql).KullaniciYazAsync(a.GetProperty("ops")) });
+        r.Register("kullaniciKaldir", async (st, a) => new { sayi = await new KimlikService(st.RequireSql).KullaniciKaldirAsync(Args.S(a, "hesap")) });
         r.Register("asgariSurumOku", async (st, a) => await new KimlikService(st.RequireSql).AsgariSurumOkuAsync());
         r.Register("asgariSurumAyarla", async (st, a) => await new KimlikService(st.RequireSql).AsgariSurumAyarlaAsync(Args.S(a, "surum")));
         r.Register("gorunenPersonel", async (st, a) => new { sayi = await new KimlikService(st.RequireSql).GorunenPersonelAsync() });

@@ -149,3 +149,18 @@ public class Collation23Tests
                     Assert.Contains("COLLATE DATABASE_DEFAULT", kol);
     }
 }
+
+public class KullaniciKaldir24Tests
+{
+    [Fact]
+    public void Betik_YoneticiKendiniVePersoneliKaldiramaz_SonYoneticiKorunur()
+    {
+        var m = Migrator.Scripts().Single(x => x.Surum == 24).Metin;
+        Assert.Contains("sp_kullanici_kaldir", m);
+        Assert.Contains("rol = N'yonetici' AND kapsam_org_id IS NULL", m);
+        Assert.Contains("@hesap = ORIGINAL_LOGIN()", m);
+        Assert.Contains("rol <> N'personel'", m);
+        Assert.Contains("En az bir etkin", m);
+        Assert.Contains("GRANT EXECUTE ON dbo.sp_kullanici_kaldir TO ozluk_kullanici", m);
+    }
+}

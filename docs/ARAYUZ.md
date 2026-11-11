@@ -43,6 +43,7 @@ Her yeni komut bu tabloya eklenir (dilim bitiş şartı).
 | `degisiklikKarar` | id, karar ("onaylandi"\|"reddedildi"), gerekce | {tamam} | yetki `onay` + yazma kapsamı; kendi talebini yalnız yönetici | 14b |
 | `personelYaz` | ops [{t:"u"\|"d", id, rv, alanlar, islem, sebep, fotoDegis, foto}], etiket | sonuc [{id, rv}], guncellenen, silinen; çakışmada `cakisma` hatası (hepsi geri alınır) | yonetici / ik; silme yalnızca yonetici | 5 |
 | `kullaniciListe` | — | kullanıcılar (+ yetkiler JSON, kisi_id, kisi_adi) | yalnızca tüm kurum yöneticisi | 9a |
+| `kullaniciKaldir` | hesap | sayi | yalnızca tüm kurum yöneticisi; kendini ve personel kaydını kaldıramaz; son yönetici kalmalı (SQL 024) | 20 |
 | `kullaniciYaz` | ops[] (en çok 200) | sayi | yalnızca tüm kurum yöneticisi; kendini değiştiremez | 9a |
 | `kullaniciRozet` | — | hesap, rol, kapsam, aktif, ozel | kayıtlı kullanıcı | 9a |
 | `ben` | — | …, yetkiler (etkin yetki JSON) | kayıtlı | 9a |

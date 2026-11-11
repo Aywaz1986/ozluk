@@ -42,7 +42,7 @@ Sıra: A hazırlık → B bağlantı ve yetki → C kayıt ve günlük → D bel
 28. Talebe yanıt (içe aktarma) ve gecikme rozeti.
 
 ## E9. Düzen (Dilim 20)
-Bkz. docs/test-dilim-20.md (5 madde). E2–E8 (Dilim 14c–19) 11.11.2026'da sınandı, listeden kaldırıldı.
+Bkz. docs/test-dilim-20.md (7 madde). E2–E8 (Dilim 14c–19) 11.11.2026'da sınandı, listeden kaldırıldı.
 
 ## F. Taşıma ve pilot (Dilim 10, docs/TASIMA.md)
 29. Eski `ozluk.db` kopyası al; sayıları not et (kişi, fotoğraflı, birim).
