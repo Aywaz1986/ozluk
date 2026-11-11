@@ -92,7 +92,7 @@ Hassas alanların gizlenmesi şu an yalnızca arayüzdedir. Sunucu, kapsamdaki s
 Yeni komut/yordam eklendiğinde bu tabloya ve `docs/ARAYUZ.md` komut tablosuna yeni satır eklenir.
 
 ### Değişiklik talebi ve onay (Dilim 14b, şema 018; SQL sınanmadı)
-- **Alan hakları** (Ayarlar › Personel hakları, `ayarlar.personel_alan_hak`): Gizli / Kilitli / Onaylı düzenlenir. Varsayılan: hassas alanlar gizli, diğerleri kilitli. Sicil, ad, bölüm ve kullanıcı adı hiçbir zaman değiştirilemez (sunucuda da engelli). "Gizli" yalnızca arayüzde uygulanır: personelin kendi satırı sunucudan tam gelir (sunucu tarafı sütun gizleme Dilim 14c).
+- **Alan hakları** (Ayarlar › Özel alanlar tablolarındaki "Personel hakkı" sütunu, `ayarlar.personel_alan_hak`): Gizli / Kilitli / Onaylı düzenlenir. Varsayılan: hassas alanlar gizli, diğerleri kilitli. Sicil, ad, bölüm ve kullanıcı adı hiçbir zaman değiştirilemez (sunucuda da engelli). "Gizli" yalnızca arayüzde uygulanır: personelin kendi satırı sunucudan tam gelir (sunucu tarafı sütun gizleme Dilim 14c).
 - Personel yalnızca hakkı "onaylı" alanlar için talep açar (`sp_degisiklik_gonder`, sunucuda zorunlu); aynı alanın bekleyen eski talebi "yerine" sayılır.
 - **Onay yetkisi (`onay`)**: yönetici rolünden; Düzenleyici ve diğerlerine Ayarlar › Kullanıcılar'da kişiye özel verilir. Yalnızca kapsamındaki kişilerin talepleri görünür/onaylanır. Uygulamak için Düzenleme (`edit`) yetkisi de gerekir.
 - Onayda değer, mevcut `personelYaz` yoluyla (doğrulama, günlük, sürüm denetimi) kayda yazılır, ardından `sp_degisiklik_karar` talebi kapatır. Kayıt talepten sonra değiştiyse satırda "çakışma" çıkar, "Yine de onayla" gerekir.

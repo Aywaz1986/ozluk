@@ -1,5 +1,5 @@
 Ön koşul: Dilim 14c birleşmiş (şema 021'i uygulama bağlanınca kendisi uygular). SQL sınanmadı; hata satırını aynen gönder.
-1. **Sen › Ayarlar › Personel hakları › Dosya yükleme:** "Fotoğraf" ve "Belge: Diploma"yı işaretle, Kaydet. **Beklenen:** kaydolur.
+1. **Sen › Ayarlar › Özel alanlar › en alttaki "Dosya yükleme":** "Fotoğraf" ve "Belge: Diploma"yı işaretle, Kaydet. **Beklenen:** kaydolur.
 2. **Deneme personel hesabı:** Kart. **Beklenen:** altta "Fotoğraf ve belgeler" bölümü; Fotoğraf ve Belge: Diploma satırları, "Dosya seç" düğmeleri.
 3. **Aynı hesap:** Fotoğraf için 1 MB'lık JPG seç. **Beklenen:** "Dosyanız yöneticiye iletildi"; satırda ⏳ onay bekliyor + dosya adı.
 4. **Aynı hesap:** 3 MB'lık resmi fotoğraf olarak seç. **Beklenen:** "Fotoğraf en çok 2 MB olabilir".

@@ -1,5 +1,5 @@
 Ön koşul: Dilim 15 (şema 019) birleşmiş; şema 020'yi uygulama bağlanınca kendisi uygular. SQL sınanmadı; hata satırını aynen gönder.
-1. **Sen (yönetici) › Ayarlar › Personel hakları:** Cep telefonu için "Onaysız düzenlenir", E-posta için "Onaylı düzenlenir" seç, Kaydet. **Beklenen:** kaydolur, listede iki seçenek de görünür.
+1. **Sen (yönetici) › Ayarlar › Özel alanlar › Standart alanlar tablosunda "Personel hakkı" sütunu:** Cep telefonu için "Onaysız düzenlenir", E-posta için "Onaylı düzenlenir" seç, Kaydet. **Beklenen:** kaydolur, listede iki seçenek de görünür.
 2. **Deneme personel hesabı:** Aç › Bilgilerimi güncelle. **Beklenen:** Cep telefonu yanında "(hemen işlenir)" notu.
 3. **Aynı hesap:** yalnız Cep telefonunu değiştir › Gönder. **Beklenen:** "Bilgileriniz güncellendi."; kartta yeni numara; onay bekliyor şeridi yok.
 4. **Sen:** o kişinin kartı › Değişiklik geçmişi. **Beklenen:** "Güncelleme · Cep telefonu · eski → yeni · Personel kendi kartında (onaysız hak)", kullanıcı = personel hesabı.

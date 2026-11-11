@@ -38,6 +38,14 @@
       this.c.audit.log("Ayarlar", `Personel dosya hakları güncellendi (fotoğraf ${v.foto ? "evet" : "hayır"}, ${v.turler.length} belge türü)`);
       this.c.bus.emit("personelhak:changed");
     }
+    // Tek alanın hakkını değiştirir (Özel alanlar tablosundaki sütundan)
+    setHak(k, h) {
+      this.c.access.require("admin");
+      if (!PH_LABEL[h]) throw new Error("Geçersiz hak");
+      const map = {};
+      for (const f of this.fields()) map[f.k] = f.k === k ? h : this.hak(f);
+      this.save(map);
+    }
     save(map) {
       this.c.access.require("admin");
       const list = [];
@@ -61,25 +69,15 @@
       this.draw();
     }
     draw() {
-      const ph = this.c.phak, m = ph.rules(), bh = ph.belgeHak();
-      const rows = ph.fields().map((f) => {
-        const kilit = PH_NOEDIT.includes(f.k), h = ph.hak(f, m);
-        const opts = Object.entries(PH_LABEL).map(([k, l]) => `<option value="${k}" ${k === h ? "selected" : ""}>${l}</option>`).join("");
-        return `<tr><td><b>${esc(f.l)}</b>${f.s ? ' <span class="tag t-amb">hassas</span>' : ""}</td><td>${kilit ? `<span class="muted">${h === "gizli" ? "Gizli" : "Kilitli (değiştirilemez)"}</span>` : `<select class="inp ph-sel" data-k="${esc(f.k)}">${opts}</select>`}</td></tr>`;
-      }).join("");
-      this.host.innerHTML = `<p class="muted sm">Personel rolündeki kişinin <b>kendi kartında</b> her alan için hakkı. <b>Gizli</b>: görmez. <b>Kilitli</b>: görür, değiştiremez. <b>Onaylı düzenlenir</b>: değişikliği gönderir, onaydan sonra kayda geçer. <b>Onaysız düzenlenir</b>: hemen kayda geçer, değişiklik geçmişine ve günlüğe yazılır. Varsayılan: hassas alanlar gizli, diğerleri kilitli. Kimlik alanları (sicil, ad, bölüm, kullanıcı adı) hiçbir zaman değiştirilemez. Kişiyi eşleştirmek için personel kaydındaki <b>Kullanıcı adı</b> alanı kullanılır (ALAN\\kullanici ya da kullanici).</p>
-      <div class="cf-wrap"><table class="grid-t mini cf-t"><thead><tr><th>Alan</th><th>Personel için</th></tr></thead><tbody>${rows}</tbody></table></div>
-      <h4 class="sec mt-3">Dosya yükleme (onaylı)</h4><p class="muted sm">İşaretli dosyaları personel kendi kartından yükler; yönetici onaylayınca fotoğraf/belge kartına işlenir. İşaretlenmeyen yüklenemez.</p>
+      const bh = this.c.phak.belgeHak();
+      this.host.innerHTML = `<h4 class="sec ft-baslik">Personel hakları: dosya yükleme (onaylı)</h4><p class="muted sm">Alan bazlı haklar (Gizli / Kilitli / Onaylı / Onaysız) yukarıdaki tablolarda <b>Personel hakkı</b> sütunundan seçilir. <b>Gizli</b>: personel görmez. <b>Kilitli</b>: görür, değiştiremez. <b>Onaylı düzenlenir</b>: değişiklik yöneticiye düşer. <b>Onaysız düzenlenir</b>: hemen kayda geçer. Aşağıda personelin kendi kartından yükleyebileceği dosyalar işaretlenir; yönetici onaylayınca kartına işlenir.</p>
       <label class="opt"><input type="checkbox" id="phFoto" ${bh.foto ? "checked" : ""}> Fotoğraf (en çok 2 MB, resim)</label>
       ${DOC_TYPES.map((t) => `<label class="opt"><input type="checkbox" data-phtur="${esc(t)}" ${bh.turler.includes(t) ? "checked" : ""}> Belge: ${esc(t)}</label>`).join("")}
       <div class="mt-2"><button class="btn btn-primary btn-sm" type="button" data-phsave>Kaydet</button></div>`;
       this.host.querySelector("[data-phsave]").addEventListener("click", () => {
-        const map = {};
-        for (const s of this.host.querySelectorAll(".ph-sel")) map[s.dataset.k] = s.value;
         try {
-          this.c.phak.save(map);
           this.c.phak.saveBelgeHak({ foto: this.host.querySelector("#phFoto").checked, turler: [...this.host.querySelectorAll("[data-phtur]:checked")].map((x) => x.dataset.phtur) });
-          toast("Personel alan hakları kaydedildi");
+          toast("Dosya yükleme hakları kaydedildi");
         } catch (e) {
           toast(e.message, "err");
         }

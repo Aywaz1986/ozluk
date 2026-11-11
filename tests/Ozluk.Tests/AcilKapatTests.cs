@@ -101,3 +101,28 @@ public class BelgeAdlandirTests
         Assert.Contains("GRANT EXECUTE ON dbo.sp_belge_adlandir", m);
     }
 }
+
+public class ZoomAyarTests
+{
+    [Theory]
+    [InlineData(0.1, 0.5)]
+    [InlineData(1.0, 1.0)]
+    [InlineData(1.254, 1.25)]
+    [InlineData(9.0, 2.0)]
+    public void Sinirla(double girdi, double beklenen) => Assert.Equal(beklenen, ZoomAyar.Sinirla(girdi));
+
+    [Fact]
+    public void YazOku_DosyadanGeriGelir_BozukDosyadaYuzde100()
+    {
+        var d = Path.Combine(Path.GetTempPath(), "ozluk-zoom-" + Guid.NewGuid().ToString("N") + ".txt");
+        try
+        {
+            Assert.Equal(1.0, ZoomAyar.Oku(d));            // dosya yok
+            ZoomAyar.Yaz(d, 1.5);
+            Assert.Equal(1.5, ZoomAyar.Oku(d));
+            File.WriteAllText(d, "bozuk");
+            Assert.Equal(1.0, ZoomAyar.Oku(d));
+        }
+        finally { File.Delete(d); }
+    }
+}

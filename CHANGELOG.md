@@ -10,6 +10,12 @@ Biçim: dilim bazlı, en yeni üstte. Sürüm numarası `0.1.<Actions çalışma
 - C#: SonarAnalyzer.CSharp ve ölü kod kuralları (IDE0051/0052/0059) uyarı olarak açıldı (derlemeyi bozmaz); CA2100 yanlış alarmı `.editorconfig` ile önerilere indirildi. Dependabot (aylık: nuget, actions).
 - Kapsam ölçümü (coverlet) ve SQLFluff bilerek eklenmedi; bkz. docs/KOD-SAGLIGI.md "Durum".
 
+### Dilim 17 — Ayar düzeni, kart sekmeleri, yakınlaştırma (SQL değişikliği yok)
+- Sol üstteki başlıkta "Bilgi yönetimi" iki kez yazıyordu; küçük punto alt başlık kaldırıldı.
+- "Personel hakları" sekmesi kalktı: her alanın hakkı (Gizli / Kilitli / Onaylı / Onaysız) Ayarlar › Özel alanlar tablolarında (özel ve standart alanlar) **Personel hakkı** sütunundan seçilir, seçince kaydolur. Dosya yükleme hakkı aynı sekmenin altına taşındı.
+- Ayarlar › Özel alanlar › **Kart sekmeleri**: özlük kartı sekmelerine ↑ ↓, Ad değiştir, Pasife al / Etkinleştir. İlk sekme ve Ayrılış bilgileri pasife alınamaz; Ek bilgiler ve Ayrılış bilgileri sırada sonda kalır. Ortak ayardır (`kart_sekmeleri`); kartta, yazdırmada, Görünürlük ve alan yeri listelerinde yeni ad ve sıra geçerlidir. Özgün haline döndürme düğmesi vardır.
+- Ekran yakınlaştırma: Ayarlar › Görünüm › %50–%200 (−, +, %100 ve seçim listesi); Ctrl +, Ctrl −, Ctrl 0 ve Ctrl + fare tekerleği de çalışır. Seçim bu bilgisayarda hatırlanır (`zoom.txt`).
+
 ### Dilim 16 — Belge adı standartlaştırma, fotoğraf kalitesi (şema 022, SQL sınanmadı)
 - Ayarlar › Belge kontrol listesi › "Mevcut belge adlarını standart ada çevir…": önce değişecek adlar örnekle listelenir, onaylanınca "NN - Ad Soyad - Tür" biçimine çevrilir (kişi içinde çakışırsa " (2)"). Yalnızca ad değişir; kişinin değişiklik geçmişine yazılır.
 - Fotoğraf kırpma çıktısı 300×400'den 900×1200'e, JPEG kalitesi %92'ye çıkarıldı (yeni yüklenen fotoğraflar küçülmez). Eski fotoğraflar yeniden yüklenince yeni kalitede olur.

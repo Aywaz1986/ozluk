@@ -14,27 +14,56 @@
         e.stopPropagation();
       }, true));
       host.addEventListener("click", (e) => this.click(e));
+      host.addEventListener("change", (e) => {
+        const s = e.target.closest?.("[data-phk]");
+        if (!s) return;
+        try {
+          this.c.phak.setHak(s.dataset.phk, s.value);
+          toast("Personel hakkı kaydedildi");
+        } catch (er) {
+          toast(er.message || String(er), "err");
+          this.draw();
+        }
+      }, true);
+    }
+    // Personelin kendi kartındaki hakkı (Dilim 14a/14b/14c): gizli / kilitli / onaylı / onaysız
+    hakCell(k) {
+      const ph = this.c.phak, f = FIELD_MAP[k];
+      if (!ph || !f) return '<span class="muted">—</span>';
+      const h = ph.hak(f);
+      if (PH_NOEDIT.includes(k)) return `<span class="muted" title="Bu alan personel tarafından değiştirilemez">${h === "gizli" ? "Gizli" : "Kilitli"}</span>`;
+      return `<select class="sel ft-form ph-sel" data-phk="${esc(k)}" aria-label="Personel hakkı: ${esc(f.l)}">${Object.entries(PH_LABEL).map(([v, l]) => `<option value="${v}" ${v === h ? "selected" : ""}>${esc(l.replace(" (doğrudan işlenir)", ""))}</option>`).join("")}</select>`;
     }
     draw() {
       const svc = this.c.cfields, list = [...svc.list()].sort((a, b) => a.sira - b.sira || a.id - b.id), e = this.edit;
       const row = (d) => `<tr class="${d.aktif ? "" : "cf-off"}"><td><b>${esc(d.etiket)}</b>${d.zorunlu ? ' <span class="tag t-amb">zorunlu</span>' : ""}${d.hassas ? ' <span class="tag">hassas</span>' : ""}${svc.takipGun("ek_" + d.id) ? ` <span class="tag t-ok">takip ${svc.takipGun("ek_" + d.id)} g</span>` : ""}${this.c.sgroups.scopeOf("ek_" + d.id).length ? ` <span class="tag t-amb" title="Yalnızca bu durumlarda görünür">yalnızca: ${esc(this.c.sgroups.scopeLabel("ek_" + d.id))}</span>` : ""}${this.c.vis.fieldOrg("ek_" + d.id).length ? ` <span class="tag t-amb" title="Yalnızca bu birimlerde görünür">birim: ${esc(this.c.vis.orgLabel(this.c.vis.fieldOrg("ek_" + d.id)))}</span>` : ""}</td>
-      <td>${esc(svc.typeLabel(d.tur))}</td><td>${esc(svc.placeLabel(d.sekme))}</td><td>${svc.recordCount(d.id)}</td>
+      <td>${esc(svc.typeLabel(d.tur))}</td><td>${esc(svc.placeLabel(d.sekme))}</td><td>${svc.recordCount(d.id)}</td><td>${this.hakCell("ek_" + d.id)}</td>
       <td>${d.aktif ? '<span class="tag t-ok">Etkin</span>' : '<span class="tag">Pasif</span>'}</td>
       <td class="cf-act"><button class="btn btn-sm" data-cf="up:${d.id}" type="button" aria-label="Yukarı" title="Yukarı">↑</button><button class="btn btn-sm" data-cf="down:${d.id}" type="button" aria-label="Aşağı" title="Aşağı">↓</button>
         ${d.aktif && d.tur === "date" ? `<button class="btn btn-sm" data-cf="tk:ek_${d.id}" type="button">${svc.takipGun("ek_" + d.id) ? "Takibi kapat" : "Süre takibi"}</button>` : ""}<button class="btn btn-sm" data-cf="scope:ek_${d.id}" type="button" title="Alanın hangi durumlarda görüneceği">Görünürlük</button><button class="btn btn-sm" data-cf="edit:${d.id}" type="button">Düzenle</button><button class="btn btn-sm" data-cf="${d.aktif ? "off" : "on"}:${d.id}" type="button">${d.aktif ? "Pasife al" : "Etkinleştir"}</button></td></tr>`;
+      const tcfg = TabCfg.read(this.c.database), tsira = tcfg.filter((x) => x.id <= 5);
+      const trow = (t) => {
+        const i = tsira.findIndex((x) => x.id === t.id), mv = t.id <= 5;
+        return `<tr class="${t.aktif ? "" : "cf-off"}"><td><b>${esc(t.ad)}</b>${t.ad !== TAB_AD0[t.id] ? ` <span class="muted xs">(özgün ad: ${esc(TAB_AD0[t.id])})</span>` : ""}</td><td>${t.aktif ? '<span class="tag t-ok">Etkin</span>' : '<span class="tag">Pasif</span>'}</td>
+        <td class="cf-act">${mv ? `<button class="btn btn-sm" data-ct="up:${t.id}" type="button" aria-label="Yukarı" title="Yukarı" ${i === 0 ? "disabled" : ""}>↑</button><button class="btn btn-sm" data-ct="down:${t.id}" type="button" aria-label="Aşağı" title="Aşağı" ${i === tsira.length - 1 ? "disabled" : ""}>↓</button>` : ""}<button class="btn btn-sm" data-ct="ren:${t.id}" type="button">Ad değiştir</button>${TAB_KILIT.includes(t.id) ? "" : `<button class="btn btn-sm" data-ct="${t.aktif ? "off" : "on"}:${t.id}" type="button">${t.aktif ? "Pasife al" : "Etkinleştir"}</button>`}</td></tr>`;
+      };
       const std = svc.stdList(), tabName = (id) => PLACE_TABS.find((t) => t.id === id)?.l || "—";
-      const srow = (f2) => `<tr class="${f2.aktif ? "" : "cf-off"}"><td><b>${esc(f2.l)}</b>${f2.l !== f2.l0 ? ` <span class="muted xs">(özgün ad: ${esc(f2.l0)})</span>` : ""}${f2.s ? ' <span class="tag">hassas</span>' : ""}${svc.takipGun(f2.k) ? ` <span class="tag t-ok">takip ${svc.takipGun(f2.k)} g</span>` : ""}${this.c.sgroups.scopeOf(f2.k).length ? ` <span class="tag t-amb" title="Yalnızca bu durumlarda görünür">yalnızca: ${esc(this.c.sgroups.scopeLabel(f2.k))}</span>` : ""}${this.c.vis.fieldOrg(f2.k).length ? ` <span class="tag t-amb" title="Yalnızca bu birimlerde görünür">birim: ${esc(this.c.vis.orgLabel(this.c.vis.fieldOrg(f2.k)))}</span>` : ""}</td><td>${esc(svc.typeLabel(f2.t === "int" ? "num" : f2.t))}</td><td>${esc(tabName(f2.tab))}</td><td>${svc.stdCount(f2.k)}</td>
+      const srow = (f2) => `<tr class="${f2.aktif ? "" : "cf-off"}"><td><b>${esc(f2.l)}</b>${f2.l !== f2.l0 ? ` <span class="muted xs">(özgün ad: ${esc(f2.l0)})</span>` : ""}${f2.s ? ' <span class="tag">hassas</span>' : ""}${svc.takipGun(f2.k) ? ` <span class="tag t-ok">takip ${svc.takipGun(f2.k)} g</span>` : ""}${this.c.sgroups.scopeOf(f2.k).length ? ` <span class="tag t-amb" title="Yalnızca bu durumlarda görünür">yalnızca: ${esc(this.c.sgroups.scopeLabel(f2.k))}</span>` : ""}${this.c.vis.fieldOrg(f2.k).length ? ` <span class="tag t-amb" title="Yalnızca bu birimlerde görünür">birim: ${esc(this.c.vis.orgLabel(this.c.vis.fieldOrg(f2.k)))}</span>` : ""}</td><td>${esc(svc.typeLabel(f2.t === "int" ? "num" : f2.t))}</td><td>${esc(tabName(f2.tab))}</td><td>${svc.stdCount(f2.k)}</td><td>${this.hakCell(f2.k)}</td>
       <td>${f2.locked ? '<span class="tag">Çekirdek</span>' : f2.aktif ? '<span class="tag t-ok">Etkin</span>' : '<span class="tag">Pasif</span>'}</td>
       <td class="cf-act"><button class="btn btn-sm" data-cf="sup:${f2.k}" type="button" aria-label="Yukarı" title="Aynı sekmede yukarı">↑</button><button class="btn btn-sm" data-cf="sdown:${f2.k}" type="button" aria-label="Aşağı" title="Aynı sekmede aşağı">↓</button><button class="btn btn-sm" data-cf="sedit:${f2.k}" type="button">Ad / yer</button>${f2.locked ? "" : `<button class="btn btn-sm" data-cf="scope:${f2.k}" type="button" title="Alanın hangi durumlarda görüneceği">Görünürlük</button>`}${f2.aktif && svc.canTrack(f2.k) ? `<button class="btn btn-sm" data-cf="tk:${f2.k}" type="button">${svc.takipGun(f2.k) ? "Takibi kapat" : "Süre takibi"}</button>` : ""}${f2.locked ? '<span class="muted xs">pasife alınamaz</span>' : `<button class="btn btn-sm" data-cf="${f2.aktif ? "soff" : "son"}:${f2.k}" type="button">${f2.aktif ? "Pasife al" : "Etkinleştir"}</button>`}</td></tr>`;
       const f = e ? this.form(e) : "";
       this.host.innerHTML = `<section><h4 class="sec ft-baslik">Özel alanlar (ek tablo başlıkları)</h4>
       <p class="muted sm">Standart formun dışında ek bilgi gerektiğinde buradan alan ekleyin; alan personel tablosunda, özlük kartında, yeni personel sihirbazında, içe/dışa aktarmada ve (liste türünde) analizde otomatik görünür.
       <b>Pasife alınan alan</b> ekranlardan kalkar ama girilmiş veriler silinmez; yeniden etkinleştirince geri gelir.</p>
-      ${list.length ? `<div class="cf-wrap"><table class="grid-t mini cf-t"><thead><tr><th>Alan</th><th>Tür</th><th>Yer</th><th>Dolu kayıt</th><th>Durum</th><th></th></tr></thead><tbody>${list.map(row).join("")}</tbody></table></div>` : '<p class="muted">Henüz özel alan tanımlanmadı.</p>'}
+      ${list.length ? `<div class="cf-wrap"><table class="grid-t mini cf-t"><thead><tr><th>Alan</th><th>Tür</th><th>Yer</th><th>Dolu kayıt</th><th>Personel hakkı</th><th>Durum</th><th></th></tr></thead><tbody>${list.map(row).join("")}</tbody></table></div>` : '<p class="muted">Henüz özel alan tanımlanmadı.</p>'}
       ${f || '<div class="mt-2"><button class="btn" data-cf="new" type="button">+ Yeni alan ekle</button></div>'}</section>
+      <section class="mt-4"><h4 class="sec ft-baslik">Kart sekmeleri</h4>
+      <p class="muted sm">Özlük kartındaki sekme başlıklarının sırasını, görünen adını ve durumunu buradan değiştirin. <b>Pasife alınan sekme</b> kartta görünmez; içindeki alanların verisi silinmez, yeniden etkinleştirince geri gelir. İlk sekme (çekirdek alanlar) ve Ayrılış bilgileri pasife alınamaz; Ek bilgiler ve Ayrılış bilgileri sırada hep sonda kalır.</p>
+      <div class="cf-wrap"><table class="grid-t mini cf-t"><thead><tr><th>Sekme</th><th>Durum</th><th></th></tr></thead><tbody>${tcfg.map(trow).join("")}</tbody></table></div>
+      <div class="mt-2"><button class="btn btn-sm" data-ct="reset:0" type="button">Özgün ad, sıra ve duruma döndür</button></div></section>
       <section class="mt-4"><h4 class="sec ft-baslik">Standart alanlar</h4>
       <p class="muted sm">Hazır gelen alanlar. Kullanmadığınız alanı pasife alabilirsiniz; ekranlardan kalkar, <b>kayıtlardaki veri silinmez</b>. “Çekirdek” alanlar sistemin çalışması için gereklidir.</p>
-      <div class="cf-wrap"><table class="grid-t mini cf-t"><thead><tr><th>Alan</th><th>Tür</th><th>Yer</th><th>Dolu kayıt</th><th>Durum</th><th></th></tr></thead><tbody>${std.map(srow).join("")}</tbody></table></div></section>`;
+      <div class="cf-wrap"><table class="grid-t mini cf-t"><thead><tr><th>Alan</th><th>Tür</th><th>Yer</th><th>Dolu kayıt</th><th>Personel hakkı</th><th>Durum</th><th></th></tr></thead><tbody>${std.map(srow).join("")}</tbody></table></div></section>`;
     }
     // "Ad / yer" düzenleme penceresi (açılır pencere)
     openStdEdit(k) {
@@ -97,7 +126,25 @@
       const q = (id) => this.host.querySelector(id);
       return { id: this.edit.id, etiket: q("#cfName").value, tur: q("#cfType").value, secenekler: q("#cfOpts").value, sekme: +q("#cfTab").value, zorunlu: q("#cfReq").checked, hassas: q("#cfSens").checked, genis: q("#cfWide").checked, col: !!q("#cfCol")?.checked };
     }
+    async tabClick(b) {
+      const [a, ids] = b.dataset.ct.split(":"), id = +ids;
+      try {
+        if (a === "up" || a === "down") TabCfg.move(this.c, id, a === "up" ? -1 : 1);
+        else if (a === "ren") {
+          const cur = TabCfg.read(this.c.database).find((x) => x.id === id).ad, v = await promptDialog({ title: "Sekme adını değiştir", label: "Kartta görünecek ad", value: cur });
+          if (v == null || v === cur) return;
+          TabCfg.rename(this.c, id, v);
+          toast("Sekme adı güncellendi");
+        } else if (a === "off" || a === "on") TabCfg.setActive(this.c, id, a === "on");
+        else if (a === "reset") TabCfg.reset(this.c);
+      } catch (err) {
+        toast(err.message, "err");
+      }
+      this.draw();
+    }
     async click(e) {
+      const ct = e.target.closest("[data-ct]");
+      if (ct) return this.tabClick(ct);
       const b = e.target.closest("[data-cf]");
       if (!b) return;
       const [a, ids] = b.dataset.cf.split(":"), id = +ids, svc = this.c.cfields;
