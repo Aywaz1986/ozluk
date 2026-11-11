@@ -13,6 +13,9 @@ Biçim: dilim bazlı, en yeni üstte. Sürüm numarası `0.1.<Actions çalışma
 ### Dilim 17b — Zaman aşımı payı
 - Başka bilgisayarlardan bağlanırken "Execution Timeout Expired" / geç bağlanma: bağlantı bekleme süresi 10 → 20 sn, komut süresi 30 → 120 sn.
 
+### Dilim 17c — Personel kartında güncelleme düğmesi
+- "Bilgilerimi güncelle" düğmesi uzun kartın en altında kaldığı için görünmüyordu; artık başlığın yanında (üstte). Değiştirilebilir alan yoksa bunu açıkça söyleyen bir not çıkar.
+
 ### Dilim 17 — Ayar düzeni, kart sekmeleri, yakınlaştırma (SQL değişikliği yok)
 - Sol üstteki başlıkta "Bilgi yönetimi" iki kez yazıyordu; küçük punto alt başlık kaldırıldı.
 - "Personel hakları" sekmesi kalktı: her alanın hakkı (Gizli / Kilitli / Onaylı / Onaysız) Ayarlar › Özel alanlar tablolarında (özel ve standart alanlar) **Personel hakkı** sütunundan seçilir, seçince kaydolur. Dosya yükleme hakkı aynı sekmenin altına taşındı.

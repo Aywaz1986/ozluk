@@ -80,10 +80,10 @@
         const b = bek.get(f.k);
         return `<div class="sc-r"><span class="sc-l">${esc(f.l)}</span><span class="sc-v">${b ? `<span class="old">${esc(phShow(f, r[f.k]))}</span> <b>${esc(phShow(f, b.yeni))}</b> <span class="tag t-amb">⏳ onay bekliyor</span>` : esc(phShow(f, r[f.k])) || '<span class="muted">—</span>'}</span></div>`;
       }).join("");
-      this.root.innerHTML = `<div class="sc-box sc-wide"><p class="muted sm" style="margin:0">Merhaba</p><h2>${esc(r.adi_soyadi)}</h2><p class="muted" style="margin-top:0">Sicil ${esc(r.sicil_no)}</p>
+      this.root.innerHTML = `<div class="sc-box sc-wide"><p class="muted sm" style="margin:0">Merhaba</p><div class="flex items-center justify-between gap-2 flex-wrap"><h2 style="margin:0">${esc(r.adi_soyadi)}</h2>${duz ? '<button class="btn btn-primary" type="button" data-self-edit>Bilgilerimi güncelle</button>' : ""}</div><p class="muted" style="margin-top:4px">Sicil ${esc(r.sicil_no)}</p>${duz ? "" : '<p class="muted sm">Bu kartta sizin değiştirebileceğiniz bir bilgi tanımlı değil. Değişiklik için İK ile iletişime geçin.</p>'}
         ${bek.size ? `<div class="sc-pend">⏳ Güncellemeniz onay bekliyor. Onaylanana kadar eski bilgiler geçerlidir.</div>` : ""}${retler}
         <div class="sc-list">${satir}</div>${this.dosyaHtml()}
-        ${duz ? '<div class="mt-2"><button class="btn btn-primary" type="button" data-self-edit>Bilgilerimi güncelle</button></div>' : '<p class="muted sm mt-2">Bilgilerinizde bir değişiklik varsa İK ile iletişime geçin.</p>'}</div>`;
+        ${duz ? '<div class="mt-2"><button class="btn btn-primary" type="button" data-self-edit>Bilgilerimi güncelle</button></div>' : ""}</div>`;
     }
     form() {
       const r = this.row(), L = this.fields().filter((x) => x.h === "onayli" || x.h === "onaysiz");
