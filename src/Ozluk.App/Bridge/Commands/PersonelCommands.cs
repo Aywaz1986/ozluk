@@ -43,6 +43,7 @@ public static class PersonelCommands
         r.Register("belgeSurumler", async (st, a) => await new BelgeService(st.RequireSql).SurumlerAsync(Args.I(a, "id")));
         r.Register("belgeSurumVeri", async (st, a) => await new BelgeService(st.RequireSql).SurumVeriAsync(Args.I(a, "sid")));
         r.Register("belgeSil", async (st, a) => { await new BelgeService(st.RequireSql).SilAsync(Args.I(a, "id")); return new { tamam = true }; });
+        r.Register("belgeAdlandir", async (st, a) => await new BelgeService(st.RequireSql).AdlandirAsync(a.GetProperty("ops")));
         r.Register("belgeTurDegistir", async (st, a) => { await new BelgeService(st.RequireSql).TurDegistirAsync(a.GetProperty("eski").GetString() ?? "", a.GetProperty("yeni").GetString() ?? ""); return new { tamam = true }; });
         r.Register("fotoYukle", async (st, a) => new { fotolar = await new BelgeService(st.RequireSql).FotolarAsync(a.GetProperty("ids")) });
         r.Register("alanYukle", async (st, a) => await new AlanService(st.RequireSql).YukleAsync());

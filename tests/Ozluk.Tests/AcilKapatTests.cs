@@ -87,3 +87,17 @@ public class DosyaTalebiTests
         Assert.DoesNotContain("GRANT SELECT", m);   // dosya tablosuna doğrudan izin yok
     }
 }
+
+public class BelgeAdlandirTests
+{
+    [Fact]
+    public void Betik22_YalnizcaAdDegisir_KapsamVeYetkiDenetlenir()
+    {
+        var m = Migrator.Scripts().Single(x => x.Surum == 22).Metin;
+        Assert.Contains("fn_yetki(N'edit')", m);
+        Assert.Contains("fn_kapsam(p.org_id, 1)", m);
+        Assert.Contains("UPDATE b SET dosya_adi = o.ad", m);
+        Assert.DoesNotContain("veri =", m);   // içeriğe dokunulmaz
+        Assert.Contains("GRANT EXECUTE ON dbo.sp_belge_adlandir", m);
+    }
+}
