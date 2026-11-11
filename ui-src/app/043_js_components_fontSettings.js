@@ -184,7 +184,7 @@ ${(() => { const a = this.c.requests.ayar(), ta = (id, v, r) => `<textarea id="$
         <p class="muted sm">Kurallar, içe aktarma şablonları, yedek ve sayaç ayarları, bilgi talebi şablonu, organizasyon seviye adları ile bu tarayıcıya özel ayarlar (yazı tipleri, logo, filigran, tablo sütunları, albüm yazıları) tek JSON dosyasına alınır. Kullanıcı PIN’leri ve güvenlik sorusu dosyaya <b>yazılmaz</b>.</p>
         <div class="flex gap-2 flex-wrap"><button class="btn btn-sm" data-a="set-export" type="button">Ayarları dosyaya aktar</button><label class="btn btn-sm">Ayar dosyası yükle<input type="file" id="setImp" accept=".json,application/json" hidden></label></div></section>`;
       })()}</div>
-      ${P("alan", "admin")}<div id="cfHost"></div><section style="margin-top:22px"><h4 class="sec ft-baslik">Kişi kartı sekmeleri: görünürlük</h4><div id="gvHost"></div></section><section style="margin-top:22px" class="srvonly" data-need="admin"><div id="phHost"></div></section></div>
+      ${P("alan", "admin")}<div id="cfHost"></div><section style="margin-top:22px" class="srvonly" data-need="admin"><div id="phHost"></div></section></div>
       ${P("veri", "admin")}<section><h4 class="sec ft-baslik">Belgeler ve dosya boyutu</h4>${(() => {
         const d = this.c.docs.stats();
         return `<p class="sm">Veritabanı dosyası: <b>${fmtBytes(d.db)}</b> · Belgeler: <b>${d.n}</b> dosya, <b>${fmtBytes(d.bytes)}</b>${d.orig > d.bytes * 1.15 ? ` <span class="muted">(sıkıştırma ile ${fmtBytes(d.orig - d.bytes)} tasarruf)</span>` : ""}</p><p class="muted sm">Belgeler ozluk.db içinde saklanır; her yedek de aynı oranda büyür. Otomatik yedek sayısını belge hacmine göre ayarlayın.${d.db > 314572800 ? " <b>Dosya 300 MB’ı aştı: yavaşlama olabilir, eski belgeleri azaltmayı düşünün.</b>" : ""}</p>`;
@@ -212,8 +212,6 @@ ${(() => { const a = this.c.requests.ayar(), ta = (id, v, r) => `<textarea id="$
       if (bgh) new DocTypesPanel(this.c).mount(bgh);
       const ich = this.root.querySelector("#icsHost");
       if (ich) this.c.ics.mount(ich);
-      const gvh = this.root.querySelector("#gvHost");
-      if (gvh) new VisibilityPanel(this.c).mount(gvh);
       this.zoomOku();
       const cf = this.root.querySelector("#cfHost");
       if (cf) new CustomFieldsPanel(this.c).mount(cf);
