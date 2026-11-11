@@ -126,3 +126,26 @@ public class ZoomAyarTests
         finally { File.Delete(d); }
     }
 }
+
+public class Collation23Tests
+{
+    [Fact]
+    public void Betik23_GeciciTabloSutunlariVeritabaniHarmanlamasinda()
+    {
+        var m = Migrator.Scripts().Single(x => x.Surum == 23).Metin;
+        int i = m.IndexOf("CREATE TABLE #l", StringComparison.Ordinal);
+        var satir = m[i..m.IndexOf(';', i)];
+        Assert.Contains("alan NVARCHAR(60) COLLATE DATABASE_DEFAULT", satir);
+        Assert.Contains("hak NVARCHAR(12) COLLATE DATABASE_DEFAULT", satir);
+    }
+
+    [Fact]
+    public void YeniGeciciTablolar_MetinSutunlarindaHarmanlamaBelirtilir()
+    {
+        // 019 sonrası betiklerde metin sütunlu geçici tablo açılıyorsa COLLATE DATABASE_DEFAULT şart (tempdb Latin1_General_CI_AS)
+        foreach (var s in Migrator.Scripts().Where(x => x.Surum >= 19 && x.Surum != 22))
+            foreach (System.Text.RegularExpressions.Match t in System.Text.RegularExpressions.Regex.Matches(s.Metin, @"CREATE TABLE #\w+ \(([^;]*)\);"))
+                foreach (var kol in t.Groups[1].Value.Split(", ").Where(k => k.Contains("NVARCHAR")))
+                    Assert.Contains("COLLATE DATABASE_DEFAULT", kol);
+    }
+}
