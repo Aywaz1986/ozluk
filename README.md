@@ -55,7 +55,6 @@ Ayrıntı: [`docs/PLAN.md`](docs/PLAN.md). Değişiklik geçmişi: [`CHANGELOG.m
 | 18 | Harmanlama düzeltmesi (şema 023), medeni durum, kart kaydırma | sınandı; docs/test-dilim-18.md |
 | 17 | Ayar düzeni: hak sütunu, kart sekmeleri, ekran yakınlaştırma | sınandı; docs/test-dilim-17.md |
 | 19 | Menü düzeni, görünürlük birleştirme, personel kartı filtresi | sınandı; docs/test-dilim-19.md |
-| 18 | Harmanlama düzeltmesi (şema 023), medeni durum, kart kaydırma | kodlandı; docs/test-dilim-18.md |
 | 17 | Ayar düzeni: hak sütunu, kart sekmeleri, ekran yakınlaştırma | kodlandı; docs/test-dilim-17.md |
 | 16 | Mevcut belge adlarını standartlaştırma, fotoğraf kalitesi | kodlandı; SQL (şema 022) sınanmadı; docs/test-dilim-16.md |
 | 14d | Personel fotoğraf/belge yükleme talebi + onay | kodlandı; SQL (şema 021) sınanmadı; docs/test-dilim-14d.md |
