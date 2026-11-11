@@ -161,7 +161,7 @@
   var PLACE_TABS = [...BASE_TABS, EK_TAB];
   var TABS = [...BASE_TABS, AYR_TAB];
   var KAN = ["0 Rh+", "0 Rh-", "A Rh+", "A Rh-", "B Rh+", "B Rh-", "AB Rh+", "AB Rh-"];
-  var MEDENI = ["Bekar", "Evli", "Dul", "Boşanmış"];
+  var MEDENI = ["Bekar", "Evli"];
   var BASE_FIELDS = [
     { k: "sicil_no", l: "Sicil no", tab: 1, req: 1 },
     { k: "adi_soyadi", l: "Adı soyadı", tab: 1, req: 1 },
