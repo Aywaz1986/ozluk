@@ -10,6 +10,9 @@ Biçim: dilim bazlı, en yeni üstte. Sürüm numarası `0.1.<Actions çalışma
 - C#: SonarAnalyzer.CSharp ve ölü kod kuralları (IDE0051/0052/0059) uyarı olarak açıldı (derlemeyi bozmaz); CA2100 yanlış alarmı `.editorconfig` ile önerilere indirildi. Dependabot (aylık: nuget, actions).
 - Kapsam ölçümü (coverlet) ve SQLFluff bilerek eklenmedi; bkz. docs/KOD-SAGLIGI.md "Durum".
 
+### Dilim 17b — Zaman aşımı payı
+- Başka bilgisayarlardan bağlanırken "Execution Timeout Expired" / geç bağlanma: bağlantı bekleme süresi 10 → 20 sn, komut süresi 30 → 120 sn.
+
 ### Dilim 17 — Ayar düzeni, kart sekmeleri, yakınlaştırma (SQL değişikliği yok)
 - Sol üstteki başlıkta "Bilgi yönetimi" iki kez yazıyordu; küçük punto alt başlık kaldırıldı.
 - "Personel hakları" sekmesi kalktı: her alanın hakkı (Gizli / Kilitli / Onaylı / Onaysız) Ayarlar › Özel alanlar tablolarında (özel ve standart alanlar) **Personel hakkı** sütunundan seçilir, seçince kaydolur. Dosya yükleme hakkı aynı sekmenin altına taşındı.

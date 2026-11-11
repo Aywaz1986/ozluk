@@ -16,7 +16,8 @@ public class SqlService
             DataSource = c.Server,
             InitialCatalog = c.Database,
             ApplicationName = "OzlukDemo",
-            ConnectTimeout = 10,
+            ConnectTimeout = 20,     // uzak/yavaş ağdaki bilgisayarlar için (önceden 10 sn)
+            CommandTimeout = 120,    // varsayılan 30 sn büyük yüklemelerde 'Execution Timeout Expired' veriyordu
             Pooling = true,
             Encrypt = c.Encrypt ? SqlConnectionEncryptOption.Mandatory : SqlConnectionEncryptOption.Optional,
             TrustServerCertificate = c.Trust,
