@@ -45,7 +45,8 @@
         yanit: (r) => r.state === "yanit",
         gecti: (r) => r.state === "gecti",
         tamam: (r) => r.state === "uygulandi",
-        iptal: (r) => r.state === "iptal"
+        iptal: (r) => r.state === "iptal",
+        onay: () => false
       };
     }
     // Arama: ad soyad, sicil veya e-posta (Türkçe karakter/büyük-küçük harf duyarsız)
@@ -62,8 +63,11 @@
       const q = requests.counts(), all = requests.list();
       const P = this.pred(), hit = this.q.trim() ? all.filter((r) => this.match(r)) : null;
       const cnt = hit ? Object.fromEntries(Object.keys(P).map((k) => [k, hit.filter(P[k]).length])) : { acik: q.gonderildi + q.gec, yanit: q.yanit, gecti: q.gec, tamam: q.tamam, iptal: all.filter((r) => r.state === "iptal").length };
+      const onayOn = !!(this.c.degisiklik && access.can("onay"));
+      const onayN = onayOn ? this.c.degisiklik.bekleyen().length : 0;
       const TABS2 = [["acik", "Açık talepler"], ["yanit", "Yanıt gelenler"], ["gecti", "Süresi geçenler"], ["tamam", "Tamamlananlar"], ["iptal", "İptal"]];
-      const rows = this.rows();
+      if (onayOn) TABS2.push(["onay", "Onay bekleyenler"]);
+      const rows = this.tab === "onay" ? [] : this.rows();
       const ids = new Set(this.rows(false).map((r) => r.id));
       for (const id of [...this.sel]) if (!ids.has(id)) this.sel.delete(id);
       const remindable = rows.filter((r) => r.durum === "gonderildi");
@@ -76,13 +80,15 @@
         if (r.state === "iptal") return b("resend", "Yeniden gönder");
         return "";
       };
-      this.root.innerHTML = `<div class="pane fs-talep scroll"><div class="bt-head"><h2 class="ft-baslik">Bilgi talepleri ve güncelleme</h2><div class="grow"></div>${access.can("onay") && this.c.degisiklik ? `<button class="btn" data-act="onay" type="button">Onay bekleyenler <span class="navcount navbadge" id="onaycount" ${this.c.degisiklik.bekleyen().length ? "" : "hidden"}>${this.c.degisiklik.bekleyen().length}</span></button>` : ""}
+      this.root.innerHTML = `<div class="pane fs-talep scroll"><div class="bt-head"><h2 class="ft-baslik">Bilgi talepleri ve güncelleme</h2><div class="grow"></div>
       <input type="search" id="btQ" class="inp" style="width:260px" placeholder="Ad, sicil veya e-posta ara…" value="${esc(this.q)}" aria-label="Talep ara"><button class="btn" data-act="load" data-need="edit" type="button">Yanıt dosyalarını yükle…</button>
       <button class="btn" data-act="bulk" data-need="edit" type="button">Toplu talep…</button><button class="btn btn-primary" data-act="new" data-need="edit" type="button">+ Yeni talep</button></div>
-      <div class="bt-tabs" role="tablist">${TABS2.map(([k, l]) => `<button class="bt-tab" role="tab" aria-selected="${this.tab === k}" data-tab="${k}" type="button">${l} <span class="bt-n">${cnt[k]}</span></button>`).join("")}</div>
-      ${remindable.length && this.tab !== "tamam" ? `<div class="bt-bulk"><span class="muted sm">${this.sel.size ? this.sel.size + " talep seçili" : "Hatırlatılacak talepleri seçin"}</span><button class="btn btn-sm" data-act="bulkRemind" data-need="edit" type="button" ${this.sel.size ? "" : "disabled"}>Seçilenleri hatırlat (.eml paketi)</button><button class="btn btn-sm" data-act="selAll" type="button">${this.sel.size === remindable.length ? "Seçimi kaldır" : "Tümünü seç"}</button></div>` : ""}
-      ${rows.length ? `<table class="tbl bt-tbl"><thead><tr><th></th><th>Personel</th><th>Tür</th><th>Alan</th><th>E-posta</th><th>Gönderim</th><th>Son tarih</th><th>Durum</th><th>Hatırlatma</th><th></th></tr></thead><tbody>${rows.map((r) => `<tr><td>${r.durum === "gonderildi" ? `<input type="checkbox" data-pick="${r.id}" ${this.sel.has(r.id) ? "checked" : ""} aria-label="Seç">` : ""}</td><td><button class="lnk" data-open="${r.personel_id}" type="button">${esc(r.adi_soyadi || "(silinmiş)")}</button><div class="muted xs">${esc(r.sicil_no || "")}</div></td><td>${turL[r.tur] || r.tur}</td><td>${r.keys.length}</td><td>${esc(r.eposta || "")}</td><td>${fmtDate((r.gonderim || "").slice(0, 10))}</td><td>${fmtDate(r.son_tarih)}</td><td>${durL(r)}</td><td>${r.hatirlatma || 0}${r.son_hatirlatma ? `<div class="muted xs">${fmtDate(String(r.son_hatirlatma).slice(0, 10))}</div>` : ""}</td><td class="bt-act">${actions(r)}</td></tr>`).join("")}</tbody></table>` : `<p class="muted bt-empty">${this.q.trim() ? "Aramaya uyan talep yok (diğer sekmelere bakın)." : "Bu sekmede talep yok."}</p>`}
+      <div class="bt-tabs" role="tablist">${TABS2.map(([k, l]) => `<button class="bt-tab" role="tab" aria-selected="${this.tab === k}" data-tab="${k}" type="button">${l} ${k === "onay" ? `<span class="bt-n bt-red" id="onaycount" ${onayN ? "" : "hidden"}>${onayN}</span>` : `<span class="bt-n">${cnt[k]}</span>`}</button>`).join("")}</div>
+      ${this.tab === "onay" ? '<div id="btOnay"></div>' : ""}
+      ${remindable.length && this.tab !== "tamam" && this.tab !== "onay" ? `<div class="bt-bulk"><span class="muted sm">${this.sel.size ? this.sel.size + " talep seçili" : "Hatırlatılacak talepleri seçin"}</span><button class="btn btn-sm" data-act="bulkRemind" data-need="edit" type="button" ${this.sel.size ? "" : "disabled"}>Seçilenleri hatırlat (.eml paketi)</button><button class="btn btn-sm" data-act="selAll" type="button">${this.sel.size === remindable.length ? "Seçimi kaldır" : "Tümünü seç"}</button></div>` : ""}
+      ${this.tab === "onay" ? "" : rows.length ? `<table class="tbl bt-tbl"><thead><tr><th></th><th>Personel</th><th>Tür</th><th>Alan</th><th>E-posta</th><th>Gönderim</th><th>Son tarih</th><th>Durum</th><th>Hatırlatma</th><th></th></tr></thead><tbody>${rows.map((r) => `<tr><td>${r.durum === "gonderildi" ? `<input type="checkbox" data-pick="${r.id}" ${this.sel.has(r.id) ? "checked" : ""} aria-label="Seç">` : ""}</td><td><button class="lnk" data-open="${r.personel_id}" type="button">${esc(r.adi_soyadi || "(silinmiş)")}</button><div class="muted xs">${esc(r.sicil_no || "")}</div></td><td>${turL[r.tur] || r.tur}</td><td>${r.keys.length}</td><td>${esc(r.eposta || "")}</td><td>${fmtDate((r.gonderim || "").slice(0, 10))}</td><td>${fmtDate(r.son_tarih)}</td><td>${durL(r)}</td><td>${r.hatirlatma || 0}${r.son_hatirlatma ? `<div class="muted xs">${fmtDate(String(r.son_hatirlatma).slice(0, 10))}</div>` : ""}</td><td class="bt-act">${actions(r)}</td></tr>`).join("")}</tbody></table>` : `<p class="muted bt-empty">${this.q.trim() ? "Aramaya uyan talep yok (diğer sekmelere bakın)." : "Bu sekmede talep yok."}</p>`}
       </div>`;
+      if (this.tab === "onay") this.c.inbox?.embed(this.root.querySelector("#btOnay"));
       for (const b of this.root.querySelectorAll("[data-need]")) if (!access.can(b.dataset.need)) b.disabled = true;
     }
     async onClick(e) {
@@ -98,7 +104,6 @@
       const a = e.target.closest("[data-act]");
       if (!a) return;
       const act = a.dataset.act, id = +a.dataset.id;
-      if (act === "onay") return bus.emit("ui:onay");
       try {
         if (act === "new") return this.pickPerson();
         if (act === "bulk") return bus.emit("info:bulk", { onDone: () => this.active && this.render() });

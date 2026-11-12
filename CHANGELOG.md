@@ -13,6 +13,12 @@ Biçim: dilim bazlı, en yeni üstte. Sürüm numarası `0.1.<Actions çalışma
 ### Dilim 17b — Zaman aşımı payı
 - Başka bilgisayarlardan bağlanırken "Execution Timeout Expired" / geç bağlanma: bağlantı bekleme süresi 10 → 20 sn, komut süresi 30 → 120 sn.
 
+### Dilim 22 — Onay sekmesi, yüzen panel, kurum varsayılanı kapsamı (yeni SQL yok)
+- **Onay bekleyenler** düğmeden çıktı: Bilgi talepleri ve güncelleme ekranında "İptal"in yanında yeni sekme; sekmede ve sol menüdeki rozette bekleyen sayısı kırmızı gösterilir (yeni talep gelince kendiliğinden güncellenir).
+- **Yüzen bağlantı paneli** (sol alt): başlığından sürüklenir (konum hatırlanır, başlığa çift tıklayınca sol alta döner), ▁ simge durumu, ▢ büyüt/eski boyut, +/– ayrıntıyı aç/daralt.
+- **Cam tema:** Ayarlar, Veri sağlığı dahil tüm tablolar oval köşeli, yarı saydam satırlı olur.
+- **Kurum varsayılanı kapsamı:** Ayarlar › Görünüm › "Kurum varsayılanı yap…" kapsam penceresi (onay kutuları: Tema, Yazı tipleri, Yazı boyutları, Ekran yakınlaştırma; "Tümünü seç"). Yalnız işaretlenenler yazılır/kaldırılır, diğerlerine dokunulmaz. Kullanıcı kendi tercihini değiştirebilir; "Kurum varsayılanına dön" kişisel tercihleri siler. Yeni köprü komutları: `yakinlastirUygula`, `yakinlastirSifirla`; `yakinlastirOku` artık `kisisel` döner. Ayar: `kurum_varsayilan` (eski `tema_varsayilan` kendiliğinden devralınır).
+
 ### Dilim 21 — Temalar (yeni SQL yok)
 - Çoklu tema yapısı: hazır **Çelik** (şimdiki görünüm) ve **Gök Mavi** (cam/buzlu görünüm, beyaz hap menü, yuvarlak kartlar). Ayarlar › Görünüm › Tema.
 - Herkes kendi temasını seçer (kişisel; sunucuya kişisel tercih olarak eşlenir). "Cam efektini kapat" yavaş bilgisayarlar içindir.

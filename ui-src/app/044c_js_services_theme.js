@@ -35,7 +35,7 @@
     },
     varsayilan(db) {
       try {
-        return (db || this._db)?.get("SELECT deger FROM ayarlar WHERE anahtar='tema_varsayilan'")?.deger || "celik";
+        return KurumVar.oku(db || this._db).tema || "celik";
       } catch {
         return "celik";
       }
@@ -95,9 +95,7 @@
       this.uygulaSecili(ctx.database);
     },
     varsayilanYap(ctx, id) {
-      ctx.access.require("admin");
       if (!this.liste(ctx.database).some((x) => x.id === id)) throw new Error("Tema bulunamadı");
-      ctx.database.run("INSERT INTO ayarlar (anahtar,deger) VALUES ('tema_varsayilan',?) ON CONFLICT(anahtar) DO UPDATE SET deger=excluded.deger", [id]);
-      ctx.audit.log("Ayarlar", "Kurum varsayılan teması: " + id);
+      KurumVar.yaz(ctx, { tema: id });
     }
   };

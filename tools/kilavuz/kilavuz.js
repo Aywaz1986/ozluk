@@ -50,6 +50,11 @@ C.push(p("Ayarlar › Görünüm › **Tema** bölümünden görünümü seçers
 C.push(...img("16_tema_ayar","Ayarlar › Görünüm › Tema seçimi."));
 C.push(...img("17_tema_gok","Gök Mavi teması (genel analiz)."));
 C.push(p("**Yönetici** ayrıca: **Seçili temadan yeni tema** ile kopya oluşturup 14 rengi, üç zemin rengini, cam açık/kapalı, köşe yuvarlaklığı, bulanıklık ve kart opaklığını değiştirebilir (değişiklik anında görünür; Vazgeç geri alır). **Seçili temayı düzenle** ve **Sil** yalnız özel temalarda vardır; hazır temalar değiştirilemez. **Seçiliyi kurum varsayılanı yap** ile tema seçmemiş herkes o temayla açılır."));
+C.push(h2("2.5 Bağlantı paneli (sol alt)"));
+C.push(p("Sol alttaki yeşil panel sunucu durumunu gösterir (Bağlandı / Kaydediliyor / Hata). Başlığından tutup **ekranın istediğiniz yerine sürükleyebilirsiniz**; konumu hatırlanır, başlığa çift tıklayınca sol alta döner. Düğmeler: **▁** simge durumuna küçültür (tıklayınca geri gelir), **▢** büyütür / eski boyuta döndürür, **+ / –** ayrıntıyı açar veya daraltır."));
+C.push(h2("2.6 Kurum varsayılanı"));
+C.push(p("Yönetici, Ayarlar › Görünüm › **Kurum varsayılanı yap…** ile seçtiği ayarları herkes için başlangıç değeri yapar. Açılan pencerede **Tema, Yazı tipleri, Yazı boyutları, Ekran yakınlaştırma** onay kutularıyla seçilir; yalnız işaretlenenler kaydedilir, işaretlenmeyenlere dokunulmaz. **Seçilenleri varsayılandan kaldır** ile geri alınır."));
+C.push(p("Her kullanıcı kendi oturumunda bu ayarları değiştirebilir; kişisel tercih kurum varsayılanının önündedir. **Kurum varsayılanına dön** düğmesi kişisel tercihleri siler."));
 C.push(h1("3. Genel analiz"));
 C.push(p("Uygulama açılınca ilk bu ekran gelir. Üstte toplam ve aktif çalışan sayıları, bekleyen bilgi talepleri; altında “Dikkat edilecekler” kartları (eksik TC, doğum tarihi, fotoğraf vb.) bulunur. Kartlara tıklayınca ilgili kişiler listelenir."));
 C.push(b("**Organizasyon dağılımı:** Birimlere göre sayılar. Bir birime tıklayarak içine inilir."));
@@ -106,8 +111,8 @@ C.push(n("Uygulama, bilgisayarda klasik Outlook açıksa Outlook’ta taslak aç
 C.push(n("Talep **Açık talepler** sekmesinde görünür. Süresi geçenler **Süresi geçenler** sekmesine düşer; **Hatırlat** ile yeniden e-posta hazırlanır.","n4"));
 C.push(n("Kişi yanıtını e-postayla gönderdiyse **Yanıt yükle** ile dosya içe aktarılır; talep **Tamamlanan**’a geçer.","n4"));
 C.push(h2("7.2 Onay bekleyenler"));
-C.push(p("Personelin kendi kartından gönderdiği güncellemeler (onaylı hakla verilmişse) yöneticiye düşer. Ekranın sağ üstündeki **Onay bekleyenler (n)** düğmesine basın; yanındaki sayı bekleyen adedini gösterir."));
-C.push(...img("05_onay","Onay bekleyen değişiklikler penceresi (bekleyen yoksa boştur)."));
+C.push(p("Personelin kendi kartından gönderdiği güncellemeler (onaylı hakla verilmişse) yöneticiye düşer. Ekranın üstündeki sekmelerde **İptal**\u2019in yanındaki **Onay bekleyenler** sekmesine geçin. Sekme üzerindeki ve sol menüdeki **kırmızı rozet** bekleyen kayıt sayısını gösterir; yeni talep gelince kendiliğinden güncellenir."));
+C.push(...img("05_onay","Onay bekleyenler sekmesi (bekleyen yoksa boştur)."));
 C.push(b("Her talepte alan, eski değer ve yeni değer yan yana görünür."));
 C.push(b("**Onayla** değeri karta yazar; **Reddet** talebi kapatır. Fotoğraf ya da belge talepleri önizlemeyle açılır."));
 C.push(b("Onaysız düzenleme hakkı verilen alanlar doğrudan kaydedilir; yalnız değişiklik günlüğüne işlenir."));

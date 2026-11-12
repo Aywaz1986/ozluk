@@ -1,0 +1,10 @@
+1. **Yönetici:** Bilgi talepleri ve güncelleme. **Beklenen:** sekmeler Açık talepler … İptal, **Onay bekleyenler**; üst sağdaki eski "Onay bekleyenler" düğmesi yok.
+2. **Personel hesabıyla** bir bilgi güncelleme gönder (onaylı hak). **Beklenen:** yönetici ekranında Onay bekleyenler sekmesinde ve sol menüdeki rozette kırmızı sayı çıkar (en geç ~20 sn); sekmeden onayla/reddet eskisi gibi çalışır; sayı düşer.
+3. **Sen:** Sol alttaki bağlantı panelini başlığından tut, ekranın ortasına sürükle. **Beklenen:** panel taşınır; uygulamayı kapatıp açınca aynı yerdedir. Başlığa çift tıkla: sol alta döner.
+4. **Sen:** Panelde ▁ (simge), sonra panele tıkla; ▢ (büyüt) ve tekrar ▢; +/– . **Beklenen:** simge durumunda küçük yeşil hap, tıklayınca geri gelir; büyütünce geniş ve ayrıntılı; eski boyuta döner.
+5. **Sen:** Tema "Gök Mavi" iken Ayarlar › Kullanıcılar, Organizasyon, Veri sağlığı ekranlarındaki tablolara bak. **Beklenen:** köşeleri oval, satırları açık yarı saydam. Çelik temada eskisi gibi.
+6. **Sen:** Ayarlar › Görünüm › "Kurum varsayılanı yap…". **Beklenen:** Tema / Yazı tipleri / Yazı boyutları / Ekran yakınlaştırma onay kutuları, her birinde "şu anki" ve "kurum varsayılanı" bilgisi.
+7. **Sen:** Yalnız **Tema**'yı işaretleyip "Seçilenleri varsayılan yap". **Beklenen:** yalnız tema kurum varsayılanı olur; yazı ve yakınlaştırma varsayılanları değişmez. Sonra yalnız **Ekran yakınlaştırma**'yı (örn. %110) işaretleyip kaydet: tema varsayılanı yerinde kalır.
+8. **Başka kullanıcı/PC** (hiç tema, yazı, zoom değiştirmemiş): uygulamayı aç. **Beklenen:** kurum teması, yazı ayarları ve yakınlaştırma uygulanır (zoom en geç ilk veri yüklenince).
+9. **Aynı kullanıcı:** temayı ve yakınlaştırmayı kendi isteğiyle değiştir. **Beklenen:** değişir ve kalır; kurum varsayılanı sonradan değişse de kendi tercihi korunur.
+10. **Aynı kullanıcı:** Ayarlar › Görünüm › "Kurum varsayılanına dön". **Beklenen:** kendi tema, yazı ve yakınlaştırma tercihleri silinir; kurum varsayılanı geçerli olur. Yönetici "Seçilenleri varsayılandan kaldır" ile bir ayarı varsayılandan çıkarabilir.

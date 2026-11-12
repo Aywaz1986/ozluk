@@ -8,7 +8,21 @@ public static class SystemCommands
     public static void Register(CommandRegistry r)
     {
         r.Register("yakinlastirOku", (st, a) =>
-            Task.FromResult<object?>(new { yuzde = (int)Math.Round((st.ZoomOku?.Invoke() ?? 1.0) * 100) }));
+            Task.FromResult<object?>(new { yuzde = (int)Math.Round((st.ZoomOku?.Invoke() ?? 1.0) * 100), kisisel = st.ZoomKisisel?.Invoke() ?? false }));
+        // Kurum varsayılanı: kalıcı yazmadan uygular (kişisel tercih zoom.txt'ye yalnız kullanıcı değiştirince yazılır)
+        r.Register("yakinlastirUygula", (st, a) =>
+        {
+            int y = Math.Clamp(Args.I(a, "yuzde"), ZoomAyar.Min, ZoomAyar.Max);
+            double f = st.ZoomUygula?.Invoke(y / 100.0) ?? 1.0;
+            return Task.FromResult<object?>(new { yuzde = (int)Math.Round(f * 100) });
+        });
+        // Kişisel tercihi siler; verilen yuzde (kurum varsayılanı) ya da %100 uygulanır
+        r.Register("yakinlastirSifirla", (st, a) =>
+        {
+            int y = Math.Clamp(Args.I(a, "yuzde", 100), ZoomAyar.Min, ZoomAyar.Max);
+            double f = st.ZoomSifirla?.Invoke(y / 100.0) ?? 1.0;
+            return Task.FromResult<object?>(new { yuzde = (int)Math.Round(f * 100) });
+        });
         r.Register("yakinlastirYaz", (st, a) =>
         {
             int y = Math.Clamp(Args.I(a, "yuzde"), ZoomAyar.Min, ZoomAyar.Max);
