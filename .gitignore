@@ -30,3 +30,4 @@ secrets*
 
 # Derleme sırasında ui-src/build.py ile üretilir
 src/Ozluk.App/Ui/index.html
+tools/kilavuz/shots/

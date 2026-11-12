@@ -13,6 +13,15 @@ Biçim: dilim bazlı, en yeni üstte. Sürüm numarası `0.1.<Actions çalışma
 ### Dilim 17b — Zaman aşımı payı
 - Başka bilgisayarlardan bağlanırken "Execution Timeout Expired" / geç bağlanma: bağlantı bekleme süresi 10 → 20 sn, komut süresi 30 → 120 sn.
 
+### Dilim 21 — Temalar (yeni SQL yok)
+- Çoklu tema yapısı: hazır **Çelik** (şimdiki görünüm) ve **Gök Mavi** (cam/buzlu görünüm, beyaz hap menü, yuvarlak kartlar). Ayarlar › Görünüm › Tema.
+- Herkes kendi temasını seçer (kişisel; sunucuya kişisel tercih olarak eşlenir). "Cam efektini kapat" yavaş bilgisayarlar içindir.
+- Yönetici özel tema ekler/düzenler/siler (en çok 20): 14 renk, 3 zemin rengi, cam açık/kapalı, köşe yuvarlaklığı, bulanıklık, kart opaklığı; değişiklik canlı önizlenir. Kurum varsayılan temasını belirler (`temalar`, `tema_varsayilan` ayarları).
+- Yazdırma/PDF çıktıları temadan etkilenmez. Kılavuza "Tema" bölümü eklendi.
+
+### Kılavuz
+- `docs/Kullanma-Kilavuzu.docx`: resimli kullanma kılavuzu eklendi; üretim araçları `tools/kilavuz/`. Her dilimde güncel tutulur (CLAUDE.md).
+
 ### Dilim 20 — Düzen (şema 024)
 - Organizasyon › Tanımsız bölümler: "Personel" sütunu genişletildi, tablo ortalandı; "Ata" düğmesi "Şemaya Bağla" oldu, sığacak şekilde genişletildi.
 - Kullanıcılar ve yetkiler: satırda "Kaldır" (yeni SQL 024 `sp_kullanici_kaldir`): `dbo.kullanicilar` satırı ve özel yetkileri silinir. Kişi personel listesinde kullanıcı adıyla varsa bir sonraki girişte yalnız Personel yetkisi açılır. Kendini/personel kaydını kaldıramaz, son yönetici korunur (SQL sınanmadı).

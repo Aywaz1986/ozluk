@@ -37,6 +37,9 @@ SELECT k.hesap, k.rol, k.aktif, k.kapsam_org_id, o.ad AS kapsam_birimi
 FROM dbo.kullanicilar k LEFT JOIN dbo.organizasyon o ON o.id = k.kapsam_org_id;
 ```
 
+## Tema (Dilim 21)
+Tema **seçmek** herkesin hakkıdır (kişisel). Özel tema **tanımlamak/düzenlemek/silmek** ve **kurum varsayılan temasını** belirlemek yalnızca yönetici (ayar yazma) içindir; tanımlar ortak `temalar` ayarında durur.
+
 ## Rol yetkileri
 | Ne yapabilir | Yönetici | Düzenleyici (ik) | Görüntüleyici |
 |---|---|---|---|
@@ -66,6 +69,8 @@ FROM dbo.kullanicilar k LEFT JOIN dbo.organizasyon o ON o.id = k.kapsam_org_id;
 ## Kişiye özel yetki (Dilim 9a)
 Rol tablosu **varsayılan**dır (`dbo.rol_yetki`, 13 yetki kodu: `dbo.yetki_kod`). Yönetici bir kişi için tek tek yetki **ekleyebilir veya kaldırabilir** (`dbo.kullanici_yetki`, izin 1/0). Etkin yetki = kişiye özel kayıt varsa o, yoksa rolün varsayılanı (`fn_yetki`).
 Ekran: **Ayarlar > Kullanıcılar ve güvenlik > Kullanıcılar ve yetkiler…** (yalnızca kapsamı olmayan yönetici; 9d'de alt çubuktan buraya taşındı). Kullanıcı yönetimi yetkisi rolden gelir, kişiye özel değiştirilemez.
+
+**Kaldır (Dilim 20, SQL 024):** satırdaki "Kaldır" düğmesi `dbo.kullanicilar` kaydını ve özel yetkilerini siler (`sp_kullanici_kaldir`). Yalnızca kapsamı olmayan yönetici; kendi hesabını ve personel kayıtlarını kaldıramaz; son yönetici korunur. Kişi personel listesinde kullanıcı adıyla varsa sonraki girişte yalnız Personel yetkisi yeniden açılır.
 
 | Yetki kodu | Sunucuda zorunlu mu? | Nerede |
 |---|---|---|
