@@ -1,7 +1,7 @@
   // src/js/services/prefSync.js
   // Tarayıcıya özel tercihleri (yazı tipi, logo, filigran, albüm yazı tipi, sütunlar, sayfa boyutu, maskeleme) veritabanına da yazar.
   // Veritabanı açılınca (veya değiştirilince) veritabanındaki değerler esas alınır; veritabanında hiç tercih yoksa mevcut yerel değerler oraya aktarılır.
-  var PREF_KEYS = ["ozluk_font_settings_v1", "ozluk_logo_v1", "ozluk_logo_wm_v1", "ozluk_album_fonts_v1", "ozluk_cols_v1", "ozluk_pagesize", "ozluk_mask"];
+  var PREF_KEYS = ["ozluk_font_settings_v1", "ozluk_logo_v1", "ozluk_logo_wm_v1", "ozluk_album_fonts_v1", "ozluk_cols_v1", "ozluk_pagesize", "ozluk_mask", "ozluk_tema", "ozluk_cam"];
   var PREF_SET = Storage.prototype.setItem;
   var PREF_REM = Storage.prototype.removeItem;
   var PrefSync = class {

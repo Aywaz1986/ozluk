@@ -1,8 +1,8 @@
 const fs=require('fs');const d=require('docx');
 const {Document,Packer,Paragraph,TextRun,ImageRun,HeadingLevel,AlignmentType,Table,TableRow,TableCell,WidthType,ShadingType,BorderStyle,LevelFormat,PageBreak,TableOfContents,Footer,PageNumber}=d;
 const FONT="Calibri";
-const img=(n,cap)=>[new Paragraph({alignment:AlignmentType.CENTER,spacing:{before:120,after:60},keepNext:true,children:[new ImageRun({type:"png",data:fs.readFileSync(`shots/${n}.png`),transformation:{width:560,height:373},altText:{title:cap,description:cap,name:n}})]}),
- new Paragraph({alignment:AlignmentType.CENTER,spacing:{after:200},children:[new TextRun({text:cap,italics:true,size:18,color:"555555"})]})];
+let FIG=0;const img=(n,c0)=>{const cap="Şekil "+(++FIG)+" – "+c0;return [new Paragraph({alignment:AlignmentType.CENTER,spacing:{before:120,after:60},keepNext:true,children:[new ImageRun({type:"png",data:fs.readFileSync(`shots/${n}.png`),transformation:{width:560,height:373},altText:{title:cap,description:cap,name:n}})]}),
+ new Paragraph({alignment:AlignmentType.CENTER,spacing:{after:200},children:[new TextRun({text:cap,italics:true,size:18,color:"555555"})]})];};
 const h1=t=>new Paragraph({heading:HeadingLevel.HEADING_1,children:[new TextRun(t)]});
 const h2=t=>new Paragraph({heading:HeadingLevel.HEADING_2,children:[new TextRun(t)]});
 const run=(t)=>{const parts=t.split(/(\*\*[^*]+\*\*)/);return parts.map(p=>p.startsWith("**")?new TextRun({text:p.slice(2,-2),bold:true}):new TextRun(p));};
@@ -35,7 +35,7 @@ C.push(h2("2.1 Uygulamayı açmak"));
 C.push(n("Ozluk.exe dosyasına çift tıklayın. Aynı klasörde ek bir kurulum dosyası gerekmez.","n2"));
 C.push(n("Uygulama sunucuya Windows kimliğinizle kendiliğinden bağlanır. Sunucu adresi bilgisayara yönetici tarafından bir kez tanımlanır.","n2"));
 C.push(n("İlk açılışta veritabanı şeması eskiyse yönetici hesabıyla açıldığında uygulama kendiliğinden günceller.","n2"));
-C.push(...img("00_baglan","Şekil 1 – Bağlantı tanımlanmamışsa uyarı. Bu iletiyi görürseniz yöneticinize başvurun."));
+C.push(...img("00_baglan","Bağlantı tanımlanmamışsa uyarı. Bu iletiyi görürseniz yöneticinize başvurun."));
 C.push(p("Bağlantı yavaşsa ya da “zaman aşımı” hatası verirse ağ yolunda paket boyutu sorunu olabilir; BT birimine bildirin (bkz. Bölüm 14)."));
 C.push(h2("2.2 Ekran düzeni"));
 C.push(b("**Sol menü:** Genel analiz, Personel listesi, Personel albümü, Bilgi talepleri ve güncelleme, İçe aktar, Dışa aktar, Toplu çıktı, Yedekler, Veri sağlığı, İşlem günlüğü, Ayarlar. Yetkinize göre bazıları görünmez."));
@@ -43,18 +43,23 @@ C.push(b("**Üst çubuk:** Arama kutusu (sicil, ad, TC, bölüm, kullanıcı ad�
 C.push(b("**Sol alt:** Sunucu durumu. Yeşil “Bağlandı” sunucuya erişildiğini gösterir; sürüm numarası yanında yazar."));
 C.push(h2("2.3 Ekranı büyütmek / küçültmek"));
 C.push(p("Yazılar küçükse **Ctrl +** / **Ctrl –** ile yüzde %50–%200 arasında yakınlaştırabilirsiniz; **Ctrl 0** %100’e döner. Ayarlar › Görünüm’deki “Ekran yakınlaştırma” seçicisi de aynı işi yapar. Seçiminiz bir sonraki açılışta hatırlanır."));
-C.push(...img("07_ayar_gorunum","Şekil 2 – Ayarlar › Görünüm: ekran yakınlaştırma ve yazı tipi boyutları."));
+C.push(...img("07_ayar_gorunum","Ayarlar › Görünüm: ekran yakınlaştırma ve yazı tipi boyutları."));
 
+C.push(h2("2.4 Tema (görünüm)"));
+C.push(p("Ayarlar › Görünüm › **Tema** bölümünden görünümü seçersiniz. Hazır temalar: **Çelik** (klasik, düz) ve **Gök Mavi** (cam/buzlu, yuvarlak köşeli). Seçim yalnız sizin hesabınız içindir. Bilgisayar yavaşsa **Cam efektini kapat** ile bulanıklığı kaldırabilirsiniz; yazdırma ve PDF çıktıları temadan etkilenmez."));
+C.push(...img("16_tema_ayar","Ayarlar › Görünüm › Tema seçimi."));
+C.push(...img("17_tema_gok","Gök Mavi teması (genel analiz)."));
+C.push(p("**Yönetici** ayrıca: **Seçili temadan yeni tema** ile kopya oluşturup 14 rengi, üç zemin rengini, cam açık/kapalı, köşe yuvarlaklığı, bulanıklık ve kart opaklığını değiştirebilir (değişiklik anında görünür; Vazgeç geri alır). **Seçili temayı düzenle** ve **Sil** yalnız özel temalarda vardır; hazır temalar değiştirilemez. **Seçiliyi kurum varsayılanı yap** ile tema seçmemiş herkes o temayla açılır."));
 C.push(h1("3. Genel analiz"));
 C.push(p("Uygulama açılınca ilk bu ekran gelir. Üstte toplam ve aktif çalışan sayıları, bekleyen bilgi talepleri; altında “Dikkat edilecekler” kartları (eksik TC, doğum tarihi, fotoğraf vb.) bulunur. Kartlara tıklayınca ilgili kişiler listelenir."));
 C.push(b("**Organizasyon dağılımı:** Birimlere göre sayılar. Bir birime tıklayarak içine inilir."));
 C.push(b("**Bu ay:** Doğum günleri ve işe giriş yıldönümleri."));
 C.push(b("**MSB takip listesi:** MSB numarası olmayan, tarihi yok ya da süresi dolmuş/yakın kişiler."));
-C.push(...img("01_genel","Şekil 3 – Genel analiz ekranı."));
+C.push(...img("01_genel","Genel analiz ekranı."));
 
 C.push(h1("4. Personel listesi"));
 C.push(p("Tüm personeli tablo olarak gösterir. Başlıklar ve tüm değerler ortalanmıştır."));
-C.push(...img("01b_liste","Şekil 4 – Personel listesi."));
+C.push(...img("01b_liste","Personel listesi."));
 C.push(b("**Sıralama:** Sütun başlığına tıklayın; tekrar tıklayınca ters çevrilir (▲/▼)."));
 C.push(b("**Filtreler:** Bölüm, Unvan, Durum, Masraf yeri. Seçimler sırayla daralır; “Kayıtlı filtreler” sık kullandığınız bileşimi saklar."));
 C.push(b("**Ayrılanlar:** Ayrılan personel varsayılan olarak sayaç ve analizin dışındadır; filtreden görülebilir."));
@@ -65,7 +70,7 @@ C.push(b("**Kişiyi açmak:** Satıra tıklayın; özlük kartı açılır."));
 
 C.push(h1("5. Özlük kartı"));
 C.push(p("Bir kişinin tüm bilgisi sekmeler halinde tek pencerededir. Üstte fotoğraf, ad, sicil ve birim; sağda **Düzenle**, **Ek bilgi talep et**, **Ayrılış kaydet**, **Sil** düğmeleri (yetkiye göre)."));
-C.push(...img("06_kart","Şekil 5 – Özlük kartı (Temel ve iletişim sekmesi)."));
+C.push(...img("06_kart","Özlük kartı (Temel ve iletişim sekmesi)."));
 C.push(h2("5.1 Sekmeler"));
 C.push(p("Varsayılan sekmeler: Temel ve iletişim, Kişisel ve sağlık, Savunma sanayii/güvenlik/seyahat, Eğitim ve şirket deneyimi, Bilişim ve finans varlıkları, Belgeler, Değişiklik geçmişi ve (tanımlıysa) Ek bilgiler. Sekme adlarını, sırasını ve hangilerinin görüneceğini yönetici Ayarlar › Özel alanlar › Kart sekmeleri bölümünden değiştirir."));
 C.push(h2("5.2 Hassas alanlar"));
@@ -89,11 +94,11 @@ C.push(p("Kartın altındaki **Yazdır / PDF** ve **Word’e aktar** düğmeleri
 
 C.push(h1("6. Personel albümü"));
 C.push(p("Fotoğraflı kart görünümüdür; sayfa başına 8, 12 gibi kart seçilir. Gruplama (ör. Bölüm), kapsam (aktif personel) ve kartta gösterilecek alanlar (Bölüm etiketi, Sicil no, Unvan, Dahili, GSM vb.) soldan seçilir. Albüm **PDF’e aktar** ya da **Yazdır** ile çıktı verir; çift taraflı yazdırmaya uygun seçenek de vardır."));
-C.push(...img("02_album","Şekil 6 – Personel albümü ve seçenekleri."));
+C.push(...img("02_album","Personel albümü ve seçenekleri."));
 
 C.push(h1("7. Bilgi talepleri ve güncelleme"));
 C.push(p("Eksik bilgi için kişilerden bilgi istemek ve personelin gönderdiği güncelleme taleplerini onaylamak aynı ekrandadır."));
-C.push(...img("04_talep","Şekil 7 – Bilgi talepleri ve güncelleme ekranı."));
+C.push(...img("04_talep","Bilgi talepleri ve güncelleme ekranı."));
 C.push(h2("7.1 Bilgi talebi göndermek"));
 C.push(n("Kişinin kartında **Ek bilgi talep et**’e basın (ya da listede birden çok kişi seçip **Toplu talep…**).","n4"));
 C.push(n("İstenen alanları ve notu girin, alıcı e-posta adresini kontrol edin.","n4"));
@@ -102,7 +107,7 @@ C.push(n("Talep **Açık talepler** sekmesinde görünür. Süresi geçenler **S
 C.push(n("Kişi yanıtını e-postayla gönderdiyse **Yanıt yükle** ile dosya içe aktarılır; talep **Tamamlanan**’a geçer.","n4"));
 C.push(h2("7.2 Onay bekleyenler"));
 C.push(p("Personelin kendi kartından gönderdiği güncellemeler (onaylı hakla verilmişse) yöneticiye düşer. Ekranın sağ üstündeki **Onay bekleyenler (n)** düğmesine basın; yanındaki sayı bekleyen adedini gösterir."));
-C.push(...img("05_onay","Şekil 8 – Onay bekleyen değişiklikler penceresi (bekleyen yoksa boştur)."));
+C.push(...img("05_onay","Onay bekleyen değişiklikler penceresi (bekleyen yoksa boştur)."));
 C.push(b("Her talepte alan, eski değer ve yeni değer yan yana görünür."));
 C.push(b("**Onayla** değeri karta yazar; **Reddet** talebi kapatır. Fotoğraf ya da belge talepleri önizlemeyle açılır."));
 C.push(b("Onaysız düzenleme hakkı verilen alanlar doğrudan kaydedilir; yalnız değişiklik günlüğüne işlenir."));
@@ -125,9 +130,9 @@ C.push(tbl([2600,6760],[["Sekme","Ne için"],["Görünüm","Ekran yakınlaştır
 C.push(sp());
 C.push(h2("10.1 Organizasyon ve sayaç"));
 C.push(p("Birim ağacını burada kurarsınız. Personel kaydında yazılı ama şemada karşılığı olmayan bölümler **Tanımsız bölümler** tablosunda listelenir: her satırda mevcut değer, kişi sayısı ve bir hedef düğüm seçici vardır. Hedefi seçip **Şemaya Bağla**’ya basın."));
-C.push(...img("08_ayar_org","Şekil 9 – Organizasyon şeması ve sayaç ayarları."));
+C.push(...img("08_ayar_org","Organizasyon şeması ve sayaç ayarları."));
 C.push(h2("10.2 Kullanıcılar ve güvenlik"));
-C.push(...img("09_ayar_guvenlik","Şekil 10 – Güvenlik ayarları."));
+C.push(...img("09_ayar_guvenlik","Güvenlik ayarları."));
 C.push(b("**Hassas veri:** Maskeleme açıkken TC, sağlık, adres gibi alanlar maskeli gelir; gösterme günlüğe yazılır."));
 C.push(b("**Asgari uygulama sürümü:** Eski sürüm exe’lerin bağlanmasını engeller. Yeni sürümü dağıttıktan sonra eskileri kapatmak için yükseltin."));
 C.push(b("**Acil kapatma:** Yönetici dışındaki herkesi uygulamadan çıkarır; açıkken yeni giriş yapılamaz. Olağanüstü durum içindir."));
@@ -136,17 +141,17 @@ C.push(p("Standart alanların dışında ek bilgi alanları tanımlanır. Her al
 C.push(tbl([2200,7160],[["Personel hakkı","Anlamı"],["Gizli","Personel kendi kartında görmez."],["Kilitli (salt okunur)","Görür, değiştiremez."],["Onaylı","Değiştirebilir; yönetici onayından sonra kaydolur."],["Onaysız","Değiştirir ve değişiklik doğrudan kaydolur."]]));
 C.push(sp());
 C.push(p("Aynı sekmede **Kart sekmeleri** tablosu vardır: sekmeleri yukarı/aşağı taşıyabilir, adını değiştirebilir, pasife alabilirsiniz. Tablonun altındaki **Hangi durum ve birimlerde görünsün** bölümü, bir sekmenin ya da alanın hangi personel durumu ve birimi için görüneceğini belirler. Görünürlüğü kaldırılan alan, personelin kendi kartında ve “Bilgilerimi güncelle” formunda da görünmez."));
-C.push(...img("10_ayar_ozelalan","Şekil 11 – Özel alanlar ve kart sekmeleri."));
+C.push(...img("10_ayar_ozelalan","Özel alanlar ve kart sekmeleri."));
 C.push(h2("10.4 Belge kontrol listesi"));
 C.push(p("Belge türlerini ekler, sıralar, zorunlu/süreli olarak işaretler, pasife alır ya da siler. “Yeniden adlandır” ile mevcut belgelerin adları standartlaştırılır."));
-C.push(...img("11_ayar_belge","Şekil 12 – Belge türleri."));
+C.push(...img("11_ayar_belge","Belge türleri."));
 C.push(h2("10.5 Kurallar ve eşikler"));
 C.push(p("MSB süresi uyarı günü, otomatik kilit süresi, yeni personel yaş sınırı, fotoğraf ve belge en büyük boyutları, kayıt başına en çok belge ve özel alan sayısı gibi değerler burada düzenlenir."));
-C.push(...img("12_ayar_kural","Şekil 13 – Kurallar ve eşikler."));
+C.push(...img("12_ayar_kural","Kurallar ve eşikler."));
 
 C.push(h1("11. Kullanıcılar ve yetkiler"));
 C.push(p("Ayarlar › Kullanıcılar ve güvenlik › **Kullanıcılar ve yetkiler…** (yalnızca tüm kurum kapsamlı yönetici)."));
-C.push(...img("13_kullanicilar","Şekil 14 – Kullanıcılar ve yetkiler."));
+C.push(...img("13_kullanicilar","Kullanıcılar ve yetkiler."));
 C.push(b("**+ Kullanıcı ekle:** Windows hesabı (ALAN\\kullanici), rol, kapsam (tüm kurum ya da bir birim) ve gerekirse tek tek özel yetkiler verilir."));
 C.push(b("**Toplu ekle:** Birden çok hesabı aynı rolle ekler (en çok 200)."));
 C.push(b("**Düzenle:** Rol, kapsam, aktiflik ve özel yetkiler değiştirilir."));
@@ -155,12 +160,12 @@ C.push(note("Güvenlik kuralları: kendi hesabınızı değiştirip kaldıramazs
 
 C.push(h1("12. Personel hesabı (kendi kartı)"));
 C.push(p("Personel rolüyle girenler sol menü yerine yalnızca kendi özlük kartını görür."));
-C.push(...img("14_personel_kart","Şekil 15 – Personelin kendi kartı."));
+C.push(...img("14_personel_kart","Personelin kendi kartı."));
 C.push(b("Yönetici tarafından **gizli** yapılan alanlar ve görünürlüğü kapatılan sekmeler görünmez."));
 C.push(b("Ekran uzunsa sağdaki çubukla aşağı kaydırılır."));
 C.push(b("**Bilgilerimi güncelle** düğmesi kart başlığındadır."));
 C.push(h2("12.1 Bilgilerimi güncelle"));
-C.push(...img("15_personel_form","Şekil 16 – Bilgilerimi güncelle formu."));
+C.push(...img("15_personel_form","Bilgilerimi güncelle formu."));
 C.push(n("**Bilgilerimi güncelle**’ye basın. Yalnızca değiştirme hakkı verilmiş alanlar listelenir.","n5"));
 C.push(n("Değerleri girin. Alan **onaylı** ise yöneticiye talep olarak gider; **onaysız** ise doğrudan kaydolur.","n5"));
 C.push(n("**Gönder**’e basın. Gönderilen ve doğrudan kaydedilen alan sayısı bildirilir.","n5"));

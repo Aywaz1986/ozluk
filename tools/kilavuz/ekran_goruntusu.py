@@ -31,3 +31,9 @@ pp.evaluate("document.querySelector('[data-self-edit]').click()");sh(pp,'15_pers
 
 pb=P.chromium.launch().new_page(viewport={'width':1200,'height':800});pb.add_init_script(MOCK)
 pb.goto('file:///tmp/idx.html');pb.wait_for_selector('#srvOv');sh(pb,'00_baglan')
+
+pt,_e=run("yonetici",Y)
+pt.evaluate("__ozlukApp.fonts.open()");pt.wait_for_timeout(300)
+pt.click('[data-th="sec:gokmavi"]');pt.evaluate("document.querySelector('.thcard').scrollIntoView()");sh(pt,'16_tema_ayar')
+pt.keyboard.press('Escape');pt.evaluate("document.querySelector('.modal,.mback')?.remove()")
+sh(pt,'17_tema_gok')

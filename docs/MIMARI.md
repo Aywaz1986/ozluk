@@ -25,6 +25,9 @@ Değişmez kararlar `CLAUDE.md` içinde. Gerekçeleri:
 - **Sürüm kontrolü:** veritabanında asgari uygulama sürümü ve şema sürümü. Kaza önleme amaçlıdır, güvenlik önlemi değildir. Kontrol ilk girişli sürümden itibaren vardır.
 - **Arayüz exe içinde:** sürüm ile arayüz her zaman eşleşir. Açılışta `%LocalAppData%\OzlukDemo\ui\<derleme kimliği>` klasörüne açılır.
 
+## Tema (Dilim 21)
+`Theme` (044c) tanımları (hazır: Çelik, Gök Mavi; özel: ayar `temalar`) CSS değişkenlerine (`--page`, `--ink`, `--side`, `--card`, `--rad`, `--blur`, `--zemin` …) ve `<html data-cam>` bayrağına çevirir; `ThemePanel` (044d) Ayarlar › Görünüm'de seçim ve düzenleme arayüzüdür. Kişisel seçim `localStorage ozluk_tema` / `ozluk_cam` (PREF_KEYS ile sunucuya kişisel eşlenir), kurum varsayılanı `tema_varsayilan`. Cam görünüm yalnız `html[data-cam="1"]` kurallarıyla açılır; yazdırmada kapalıdır.
+
 ## WebView2
 1. Sistemde kurulu çalışma zamanı varsa o kullanılır.
 2. Yoksa exe yanındaki `WebView2Runtime` veya `Microsoft.WebView2.FixedVersionRuntime.*` klasörü.

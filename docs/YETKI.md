@@ -37,6 +37,9 @@ SELECT k.hesap, k.rol, k.aktif, k.kapsam_org_id, o.ad AS kapsam_birimi
 FROM dbo.kullanicilar k LEFT JOIN dbo.organizasyon o ON o.id = k.kapsam_org_id;
 ```
 
+## Tema (Dilim 21)
+Tema **seçmek** herkesin hakkıdır (kişisel). Özel tema **tanımlamak/düzenlemek/silmek** ve **kurum varsayılan temasını** belirlemek yalnızca yönetici (ayar yazma) içindir; tanımlar ortak `temalar` ayarında durur.
+
 ## Rol yetkileri
 | Ne yapabilir | Yönetici | Düzenleyici (ik) | Görüntüleyici |
 |---|---|---|---|

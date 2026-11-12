@@ -63,6 +63,8 @@
       ctx.phak = new PersonelHak(ctx);
       TabCfg.apply(database);
       bus.on("db:changed", () => TabCfg.apply(database));
+      Theme.uygulaSecili(database);
+      bus.on("db:changed", () => Theme.uygulaSecili(database));
       docs.vis = ctx.vis;
       ctx.copies = new CopyService(ctx);
       ctx.copies.manager = new CopyManager(ctx);

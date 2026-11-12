@@ -121,6 +121,7 @@
       const P = (id, need = "") => `<div class="spanel" data-p="${id}" ${need ? `data-need="${need}"` : ""} ${this.tab === id ? "" : "hidden"}>`;
       this.root.innerHTML = `<div class="stabs" role="tablist">${STABS.map(([id, l, need]) => `<button type="button" class="stabbtn" role="tab" data-st="${id}" ${need ? `data-need="${need}"` : ""} aria-selected="${this.tab === id}">${l}</button>`).join("")}</div>${P("gorunum")}<section><h4 class="sec ft-baslik">Ekran yakınlaştırma</h4><p class="muted sm">Tüm arayüzü büyütür veya küçültür (tarayıcıdaki gibi). Klavyeden <b>Ctrl +</b>, <b>Ctrl −</b>, <b>Ctrl 0</b> ve <b>Ctrl + fare tekerleği</b> de çalışır; seçim bu bilgisayarda hatırlanır.</p>
       <div class="flex gap-2 items-center flex-wrap"><button class="btn btn-sm" data-a="zoom-out" type="button" aria-label="Uzaklaştır">−</button><select class="sel ft-form" id="zmSel" aria-label="Yakınlaştırma yüzdesi">${ZOOM_STEPS.map((p) => `<option value="${p}" ${p === 100 ? "selected" : ""}>%${p}</option>`).join("")}</select><button class="btn btn-sm" data-a="zoom-in" type="button" aria-label="Yakınlaştır">+</button><button class="btn btn-sm" data-a="zoom-0" type="button">%100</button><span class="muted sm" id="zmNote"></span></div></section><section class="mt-4"><h4 class="sec ft-baslik">Adınız</h4><div class="setrow"><div><b>Bu bilgisayardaki kullanıcı adı</b><div class="muted sm">Dosya başkasında açıkken karşı tarafa “kim düzenliyor” bilgisi olarak gösterilir.</div></div><input id="myName" class="inp ft-form" maxlength="40" value="${esc(myName())}" placeholder="Örn: Murat"></div></section>${fontSec()}
+      <section class="mt-4"><h4 class="sec ft-baslik">Tema</h4><div id="thHost"></div></section>
       <section class="mt-4"><h4 class="sec ft-baslik">Logo</h4><div class="flex gap-2 items-center flex-wrap"><label class="btn btn-sm">Logo seç<input type="file" id="logoIn" accept="image/*" hidden></label><button class="btn btn-sm" data-a="rmlogo" type="button">Kaldır</button>
         <label class="opt"><input type="checkbox" id="wmOn" ${w.on ? "checked" : ""}> Arka plan filigranı</label><label class="opt">Görünürlük <input type="range" id="wmOp" min="2" max="30" value="${w.op}"> <span id="wmVal">%${w.op}</span></label>
         <label class="opt">Boyut <input type="range" id="wmSz" min="20" max="200" step="5" value="${w.sz}" aria-label="Filigran boyutu"> <span id="wmSzVal">%${w.sz}</span></label></div>
@@ -213,6 +214,8 @@ ${(() => { const a = this.c.requests.ayar(), ta = (id, v, r) => `<textarea id="$
       const ich = this.root.querySelector("#icsHost");
       if (ich) this.c.ics.mount(ich);
       this.zoomOku();
+      const thh = this.root.querySelector("#thHost");
+      if (thh) new ThemePanel(this.c).mount(thh);
       const cf = this.root.querySelector("#cfHost");
       if (cf) new CustomFieldsPanel(this.c).mount(cf);
     }
