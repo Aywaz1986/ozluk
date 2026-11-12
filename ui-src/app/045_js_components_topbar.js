@@ -16,6 +16,7 @@
       document.getElementById("b_lock").addEventListener("click", () => ctx.access.lock());
       bus.on("state", () => this.render());
       bus.on("db:changed", () => this.render());
+      bus.on("degisiklik:changed", () => this.render());
       this.render();
     }
     // Kapalı kopya: ekranın ortasında geniş uyarı; arkadaki tüm düğmeler/alanlar kilitlenir (inert)
@@ -157,6 +158,7 @@
           const q = this.c.requests.counts();
           n = q.yanit + q.gec;
           w = q.gonderildi;
+          if (this.c.degisiklik && this.c.access.can("onay")) n += this.c.degisiklik.bekleyen().length;
         } catch {
         }
         tb.textContent = n || w;

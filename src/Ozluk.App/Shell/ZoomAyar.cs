@@ -20,6 +20,22 @@ public static class ZoomAyar
         return 1.0;
     }
 
+    /// <summary>Kişisel yakınlaştırma tercihi var mı (zoom.txt)? Yoksa kurum varsayılanı uygulanabilir.</summary>
+    public static bool KisiselVar(string dosya)
+    {
+        try { return File.Exists(dosya); }
+        catch (IOException) { return false; }
+        catch (UnauthorizedAccessException) { return false; }
+    }
+
+    /// <summary>Kişisel tercihi siler (kurum varsayılanına dönüş).</summary>
+    public static void Sil(string dosya)
+    {
+        try { if (File.Exists(dosya)) File.Delete(dosya); }
+        catch (IOException) { }
+        catch (UnauthorizedAccessException) { }
+    }
+
     public static void Yaz(string dosya, double f)
     {
         try { File.WriteAllText(dosya, Sinirla(f).ToString(System.Globalization.CultureInfo.InvariantCulture)); }

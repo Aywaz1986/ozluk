@@ -118,11 +118,23 @@
       this.c.degisiklik.yukle().catch((er) => toast(er.message, "err"));
       this.draw();
     }
+    // Sekme içine gömülü kullanım (Bilgi talepleri ve güncelleme › Onay bekleyenler)
+    embed(host) {
+      if (!host) return;
+      this.body = host;
+      this.m = { el: host };
+      if (!host._dg) {
+        host._dg = 1;
+        host.addEventListener("click", (e) => this.click(e));
+      }
+      this.c.degisiklik.yukle().catch((er) => toast(er.message, "err"));
+      this.draw();
+    }
     cur(it) {
       return this.c.database.get(`SELECT * FROM personeller WHERE id=?`, [it.pid]);
     }
     draw() {
-      const L = this.c.degisiklik.bekleyen();
+      const L = this.c.degisiklik.bekleyen(), ger = this.body.querySelector("#dgGer")?.value || "";
       const rows = L.map((it) => {
         const dos = dosyaAlan(it.alan);
         const r = this.cur(it), f = dos ? { k: it.alan, l: dosyaEtiket(it.alan), t: "text" } : FIELD_MAP[it.alan] || { k: it.alan, l: it.alan, t: "text" };
@@ -133,6 +145,8 @@
       this.body.innerHTML = L.length ? `<p class="muted sm">${L.length} değişiklik bekliyor. Onaylanan değer kişinin kartına yazılır ve kayıt geçmişine “Personel talebi” gerekçesiyle işlenir.</p>
         <div class="hc-tw"><table class="grid-t mini"><thead><tr><th></th><th>Personel</th><th>Alan</th><th>Şimdiki</th><th>İstenen</th><th></th><th></th></tr></thead><tbody>${rows}</tbody></table></div>
         <div class="flex gap-2 items-center flex-wrap mt-2"><input class="inp" id="dgGer" maxlength="300" placeholder="Ret gerekçesi (isteğe bağlı)" style="flex:1;min-width:220px"><button class="btn" type="button" data-selno>Seçilenleri reddet</button><button class="btn btn-primary" type="button" data-selok>Seçilenleri onayla</button></div>` : '<p class="muted">Onay bekleyen değişiklik yok.</p>';
+      const g = this.body.querySelector("#dgGer");
+      if (g && ger) g.value = ger;
     }
     sel(id) {
       return id ? [id] : [...this.body.querySelectorAll("[data-sel]:checked")].map((x) => +x.dataset.sel);

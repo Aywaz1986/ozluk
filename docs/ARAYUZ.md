@@ -7,7 +7,9 @@ Her yeni komut bu tabloya eklenir (dilim bitiş şartı).
 | Komut | Args | Dönüş | Yetki | Dilim |
 |---|---|---|---|---|
 | `ping` | — | `{pong, time}` | herkes | 1 |
-| `yakinlastirOku` | — | {yuzde} | herkes; geçerli ekran yakınlaştırması | 17 |
+| `yakinlastirOku` | — | {yuzde, kisisel} | herkes; geçerli ekran yakınlaştırması; kisisel = kullanıcı verisi klasöründe zoom.txt var mı | 17, 22 |
+| `yakinlastirUygula` | yuzde (50–200) | {yuzde} | herkes; kurum varsayılanı için: kalıcı yazmadan uygular (zoom.txt'ye yazılmaz) | 22 |
+| `yakinlastirSifirla` | yuzde (varsayılan 100) | {yuzde} | herkes; kişisel tercihi (zoom.txt) siler, verilen yüzdeyi (kurum varsayılanı) uygular | 22 |
 | `yakinlastirYaz` | yuzde (50–200) | {yuzde} | herkes; %100 = normal; kullanıcı verisi klasöründe zoom.txt'ye yazılır | 17 |
 | `runtime` | — | uygulama sürümü, WebView2, işletim sistemi, kullanıcı, yönetici mi | herkes | 1 |
 | `loadConn` / `clearConn` | — | kayıtlı bağlantı bilgisi (parolasız) / siler | herkes | 0 |

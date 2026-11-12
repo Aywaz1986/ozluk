@@ -88,6 +88,9 @@ public class MainForm : Form
             // Ctrl + fare tekerleği / Ctrl +,- ile yapılan yakınlaştırma da hatırlansın
             var zt = new System.Windows.Forms.Timer { Interval = 2000 };
             var son = _wv.ZoomFactor;
+            state.ZoomKisisel = () => ZoomAyar.KisiselVar(zoomDosya);
+            state.ZoomUygula = f => (double)Invoke((Func<double>)(() => { _wv.ZoomFactor = ZoomAyar.Sinirla(f); son = _wv.ZoomFactor; return _wv.ZoomFactor; }));
+            state.ZoomSifirla = f => (double)Invoke((Func<double>)(() => { ZoomAyar.Sil(zoomDosya); _wv.ZoomFactor = ZoomAyar.Sinirla(f); son = _wv.ZoomFactor; return _wv.ZoomFactor; }));
             zt.Tick += (_, _) => { var z = _wv.ZoomFactor; if (Math.Abs(z - son) > 0.001) { son = z; ZoomAyar.Yaz(zoomDosya, z); } };
             zt.Start();
             _bridge = new Bridge(core, state, reg);

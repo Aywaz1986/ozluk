@@ -26,7 +26,7 @@
 .bt-tabs{display:flex;gap:4px;flex-wrap:wrap;border-bottom:1px solid #d1d5db;margin-bottom:8px}
 .bt-tab{padding:6px 12px;border:0;background:none;cursor:pointer;border-bottom:2px solid transparent}
 .bt-tab[aria-selected=true]{border-color:#2563eb;font-weight:600}
-.bt-n{background:#e5e7eb;border-radius:999px;padding:0 6px;font-size:0.786em;margin-left:3px}
+.bt-n{background:#e5e7eb;border-radius:999px;padding:0 6px;font-size:0.786em;margin-left:3px}.bt-n.bt-red{background:#dc2626;color:#fff;font-weight:700;opacity:1}
 .bt-bulk{display:flex;gap:8px;align-items:center;margin:6px 0}
 .bt-tbl{width:100%;border-collapse:collapse}.bt-tbl th,.bt-tbl td{padding:6px 8px;text-align:left;border-bottom:1px solid #e5e7eb;vertical-align:top}
 .bt-act{white-space:nowrap}.bt-act .btn{margin-right:4px}.bt-empty{padding:24px;text-align:center}
@@ -171,6 +171,12 @@ html[data-cam="1"] .attnbox,html[data-cam="1"] .monthbox{border-radius:var(--rad
 html[data-cam="1"] header{background:rgba(255,255,255,.4);-webkit-backdrop-filter:blur(var(--blur));backdrop-filter:blur(var(--blur));border:1px solid rgba(255,255,255,.7);border-radius:var(--rad);margin:12px 12px 0}
 html[data-cam="1"] .nav[aria-current=page]{background:#fff;color:var(--ink);border-radius:999px;border-left-color:transparent}
 html[data-cam="1"] #side .nav{border-radius:999px}
+html[data-cam="1"] .grid-t,html[data-cam="1"] .tbl,html[data-cam="1"] .cf-t{border-collapse:separate;border-spacing:0}
+html[data-cam="1"] .grid-t th:first-child,html[data-cam="1"] .tbl th:first-child,html[data-cam="1"] .cf-t th:first-child{border-top-left-radius:var(--rad)}
+html[data-cam="1"] .grid-t th:last-child,html[data-cam="1"] .tbl th:last-child,html[data-cam="1"] .cf-t th:last-child{border-top-right-radius:var(--rad)}
+html[data-cam="1"] .grid-t tbody tr:last-child td:first-child,html[data-cam="1"] .tbl tbody tr:last-child td:first-child,html[data-cam="1"] .cf-t tbody tr:last-child td:first-child{border-bottom-left-radius:var(--rad)}
+html[data-cam="1"] .grid-t tbody tr:last-child td:last-child,html[data-cam="1"] .tbl tbody tr:last-child td:last-child,html[data-cam="1"] .cf-t tbody tr:last-child td:last-child{border-bottom-right-radius:var(--rad)}
+html[data-cam="1"] .grid-t td,html[data-cam="1"] .tbl td,html[data-cam="1"] .cf-t td{background:var(--card)}
 @media print{html[data-cam="1"] body{background:#fff!important}}
 </style>
 </head>

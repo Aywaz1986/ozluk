@@ -164,3 +164,22 @@ public class KullaniciKaldir24Tests
         Assert.Contains("GRANT EXECUTE ON dbo.sp_kullanici_kaldir TO ozluk_kullanici", m);
     }
 }
+
+public class ZoomKisisel22Tests
+{
+    [Fact]
+    public void KisiselVar_YazinceTrue_SilinceFalse()
+    {
+        var d = Path.Combine(Path.GetTempPath(), "ozluk-zoom-" + Guid.NewGuid().ToString("N") + ".txt");
+        try
+        {
+            Assert.False(ZoomAyar.KisiselVar(d));
+            ZoomAyar.Yaz(d, 1.25);
+            Assert.True(ZoomAyar.KisiselVar(d));
+            ZoomAyar.Sil(d);
+            Assert.False(ZoomAyar.KisiselVar(d));
+            ZoomAyar.Sil(d); // yokken de hata vermez
+        }
+        finally { if (File.Exists(d)) File.Delete(d); }
+    }
+}

@@ -64,7 +64,14 @@
       TabCfg.apply(database);
       bus.on("db:changed", () => TabCfg.apply(database));
       Theme.uygulaSecili(database);
-      bus.on("db:changed", () => Theme.uygulaSecili(database));
+      bus.on("db:changed", () => {
+        Theme.uygulaSecili(database);
+        KurumVar.zoomUygula(ctx);
+      });
+      bus.on("kurumvar:changed", () => {
+        Theme.uygulaSecili(database);
+        KurumVar.zoomUygula(ctx);
+      });
       docs.vis = ctx.vis;
       ctx.copies = new CopyService(ctx);
       ctx.copies.manager = new CopyManager(ctx);
@@ -110,7 +117,7 @@
       this.album = new AlbumView(ctx);
       this.reqView = new RequestsView(ctx);
       this.selfCard = new SelfCard(ctx);
-      this.inbox = new ChangeInbox(ctx);
+      this.inbox = ctx.inbox = new ChangeInbox(ctx);
       this.reqDlg = new InfoRequestDialog(ctx);
       this.bulkReq = new BulkRequestDialog(ctx);
       this.bulkDocs = new BulkDocs(ctx);
