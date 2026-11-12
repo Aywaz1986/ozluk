@@ -8,7 +8,7 @@ Teknoloji: .NET 10 + WinForms kabuğu + WebView2 (mevcut Özlük arayüzü) + Mi
 
 ## Çalışma kuralları (önce bunları okuyun)
 1. **Dallı akış.** `main`'e doğrudan yazılmaz. Her dilim `dilim-N-ad` dalında gelir, GitHub Actions derler, **exe indirilip denenir**, onaylanırsa birleştirme isteği (PR) birleştirilir.
-2. **Bir dilim bitmiş sayılması için:** kod derleniyor + C# testleri geçiyor + `docs/test-dilim-N.md` yazılmış + `CHANGELOG.md` ve `docs/PLAN.md` güncel + (varsa) yeni köprü komutları `docs/ARAYUZ.md`'ye işlenmiş.
+2. **Bir dilim bitmiş sayılması için:** kod derleniyor + C# testleri geçiyor + `docs/test-dilim-N.md` yazılmış + `CHANGELOG.md` ve `docs/PLAN.md` güncel + (varsa) yeni köprü komutları `docs/ARAYUZ.md`'ye işlenmiş + ekran/menü/yetki değiştiyse `docs/Kullanma-Kilavuzu.docx` güncel (üretim: `tools/kilavuz/`).
 3. **Sınanmayan şey "bitti" değildir.** SQL Server gerektiren dilimler sunucuda denenmeden `[~]` (sınanmadı) kalır.
 4. **Depoya veri girmez:** personel verisi, fotoğraf, Excel, `.db`, parola, bağlantı bilgisi, anahtar. Sınama verisi uydurmadır.
 5. **Kararlar `CLAUDE.md` içinde ve değişmezdir**; değişecekse önce yazılı onay.
@@ -55,7 +55,6 @@ Ayrıntı: [`docs/PLAN.md`](docs/PLAN.md). Değişiklik geçmişi: [`CHANGELOG.m
 | 18 | Harmanlama düzeltmesi (şema 023), medeni durum, kart kaydırma | sınandı; docs/test-dilim-18.md |
 | 17 | Ayar düzeni: hak sütunu, kart sekmeleri, ekran yakınlaştırma | sınandı; docs/test-dilim-17.md |
 | 19 | Menü düzeni, görünürlük birleştirme, personel kartı filtresi | sınandı; docs/test-dilim-19.md |
-| 18 | Harmanlama düzeltmesi (şema 023), medeni durum, kart kaydırma | kodlandı; docs/test-dilim-18.md |
 | 17 | Ayar düzeni: hak sütunu, kart sekmeleri, ekran yakınlaştırma | kodlandı; docs/test-dilim-17.md |
 | 16 | Mevcut belge adlarını standartlaştırma, fotoğraf kalitesi | kodlandı; SQL (şema 022) sınanmadı; docs/test-dilim-16.md |
 | 14d | Personel fotoğraf/belge yükleme talebi + onay | kodlandı; SQL (şema 021) sınanmadı; docs/test-dilim-14d.md |
