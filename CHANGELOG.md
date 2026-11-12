@@ -4,6 +4,8 @@ Biçim: dilim bazlı, en yeni üstte. Sürüm numarası `0.1.<Actions çalışma
 
 ## [Yayınlanmadı]
 - `docs/YETKI.md`: rol ve kapsam belgesi eklendi.
+### Dilim 22b — Toplu belge penceresi genişliği
+- Arayüz: "Toplu belge işlemleri" penceresi %40 genişletildi (980 → 1372 px); ekran dardaysa pencere ekrana sığar. SQL yok.
 ### Dilim 12 — Kod sağlığı turu (yeni SQL yok)
 - Arayüz: ESLint (`no-unused-vars`, `no-undef`) ilk turda 13 kullanılmayan değişken buldu, hepsi temizlendi; tanımsız ad yok; jscpd: kopya kod yok. Artık `kod-sagligi.yml` her itmede çalışır.
 - `tools/mimari_kontrol.py`: köprü komutları SqlCommand kullanmaz, her komut ARAYUZ.md'de geçer, tablolara doğrudan yazma yetkisi yalnızca belgelenmiş istisnalar, her `sp_*` EXECUTE alır, betik numaraları ardışık, Security katmanı bağımsız. Bulgu: `baglantiKapat` ARAYUZ.md'de yoktu, eklendi.

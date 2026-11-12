@@ -63,3 +63,6 @@ Bkz. docs/test-dilim-20.md (7 madde). E2–E8 (Dilim 14c–19) 11.11.2026'da sı
 2. **Aşama 2 — Birkaç kişi:** Aşama 1 temizse birkaç kullanıcı eklenir (Ayarlar › Kullanıcılar), kapsam ve rol ayarları gerçek koşulda denenir.
 3. **Aşama 3 — Toplu yayın:** Aşama 2 temizse herkese açılır. Dilim 12 (kod sağlığı turu, en son dilim) bu aşamadan önce raporlama modunda çalıştırılır.
 Geri dönüş her aşamada: eski uygulama ve `ozluk.db` olduğu gibi durur.
+
+## 22b — Toplu belge penceresi
+- Yönetici/İK: Belgeler → "Toplu belge işlemleri" aç. Beklenen: pencere eskisinden belirgin geniş, önizleme tablosundaki belgeler/sütunlar yatay kaydırmadan okunuyor. Dar ekranda pencere ekrana sığar.
