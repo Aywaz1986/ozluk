@@ -127,7 +127,12 @@
         host._dg = 1;
         host.addEventListener("click", (e) => this.click(e));
       }
-      this.c.degisiklik.yukle().catch((er) => toast(er.message, "err"));
+      // yukle() "degisiklik:changed" yayar; bu olay sekmeyi yeniden çizip embed'i tekrar çağırır. Sonsuz döngüyü ve
+      // yazılırken sıfırlanan açıklama alanını önlemek için en çok 8 sn'de bir yenilenir.
+      if (!this._son || Date.now() - this._son > 8e3) {
+        this._son = Date.now();
+        this.c.degisiklik.yukle().catch((er) => toast(er.message, "err"));
+      }
       this.draw();
     }
     cur(it) {
