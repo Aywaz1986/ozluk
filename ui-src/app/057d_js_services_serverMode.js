@@ -635,7 +635,7 @@
 #srvRf2{display:none}#srvBar.kucuk #srvRf2{display:inline-block}#srvBar.kucuk{width:auto;max-width:230px}#srvBar.kucuk .b{display:none}
 #srvBar .h{cursor:grab;user-select:none;touch-action:none}#srvBar.suruk .h{cursor:grabbing}#srvBar.suruk{opacity:.92;transition:none}
 #srvBar.buyuk{width:380px;max-width:92vw}#srvBar.buyuk.kucuk{max-width:92vw}
-#srvBar.mini{width:auto;max-width:none;padding:6px 10px;border-radius:999px;cursor:pointer}#srvBar.mini .b,#srvBar.mini .h b,#srvBar.mini .h .v,#srvBar.mini #srvMax,#srvBar.mini #srvCol{display:none}
+#srvBar.mini{width:auto;max-width:none;padding:6px 10px;border-radius:999px;cursor:pointer}#srvBar.mini .b,#srvBar.mini .h b,#srvBar.mini .h .v,#srvBar.mini #srvCol{display:none}
 #srvBar .rz{position:absolute;z-index:2;display:block}#srvBar .rz.n,#srvBar .rz.s{left:8px;right:8px;height:6px;cursor:ns-resize}#srvBar .rz.n{top:-3px}#srvBar .rz.s{bottom:-3px}
 #srvBar .rz.e,#srvBar .rz.w{top:8px;bottom:8px;width:6px;cursor:ew-resize}#srvBar .rz.e{right:-3px}#srvBar .rz.w{left:-3px}
 #srvBar .rz.ne,#srvBar .rz.nw,#srvBar .rz.se,#srvBar .rz.sw{width:12px;height:12px}#srvBar .rz.ne{top:-4px;right:-4px;cursor:nesw-resize}#srvBar .rz.sw{bottom:-4px;left:-4px;cursor:nesw-resize}#srvBar .rz.nw{top:-4px;left:-4px;cursor:nwse-resize}#srvBar .rz.se{bottom:-4px;right:-4px;cursor:nwse-resize}
@@ -978,9 +978,7 @@ ${yok ? "" : '<button id="srvRe">Yeniden dene</button>'}
       };
       const durum = () => {
         el.classList.remove("mini");
-        el.classList.toggle("buyuk", ls("ozluk_srvbar_max") === "1");
-        const mx = document.getElementById("srvMax");
-        if (mx) mx.textContent = el.classList.contains("buyuk") ? "❐" : "▢";
+        el.classList.remove("buyuk");
         const ig = iglendi(), pn = document.getElementById("srvPin");
         el.classList.toggle("iglendi", ig);
         if (pn) {
@@ -1016,18 +1014,6 @@ ${yok ? "" : '<button id="srvRe">Yeniden dene</button>'}
               toast("İğne kaldırıldı; kurum varsayılan konumu da kaldırıldı", "ok");
             } catch (er) { toast(er.message || String(er), "err"); }
           }
-        }
-        yenidenYerles();
-      };
-      document.getElementById("srvMax").onclick = (e) => {
-        e.stopPropagation();
-        const acik = ls("ozluk_srvbar_max") === "1";
-        ls("ozluk_srvbar_max", acik ? "0" : "1");
-        if (!acik) {
-          ls("ozluk_srvbar", "1");
-          el.classList.remove("kucuk");
-          const c = document.getElementById("srvCol");
-          if (c) c.textContent = "–";
         }
         yenidenYerles();
       };
@@ -1118,7 +1104,7 @@ ${yok ? "" : '<button id="srvRe">Yeniden dene</button>'}
       let kucuk = false;
       kucuk = true;   // varsayılan küçültülmüş; kullanıcı açarsa hatırlanır
       try { kucuk = localStorage.getItem("ozluk_srvbar") !== "1"; } catch { }
-      document.body.insertAdjacentHTML("beforeend", `<div id="srvBar" class="${kucuk ? "kucuk" : ""}"><div class="h"><span style="color:#6ee7b7">●</span><b id="srvTitle">Bağlandı</b><span class="v">v${esc(this.ver || "?")}</span><button class="c" id="srvRf2" type="button" title="Sunucudan yenile" aria-label="Sunucudan yenile">↻</button><button class="c" id="srvPin" type="button" title="İğnele: konumu kilitle" aria-label="İğnele">📌</button><button class="c" id="srvMax" type="button" title="Büyüt / eski boyut" aria-label="Büyüt">▢</button><button class="c" id="srvCol" type="button" title="Ayrıntıyı aç / daralt" aria-label="Ayrıntıyı aç veya daralt">${kucuk ? "+" : "–"}</button></div><div class="b">
+      document.body.insertAdjacentHTML("beforeend", `<div id="srvBar" class="${kucuk ? "kucuk" : ""}"><div class="h"><span style="color:#6ee7b7">●</span><b id="srvTitle">Bağlandı</b><span class="v">v${esc(this.ver || "?")}</span><button class="c" id="srvRf2" type="button" title="Sunucudan yenile" aria-label="Sunucudan yenile">↻</button><button class="c" id="srvPin" type="button" title="İğnele: konumu kilitle" aria-label="İğnele">📌</button><button class="c" id="srvCol" type="button" title="Ayrıntıyı aç / daralt" aria-label="Ayrıntıyı aç veya daralt">${kucuk ? "+" : "–"}</button></div><div class="b">
         ${sat("Sunucu tipi", "SQL Server")}${y ? sat("Sunucu", esc(this.args?.server || "")) + sat("Veritabanı", esc(this.args?.database || "")) : ""}
         ${sat("Kullanıcı", esc(this.me.hesap))}${sat("Rol", esc(rolAd))}${sat("Kapsam", esc(org || "Tüm kurum"))}
         ${sat("Kayıt", `<span id="srvN">${this.n}</span><span id="srvPend"></span><span id="srvFoto"></span>`)}

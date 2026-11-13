@@ -1,7 +1,7 @@
 1. **Yönetici:** Bilgi talepleri ve güncelleme. **Beklenen:** sekmeler Açık talepler … İptal, **Onay bekleyenler**; üst sağdaki eski "Onay bekleyenler" düğmesi yok.
 2. **Personel hesabıyla** bir bilgi güncelleme gönder (onaylı hak). **Beklenen:** yönetici ekranında Onay bekleyenler sekmesinde ve sol menüdeki rozette kırmızı sayı çıkar (en geç ~20 sn); sekmeden onayla/reddet eskisi gibi çalışır; sayı düşer.
 3. **Sen:** Sol alttaki bağlantı panelini başlığından tut, ekranın ortasına sürükle. **Beklenen:** panel taşınır; uygulamayı kapatıp açınca aynı yerdedir. Başlığa çift tıkla: sol alta döner.
-4. **Sen:** Panelde ▁ (simge), sonra panele tıkla; ▢ (büyüt) ve tekrar ▢; +/– . **Beklenen:** simge durumunda küçük yeşil hap, tıklayınca geri gelir; büyütünce geniş ve ayrıntılı; eski boyuta döner.
+4. **Sen:** Panelde ▁ (simge), sonra panele tıkla; +/– (▢ düğmesi Dilim 23n'de kaldırıldı). **Beklenen:** simge durumunda küçük yeşil hap, tıklayınca geri gelir; + ile geniş ve ayrıntılı açılır.
 5. **Sen:** Tema "Gök Mavi" iken Ayarlar › Kullanıcılar, Organizasyon, Veri sağlığı ekranlarındaki tablolara bak. **Beklenen:** köşeleri oval, satırları açık yarı saydam. Çelik temada eskisi gibi.
 6. **Sen:** Ayarlar › Görünüm › "Kurum varsayılanı yap…". **Beklenen:** Tema / Yazı tipleri / Yazı boyutları / Ekran yakınlaştırma onay kutuları, her birinde "şu anki" ve "kurum varsayılanı" bilgisi.
 7. **Sen:** Yalnız **Tema**'yı işaretleyip "Seçilenleri varsayılan yap". **Beklenen:** yalnız tema kurum varsayılanı olur; yazı ve yakınlaştırma varsayılanları değişmez. Sonra yalnız **Ekran yakınlaştırma**'yı (örn. %110) işaretleyip kaydet: tema varsayılanı yerinde kalır.

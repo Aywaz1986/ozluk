@@ -21,7 +21,11 @@
         if (this.active && keys.some((k) => ["filters", "query", "sort", "page", "pageSize", "cols"].includes(k))) this.refresh(keys.some((k) => ["filters", "cols"].includes(k)));
       });
       document.addEventListener("click", (e) => {
-        if (this.root && !e.target.closest(".colpick")) this.root.querySelector(".colmenu")?.classList.add("hidden");
+        // İşaretleme sonrası araç çubuğu yeniden çizilir; hedef DOM'dan düşmüş olabilir, bu "dışarı tıklama" sayılmaz
+        if (this.root && e.target.isConnected && !e.target.closest(".colpick")) {
+          this._colAcik = false;
+          this.root.querySelector(".colmenu")?.classList.add("hidden");
+        }
       });
     }
     mount(el) {
@@ -73,7 +77,7 @@
       <button class="btn" data-act="advtoggle" type="button">Detaylı filtre${(f.adv || []).length ? ` (${f.adv.length})` : ""}</button>
       <div class="colpick relative">
         <button class="btn" data-act="colmenu" type="button">Sütunlar (${cols.length})</button>
-        <div class="colmenu hidden">${this.allColumns().map((c) => `<label class="colopt"><input type="checkbox" data-col="${c.k}" ${cols.includes(c.k) ? "checked" : ""}> ${esc(c.l)}${c.s ? ' <span class="muted xs">(hassas)</span>' : ""}</label>`).join("")}
+        <div class="colmenu${this._colAcik ? "" : " hidden"}">${this.allColumns().map((c) => `<label class="colopt"><input type="checkbox" data-col="${c.k}" ${cols.includes(c.k) ? "checked" : ""}> ${esc(c.l)}${c.s ? ' <span class="muted xs">(hassas)</span>' : ""}</label>`).join("")}
           <button class="btn btn-sm mt-2" data-act="colreset" type="button">Varsayılan sütunlar</button></div>
       </div>
       <button class="btn btn-primary" data-act="new" data-need="edit" type="button">Yeni personel</button>`;
@@ -220,7 +224,7 @@
       const a = t.closest("[data-act]");
       if (!a) return;
       const act = a.dataset.act;
-      if (act === "colmenu") this.root.querySelector(".colmenu").classList.toggle("hidden");
+      if (act === "colmenu") this._colAcik = !this.root.querySelector(".colmenu").classList.toggle("hidden");
       else if (act === "savedf") this.saved.open();
       else if (act === "advtoggle") this.adv.toggle();
       else if (act === "colreset") this.setCols([...DEFAULT_COLS]);
@@ -281,7 +285,10 @@
     setCols(cols, keepMenu = false) {
       this.c.store.set({ cols });
       localStorage.setItem("ozluk_cols_v1", JSON.stringify(cols));
-      if (keepMenu) this.root.querySelector(".colmenu")?.classList.remove("hidden");
+      if (keepMenu) {
+        this._colAcik = true;
+        this.root.querySelector(".colmenu")?.classList.remove("hidden");
+      }
     }
   };
 
