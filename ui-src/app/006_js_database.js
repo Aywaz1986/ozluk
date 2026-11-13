@@ -752,6 +752,9 @@
             aktifFotosuzKapsam: c(` AND (${W3.s})`),
             aktifFotosuzVesik: c(` AND id IN (SELECT personel_id FROM belgeler WHERE ${V})`),
             aktifFotosuzVesikKapsam: c(` AND (${W3.s}) AND id IN (SELECT personel_id FROM belgeler WHERE ${V})`),
+            w3: W3.s.slice(0, 300),
+            organizasyonSatir: this.d.get("SELECT COUNT(*) n FROM organizasyon")?.n ?? -1,
+            ornekOrgVar: ornek.map((o) => this.d.get("SELECT COUNT(*) n FROM organizasyon WHERE id=?", [o.org_id])?.n ?? -1).join(","),
             ornek: ornek.map((o) => `#${o.id} org=${o.org_id} ${o.mime} ${o.dosya_adi}`).join(" ; ")
           };
         })()
@@ -759,8 +762,8 @@
     }
     // Profil fotoğrafı olmayan aktif kişiler için görsel "Vesikalık" belgesi (tür, başlık veya dosya adında "vesikalık"; jpg/png/webp): [{pid, bid}] (en yeni belge)
     vesikalikAdaylari() {
-      const W3 = this._sayacWhere({ analiz: true });
-      return this.d.all(`SELECT pid, bid FROM (SELECT id pid, (SELECT MAX(b.id) FROM belgeler b WHERE b.personel_id=personeller.id AND (TRFOLD(b.tur) LIKE '%vesikal%' OR TRFOLD(b.baslik) LIKE '%vesikal%' OR TRFOLD(b.dosya_adi) LIKE '%vesikal%') AND (LOWER(IFNULL(b.mime,'')) LIKE 'image/%' OR TRFOLD(b.dosya_adi) GLOB '*.jpg' OR TRFOLD(b.dosya_adi) GLOB '*.jpeg' OR TRFOLD(b.dosya_adi) GLOB '*.png' OR TRFOLD(b.dosya_adi) GLOB '*.webp')) bid FROM personeller WHERE NOT ${AYRILDI} AND (foto IS NULL OR LENGTH(foto)=0) AND (${W3.s})) WHERE bid IS NOT NULL`, W3.p);
+      // Sayaç/analiz kapsamı uygulanmaz (Veri sağlığı "fotoğrafı yok" ile aynı: tüm aktif kişiler)
+      return this.d.all(`SELECT pid, bid FROM (SELECT id pid, (SELECT MAX(b.id) FROM belgeler b WHERE b.personel_id=personeller.id AND (TRFOLD(b.tur) LIKE '%vesikal%' OR TRFOLD(b.baslik) LIKE '%vesikal%' OR TRFOLD(b.dosya_adi) LIKE '%vesikal%') AND (LOWER(IFNULL(b.mime,'')) LIKE 'image/%' OR TRFOLD(b.dosya_adi) GLOB '*.jpg' OR TRFOLD(b.dosya_adi) GLOB '*.jpeg' OR TRFOLD(b.dosya_adi) GLOB '*.png' OR TRFOLD(b.dosya_adi) GLOB '*.webp')) bid FROM personeller WHERE NOT ${AYRILDI} AND (foto IS NULL OR LENGTH(foto)=0)) WHERE bid IS NOT NULL`);
     }
     analytics() {
       const g = (sql, p = []) => this.d.get(sql, p).c;
