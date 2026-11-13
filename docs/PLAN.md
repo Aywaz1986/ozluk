@@ -66,6 +66,7 @@ SQL gerektirmeyen dilimler sunucudan bağımsız yazılır. Tahmin haftadır, te
 | 13h | Görünürlük→Özel alanlar, açılış ekranı, yetkisiz hesap kapısı, kart boşluğu | kodlandı, sınama bekliyor |
 | 13g | Toplu belge düğmesi: Ayarlar › Belge kontrol listesi ve kart › Belgeler sekmesi (üst çubuktan kaldırıldı) | kodlandı, sınama bekliyor |
 | 22 | Onay bekleyenler sekmesi + rozet, yüzen bağlantı paneli, cam tablolar, kurum varsayılanı kapsamı | kodlandı, sınama bekliyor |
+| 23 | 13 düzeltme: vesikalık eşleştirme, WebView2 uyarısız e-posta/indirme, panel boyutlandırma + iğne, collation (SQL 025), kart ızgarası, zoom 85/95/elle | kodlandı, sınama bekliyor |
 | 21 | Temalar: Çelik, Gök Mavi (cam), özel tema düzenleyici | kodlandı, sınama bekliyor |
 | 20 | Şema "Şemaya Bağla" düzeni, kullanıcı kaldırma (SQL 024), personel listesi ortalama | kodlandı, sınama bekliyor |
 | 19 | Menü düzeni, görünürlük birleştirme, personel kartı görünürlük filtresi | sınandı (11.11.2026) |

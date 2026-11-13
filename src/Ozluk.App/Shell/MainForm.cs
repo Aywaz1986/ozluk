@@ -58,7 +58,31 @@ public class MainForm : Form
             // Güvenlik: yalnızca kendi sayfamıza gidilebilir
             core.NavigationStarting += (_, e) =>
             {
-                if (!e.Uri.StartsWith($"https://{Host}/", StringComparison.OrdinalIgnoreCase)) e.Cancel = true;
+                if (e.Uri.StartsWith($"https://{Host}/", StringComparison.OrdinalIgnoreCase)) return;
+                e.Cancel = true;
+                HarictenAc(e.Uri);   // mailto: uyarısız varsayılan e-posta uygulamasında açılır
+            };
+            // Dosya indirme (.eml, Excel formu vb.) onay kutusu/akış paneli olmadan İndirilenler klasörüne sessizce kaydedilir;
+            // .eml taslağı bitince doğrudan açılır.
+            core.DownloadStarting += (_, e) =>
+            {
+                e.Handled = true;
+                var ad = Path.GetFileName(e.ResultFilePath);
+                if (string.IsNullOrWhiteSpace(ad)) ad = "Ozluk-indirme";
+                var hedef = BenzersizYol(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Downloads"), ad);
+                e.ResultFilePath = hedef;
+                var op = e.DownloadOperation;
+                op.StateChanged += (_, _) =>
+                {
+                    if (op.State == CoreWebView2DownloadState.Completed && hedef.EndsWith(".eml", StringComparison.OrdinalIgnoreCase))
+                        BeginInvoke(() => DosyaAc(hedef));
+                };
+            };
+            // Harici bağlantı (mailto:) için tarayıcının "uygulama açılsın mı?" sorusu gösterilmez
+            core.LaunchingExternalUriScheme += (_, e) =>
+            {
+                e.Cancel = true;
+                HarictenAc(e.Uri);
             };
             core.NewWindowRequested += (_, e) => e.Handled = true;
             // Bilgisayar yazı tiplerini okuma izni sorulmadan verilir (yanlışlıkla "Engelle" seçilirse geri alınamıyordu)
@@ -112,5 +136,32 @@ public class MainForm : Form
             MessageBox.Show("Başlatma hatası:\n\n" + ex, Text, MessageBoxButtons.OK, MessageBoxIcon.Error);
             Close();
         }
+    }
+
+    private DateTime _sonHarici = DateTime.MinValue;
+    private string _sonHariciUri = "";
+
+    /// <summary>Yalnızca mailto: bağlantısı varsayılan e-posta uygulamasında açılır (aynı bağlantı iki olaydan gelirse tek açılış).</summary>
+    private void HarictenAc(string uri)
+    {
+        if (string.IsNullOrEmpty(uri) || uri.Length > 8000 || !uri.StartsWith("mailto:", StringComparison.OrdinalIgnoreCase)) return;
+        if (uri == _sonHariciUri && (DateTime.Now - _sonHarici).TotalSeconds < 2) return;
+        _sonHariciUri = uri; _sonHarici = DateTime.Now;
+        BeginInvoke(() => DosyaAc(uri));
+    }
+
+    private static void DosyaAc(string yol)
+    {
+        try { System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(yol) { UseShellExecute = true }); }
+        catch { /* ilişkili uygulama yoksa sessizce geçilir; dosya İndirilenler'de durur */ }
+    }
+
+    private static string BenzersizYol(string klasor, string ad)
+    {
+        Directory.CreateDirectory(klasor);
+        var yol = Path.Combine(klasor, ad);
+        var kok = Path.GetFileNameWithoutExtension(ad); var uz = Path.GetExtension(ad);
+        for (var i = 2; File.Exists(yol); i++) yol = Path.Combine(klasor, $"{kok} ({i}){uz}");
+        return yol;
     }
 }

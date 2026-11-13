@@ -11,7 +11,7 @@
       this.rows = [];
       this.people = this.c.database.all("SELECT id,sicil_no,adi_soyadi,org_id FROM personeller ORDER BY adi_soyadi");
       this.byLabel = new Map(this.people.map((p) => [this.label(p), p]));
-      this.m = openModal({ title: "Toplu belge işlemleri", width: 1372, content: '<div class="bdroot ft-form"></div>', footer: '<button class="btn" data-x type="button">Kapat</button>' });
+      this.m = openModal({ title: "Toplu belge işlemleri", width: 1509, content: '<div class="bdroot ft-form"></div>', footer: '<button class="btn" data-x type="button">Kapat</button>' });
       this.m.foot.querySelector("[data-x]").onclick = () => this.m.close();
       this.root = this.m.body.querySelector(".bdroot");
       this.root.addEventListener("click", (e) => this.onClick(e));

@@ -636,6 +636,11 @@
 #srvBar .h{cursor:grab;user-select:none;touch-action:none}#srvBar.suruk .h{cursor:grabbing}#srvBar.suruk{opacity:.92;transition:none}
 #srvBar.buyuk{width:380px;max-width:92vw}#srvBar.buyuk.kucuk{max-width:92vw}
 #srvBar.mini{width:auto;max-width:none;padding:6px 10px;border-radius:999px;cursor:pointer}#srvBar.mini .b,#srvBar.mini .h b,#srvBar.mini .h .v,#srvBar.mini #srvMax,#srvBar.mini #srvCol{display:none}
+#srvBar .rz{position:absolute;z-index:2;display:block}#srvBar .rz.n,#srvBar .rz.s{left:8px;right:8px;height:6px;cursor:ns-resize}#srvBar .rz.n{top:-3px}#srvBar .rz.s{bottom:-3px}
+#srvBar .rz.e,#srvBar .rz.w{top:8px;bottom:8px;width:6px;cursor:ew-resize}#srvBar .rz.e{right:-3px}#srvBar .rz.w{left:-3px}
+#srvBar .rz.ne,#srvBar .rz.nw,#srvBar .rz.se,#srvBar .rz.sw{width:12px;height:12px}#srvBar .rz.ne{top:-4px;right:-4px;cursor:nesw-resize}#srvBar .rz.sw{bottom:-4px;left:-4px;cursor:nesw-resize}#srvBar .rz.nw{top:-4px;left:-4px;cursor:nwse-resize}#srvBar .rz.se{bottom:-4px;right:-4px;cursor:nwse-resize}
+#srvBar.iglendi .rz{display:none}#srvBar.iglendi .h{cursor:default}
+#srvBar.olcu{max-width:none;display:flex;flex-direction:column}#srvBar.olcu .b{overflow:auto;flex:1;min-height:0}#srvBar.olcu.kucuk .b{display:block}
 #srvBar.tasindi{box-shadow:0 10px 30px rgba(0,0,0,.35)}
 body.srv #banner,body.srv #b_connect,body.srv #b_backups,body.srv #pill,body.srv .stabbtn[data-st=veri],body.srv [data-local]{display:none!important}body:not(.srv) .srvonly{display:none!important}
 </style>`);
@@ -928,28 +933,59 @@ ${yok ? "" : '<button id="srvRe">Yeniden dene</button>'}
         return null;
       };
       const klemp = (x, y) => [Math.max(0, Math.min(x, innerWidth - 60)), Math.max(0, Math.min(y, innerHeight - 40))];
+      const orgK = () => {
+        try { return JSON.parse(this.ctx.database.get("SELECT deger FROM ayarlar WHERE anahtar='srvbar_konum'")?.deger || "null"); } catch { return null; }
+      };
+      const kisK = () => {
+        try { return JSON.parse(ls("ozluk_srvbar_pos") || "null"); } catch { return null; }
+      };
+      const sayi = (v) => Number.isFinite(v);
+      // Etkin konum/boyut: kişisel seçim varsa o, yoksa yöneticinin kurum varsayılanı
+      const etkin = () => {
+        const k = kisK(), o = orgK();
+        const p = k && sayi(k.x) && sayi(k.y) ? k : o && sayi(o.x) && sayi(o.y) ? o : null;
+        return p;
+      };
+      const iglendi = () => {
+        const v = ls("ozluk_srvbar_pin");
+        return v === "1" || (v === null && !!orgK());
+      };
       const konum = () => {
-        let p = null;
-        try {
-          p = JSON.parse(ls("ozluk_srvbar_pos") || "null");
-        } catch {
-        }
-        if (!p || !Number.isFinite(p.x) || !Number.isFinite(p.y)) {
-          el.style.left = el.style.top = el.style.bottom = "";
-          el.classList.remove("tasindi");
+        const p = etkin();
+        if (!p) {
+          el.style.left = el.style.top = el.style.bottom = el.style.width = el.style.height = "";
+          el.classList.remove("tasindi", "olcu");
           return;
         }
         const [x, y] = klemp(p.x, p.y);
         el.style.left = x + "px";
         el.style.top = y + "px";
         el.style.bottom = "auto";
+        if (sayi(p.w) && sayi(p.h)) {
+          el.style.width = Math.min(p.w, innerWidth - 8) + "px";
+          el.style.height = Math.min(p.h, innerHeight - 8) + "px";
+          el.classList.add("olcu");
+        } else {
+          el.style.width = el.style.height = "";
+          el.classList.remove("olcu");
+        }
         el.classList.add("tasindi");
       };
+      const gecerli = () => {
+        const r = el.getBoundingClientRect();
+        return { x: Math.round(r.left), y: Math.round(r.top), w: Math.round(r.width), h: Math.round(r.height) };
+      };
       const durum = () => {
-        el.classList.toggle("mini", ls("ozluk_srvbar_min") === "1");
+        el.classList.remove("mini");
         el.classList.toggle("buyuk", ls("ozluk_srvbar_max") === "1");
         const mx = document.getElementById("srvMax");
         if (mx) mx.textContent = el.classList.contains("buyuk") ? "❐" : "▢";
+        const ig = iglendi(), pn = document.getElementById("srvPin");
+        el.classList.toggle("iglendi", ig);
+        if (pn) {
+          pn.style.opacity = ig ? "1" : ".55";
+          pn.title = ig ? "İğneyi kaldır (taşıma ve boyutlandırma açılır)" : "İğnele: konumu kilitle" + (this._yonetici() ? " ve tüm kullanıcılar için varsayılan yap" : "");
+        }
       };
       const yenidenYerles = () => {
         durum();
@@ -957,9 +993,29 @@ ${yok ? "" : '<button id="srvRe">Yeniden dene</button>'}
         this._kartBosluk();
       };
       yenidenYerles();
-      document.getElementById("srvMin").onclick = (e) => {
+      document.getElementById("srvPin").onclick = (e) => {
         e.stopPropagation();
-        ls("ozluk_srvbar_min", el.classList.contains("mini") ? "0" : "1");
+        const adm = this._yonetici();
+        if (!iglendi()) {
+          const g = gecerli();
+          el.style.left = g.x + "px"; el.style.top = g.y + "px"; el.style.bottom = "auto";
+          ls("ozluk_srvbar_pos", JSON.stringify(g));
+          ls("ozluk_srvbar_pin", "1");
+          if (adm) {
+            try {
+              this.ctx.database.run("INSERT INTO ayarlar (anahtar,deger) VALUES ('srvbar_konum',?) ON CONFLICT(anahtar) DO UPDATE SET deger=excluded.deger", [JSON.stringify(g)]);
+              toast("Bağlantı penceresi iğnelendi; konum tüm kullanıcılar için varsayılan oldu", "ok");
+            } catch (er) { toast(er.message || String(er), "err"); }
+          } else toast("Bağlantı penceresi iğnelendi", "ok");
+        } else {
+          ls("ozluk_srvbar_pin", "0");
+          if (adm && orgK()) {
+            try {
+              this.ctx.database.run("DELETE FROM ayarlar WHERE anahtar='srvbar_konum'");
+              toast("İğne kaldırıldı; kurum varsayılan konumu da kaldırıldı", "ok");
+            } catch (er) { toast(er.message || String(er), "err"); }
+          }
+        }
         yenidenYerles();
       };
       document.getElementById("srvMax").onclick = (e) => {
@@ -974,16 +1030,10 @@ ${yok ? "" : '<button id="srvRe">Yeniden dene</button>'}
         }
         yenidenYerles();
       };
-      // simge durumunda panelin gövdesine tıklayınca eski haline döner
-      el.addEventListener("click", (e) => {
-        if (!el.classList.contains("mini") || e.target.closest("button")) return;
-        ls("ozluk_srvbar_min", "0");
-        yenidenYerles();
-      });
       let s = null;
       const hd = el.querySelector(".h");
       hd.addEventListener("pointerdown", (e) => {
-        if (e.target.closest("button") || e.button) return;
+        if (e.target.closest("button") || e.button || iglendi()) return;
         const r = el.getBoundingClientRect();
         s = { dx: e.clientX - r.left, dy: e.clientY - r.top, moved: false };
         hd.setPointerCapture?.(e.pointerId);
@@ -1003,7 +1053,7 @@ ${yok ? "" : '<button id="srvRe">Yeniden dene</button>'}
       const bitir = () => {
         if (!s) return;
         el.classList.remove("suruk");
-        if (s.moved) ls("ozluk_srvbar_pos", JSON.stringify({ x: parseInt(el.style.left, 10), y: parseInt(el.style.top, 10) }));
+        if (s.moved) ls("ozluk_srvbar_pos", JSON.stringify({ ...(kisK() || {}), x: parseInt(el.style.left, 10), y: parseInt(el.style.top, 10) }));
         s = null;
         this._kartBosluk();
       };
@@ -1011,9 +1061,46 @@ ${yok ? "" : '<button id="srvRe">Yeniden dene</button>'}
       hd.addEventListener("pointercancel", bitir);
       // Başlığa çift tıklama: konumu varsayılana (sol alt) döndürür
       el.querySelector(".h").addEventListener("dblclick", (e) => {
-        if (e.target.closest("button")) return;
+        if (e.target.closest("button") || iglendi()) return;
         ls("ozluk_srvbar_pos", "");
         yenidenYerles();
+      });
+      // Kenar ve köşelerden tutup boyutlandırma (iğneliyken kapalı)
+      if (!el.querySelector(".rz")) el.insertAdjacentHTML("beforeend", ["n", "s", "e", "w", "ne", "nw", "se", "sw"].map((d) => `<i class="rz ${d}" data-d="${d}"></i>`).join(""));
+      let rs = null;
+      el.querySelectorAll(".rz").forEach((h) => {
+        h.addEventListener("pointerdown", (e) => {
+          if (e.button || iglendi()) return;
+          e.stopPropagation(); e.preventDefault();
+          const g = gecerli();
+          rs = { d: h.dataset.d, x: e.clientX, y: e.clientY, g };
+          h.setPointerCapture?.(e.pointerId);
+          el.classList.add("suruk");
+        });
+        h.addEventListener("pointermove", (e) => {
+          if (!rs) return;
+          const dx = e.clientX - rs.x, dy = e.clientY - rs.y, d = rs.d, g = rs.g;
+          let { x, y, w, h: hh } = g;
+          if (d.includes("e")) w = g.w + dx;
+          if (d.includes("s")) hh = g.h + dy;
+          if (d.includes("w")) { w = g.w - dx; x = g.x + dx; }
+          if (d.includes("n")) { hh = g.h - dy; y = g.y + dy; }
+          if (w < 220) { if (d.includes("w")) x -= 220 - w; w = 220; }
+          if (hh < 70) { if (d.includes("n")) y -= 70 - hh; hh = 70; }
+          w = Math.min(w, innerWidth - 8); hh = Math.min(hh, innerHeight - 8);
+          x = Math.max(0, Math.min(x, innerWidth - w)); y = Math.max(0, Math.min(y, innerHeight - hh));
+          Object.assign(el.style, { left: x + "px", top: y + "px", bottom: "auto", width: w + "px", height: hh + "px" });
+          el.classList.add("tasindi", "olcu");
+        });
+        const son = () => {
+          if (!rs) return;
+          rs = null;
+          el.classList.remove("suruk");
+          ls("ozluk_srvbar_pos", JSON.stringify(gecerli()));
+          this._kartBosluk();
+        };
+        h.addEventListener("pointerup", son);
+        h.addEventListener("pointercancel", son);
       });
       this._yuzenKonum = konum;
       if (!this._yuzenResize) {
@@ -1030,7 +1117,7 @@ ${yok ? "" : '<button id="srvRe">Yeniden dene</button>'}
       let kucuk = false;
       kucuk = true;   // varsayılan küçültülmüş; kullanıcı açarsa hatırlanır
       try { kucuk = localStorage.getItem("ozluk_srvbar") !== "1"; } catch { }
-      document.body.insertAdjacentHTML("beforeend", `<div id="srvBar" class="${kucuk ? "kucuk" : ""}"><div class="h"><span style="color:#6ee7b7">●</span><b id="srvTitle">Bağlandı</b><span class="v">v${esc(this.ver || "?")}</span><button class="c" id="srvMin" type="button" title="Simge durumuna küçült / geri getir" aria-label="Simge durumuna küçült">▁</button><button class="c" id="srvMax" type="button" title="Büyüt / eski boyut" aria-label="Büyüt">▢</button><button class="c" id="srvCol" type="button" title="Ayrıntıyı aç / daralt" aria-label="Ayrıntıyı aç veya daralt">${kucuk ? "+" : "–"}</button></div><div class="b">
+      document.body.insertAdjacentHTML("beforeend", `<div id="srvBar" class="${kucuk ? "kucuk" : ""}"><div class="h"><span style="color:#6ee7b7">●</span><b id="srvTitle">Bağlandı</b><span class="v">v${esc(this.ver || "?")}</span><button class="c" id="srvPin" type="button" title="İğnele: konumu kilitle" aria-label="İğnele">📌</button><button class="c" id="srvMax" type="button" title="Büyüt / eski boyut" aria-label="Büyüt">▢</button><button class="c" id="srvCol" type="button" title="Ayrıntıyı aç / daralt" aria-label="Ayrıntıyı aç veya daralt">${kucuk ? "+" : "–"}</button></div><div class="b">
         ${sat("Sunucu tipi", "SQL Server")}${y ? sat("Sunucu", esc(this.args?.server || "")) + sat("Veritabanı", esc(this.args?.database || "")) : ""}
         ${sat("Kullanıcı", esc(this.me.hesap))}${sat("Rol", esc(rolAd))}${sat("Kapsam", esc(org || "Tüm kurum"))}
         ${sat("Kayıt", `<span id="srvN">${this.n}</span><span id="srvPend"></span><span id="srvFoto"></span>`)}

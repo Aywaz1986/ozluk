@@ -121,6 +121,7 @@
       this.reqDlg = new InfoRequestDialog(ctx);
       this.bulkReq = new BulkRequestDialog(ctx);
       this.bulkDocs = new BulkDocs(ctx);
+      this.vesikalik = ctx.vesikalik = new VesikalikAta(ctx);
       this.respDlg = new InfoResponseDialog(ctx);
       this.quick = new QuickPersonDialog(ctx);
       this.bulkOut = new BulkOutput(ctx);

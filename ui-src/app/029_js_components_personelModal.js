@@ -27,7 +27,7 @@
       }
       this.modal = openModal({
         title: id ? "Özlük kartı" : "Yeni personel",
-        width: 1e3,
+        width: 1250,
         cls: "modal-card",
         content: '<div class="card-root"></div>',
         onRequestClose: () => this.requestClose(),
@@ -140,7 +140,7 @@
       if (r.org_id != null && org.get(r.org_id)) val = org.pathNames(r.org_id).map((n, i) => `<span title="${esc(org.levelName(i))}">${esc(n)}</span>`).join('<span class="sep2"> › </span>');
       else if (r.bolum) val = `${esc(r.bolum)} <span class="tag t-amb">şemada değil</span>`;
       else val = '<span class="muted">—</span>';
-      return `<div class="fld wide"><div class="fl">${esc(f.l)}</div><div class="fv">${val}</div></div>`;
+      return `<div class="fld"><div class="fl">${esc(f.l)}</div><div class="fv">${val}</div></div>`;
     }
     editBolum(f) {
       const free = this.curOrg() == null;
@@ -183,13 +183,13 @@
           val += d < 0 ? ` <span class="tag t-red">${-d} gün önce doldu</span>` : d <= lim ? ` <span class="tag t-amb">${d} gün kaldı</span>` : "";
         }
       } else val = nl(f.k === "gsm_no" ? fmtPhone(v) : v);
-      return `<div class="fld ${f.w || f.t === "textarea" ? "wide" : ""}"><div class="fl">${esc(f.l)}</div><div class="fv">${val}</div></div>`;
+      return `<div class="fld ${f.t === "textarea" ? "wide" : ""}"><div class="fl">${esc(f.l)}</div><div class="fv">${val}</div></div>`;
     }
     editField(f) {
       if (f.k === "bolum" && this.c.org.size > 0) return this.editBolum(f);
       const v = this.form[f.k] ?? "";
       const lockV = ["ana_hesap", "masraf_yeri"].includes(f.k) && this.curOrg() != null && this.c.org.get(this.curOrg()) ? this.c.org.effective(this.curOrg())[f.k] : "";
-      if (lockV) return `<div class="fld ${f.w ? "wide" : ""}"><label class="fl" for="f_${f.k}">${esc(f.l)} <span class="tag" title="Organizasyon şemasındaki birimden gelir; şemada değiştirilir">şemadan</span></label><input type="text" class="inp ft-form" data-k="${f.k}" id="f_${f.k}" value="${esc(lockV)}" readonly tabindex="-1" style="background:rgba(100,116,139,.12)"></div>`;
+      if (lockV) return `<div class="fld"><label class="fl" for="f_${f.k}">${esc(f.l)} <span class="tag" title="Organizasyon şemasındaki birimden gelir; şemada değiştirilir">şemadan</span></label><input type="text" class="inp ft-form" data-k="${f.k}" id="f_${f.k}" value="${esc(lockV)}" readonly tabindex="-1" style="background:rgba(100,116,139,.12)"></div>`;
       const base = `class="inp ft-form" data-k="${f.k}" id="f_${f.k}"`;
       let inp;
       if (f.t === "textarea") inp = `<textarea ${base} rows="${Math.max(2, String(v).split("\n").length)}" style="width:100%;resize:vertical;overflow:hidden">${esc(v)}</textarea>`;
@@ -201,7 +201,7 @@
       else if (f.t === "num") inp = `<input type="text" inputmode="decimal" ${base} value="${esc(v)}" autocomplete="off">`;
       else if (f.k === "gsm_no") inp = `<input type="tel" ${base} data-mask="phone" value="${esc(fmtPhone(v))}" placeholder="+90 (5XX) XXX XX XX" autocomplete="off">`;
       else inp = `<input type="text" ${base} value="${esc(v)}" autocomplete="off">`;
-      return `<div class="fld ${f.w || f.t === "textarea" ? "wide" : ""}"><label class="fl" for="f_${f.k}">${esc(f.l)}${f.req ? " *" : ""}</label>${inp}</div>`;
+      return `<div class="fld ${f.t === "textarea" ? "wide" : ""}"><label class="fl" for="f_${f.k}">${esc(f.l)}${f.req ? " *" : ""}</label>${inp}</div>`;
     }
     tenure() {
       const a = this.rec.ise_baslama_tarihi;

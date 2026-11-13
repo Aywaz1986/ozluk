@@ -66,3 +66,6 @@ Geri dönüş her aşamada: eski uygulama ve `ozluk.db` olduğu gibi durur.
 
 ## 22b — Toplu belge penceresi
 - Yönetici/İK: Belgeler → "Toplu belge işlemleri" aç. Beklenen: pencere eskisinden belirgin geniş, önizleme tablosundaki belgeler/sütunlar yatay kaydırmadan okunuyor. Dar ekranda pencere ekrana sığar.
+
+## 23 — 13 düzeltme
+bkz. docs/test-dilim-23.md (13 madde).

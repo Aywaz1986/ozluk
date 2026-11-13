@@ -15,7 +15,6 @@ print('kayit sonrasi:',pg.evaluate("[...document.querySelectorAll('.thcard b')].
 pg.click('[data-th=camkapat]');pg.wait_for_timeout(100)
 print('cam kapali:',pg.evaluate("document.documentElement.dataset.cam"))
 pg.click('[data-th=camkapat]');pg.click('[data-th="sec:gokmavi"]');pg.wait_for_timeout(100)
-pg.click('[data-th=varsayilan]');pg.wait_for_timeout(100)
 pg.screenshot(path=D+'tema_ayar.png')
 pg.keyboard.press('Escape');pg.evaluate("document.querySelector('.modal,.mback')?.remove()")
 pg.screenshot(path=D+'tema_gok.png')

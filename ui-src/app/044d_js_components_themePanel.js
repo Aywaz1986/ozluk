@@ -26,7 +26,7 @@
       if (this.edit) return this.drawEdit(adm);
       this.host.innerHTML = `<div class="thgrid">${list.map((t) => `<button type="button" class="thcard" data-th="sec:${t.id}" aria-pressed="${t.id === cur.id}"><span class="thsw">${this.sw(t)}</span><b>${esc(t.ad)}</b><small>${t.id === cur.id ? "Seçili" : ""}${t.id === def ? (t.id === cur.id ? " · " : "") + "Kurum varsayılanı" : ""}</small></button>`).join("")}</div>
       <p class="muted sm">Seçiminiz yalnızca sizin hesabınız için geçerlidir. Cam temalarda bulanıklık yavaş bilgisayarlarda zorlayabilir; “Cam efektini kapat” ile düz görünüme geçebilirsiniz.</p>
-      <div class="flex gap-2 items-center flex-wrap">${adm ? `<button class="btn btn-sm" data-th="yeni" type="button">Seçili temadan yeni tema</button>${cur.hazir ? "" : `<button class="btn btn-sm" data-th="duzenle" type="button">Seçili temayı düzenle</button><button class="btn btn-sm" data-th="sil" type="button">Sil</button>`}<button class="btn btn-sm" data-th="varsayilan" type="button">Kurum varsayılanı yap…</button>` : ""}<button class="btn btn-sm" data-th="camkapat" type="button">${document.documentElement.dataset.cam === "1" ? "Cam efektini kapat" : "Cam efektini aç"}</button></div>`;
+      <div class="thbtns">${adm ? `<button class="btn btn-sm" data-th="yeni" type="button">Seçili temadan yeni tema</button>${cur.hazir ? "" : `<button class="btn btn-sm" data-th="duzenle" type="button">Seçili temayı düzenle</button><button class="btn btn-sm" data-th="sil" type="button">Sil</button>`}` : ""}<button class="btn btn-sm" data-th="camkapat" type="button">${document.documentElement.dataset.cam === "1" ? "Cam efektini kapat" : "Cam efektini aç"}</button></div>`;
     }
     drawEdit(adm) {
       const t = this.edit;

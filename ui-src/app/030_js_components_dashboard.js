@@ -44,6 +44,7 @@
         }
         if (e.target.closest("[data-ui=backups]")) return this.c.bus.emit("ui:backups");
         if (e.target.closest("[data-dup]")) return this.c.bus.emit("ui:dup");
+        if (e.target.closest("[data-vesik]")) return void this.c.vesikalik.open().catch((er) => toast(er.message || String(er), "err"));
         const vw = e.target.closest("[data-view]");
         if (vw) return this.c.store.set({ view: vw.dataset.view });
         const b = e.target.closest("[data-go]");
@@ -103,27 +104,28 @@
     attention(a) {
       const k = a.kalite || {}, org = this.c.org, H2 = Object.fromEntries(["msb_st", "msb_no", "ayrilis_nedeni"].map((x) => [x, !!FIELD_MAP[x]]));
       const items = [
-        ["red", H2.msb_st ? a.msbDolan : 0, "MSB süresi dolmuş", { durum: "aktif", msb: "dolan" }],
-        ["amb", H2.msb_st ? a.msbYakin : 0, `MSB süresi ${RULES.msbGun} gün içinde dolacak`, { durum: "aktif", msb: "yakin" }],
-        ["amb", H2.msb_no ? a.msbNoYok : 0, "MSB numarası girilmemiş", { durum: "aktif", msb: "noyok" }],
-        ["amb", H2.msb_st ? a.msbEksik : 0, "MSB tarihi girilmemiş", { durum: "aktif", msb: "eksik" }],
-        ["amb", k.tcgecersiz, "TC kimlik numarası doğrulamaya uymuyor", { durum: "hepsi", kalite: "tcgecersiz" }],
-        ["amb", k.tcyok, "TC kimlik numarası girilmemiş (aktif)", { durum: "aktif", kalite: "tcyok" }],
+        ["red", H2.msb_st ? a.msbDolan : 0, "MSB süresi dolmuş", { durum: "aktif", msb: "dolan", analiz: 1 }],
+        ["amb", H2.msb_st ? a.msbYakin : 0, `MSB süresi ${RULES.msbGun} gün içinde dolacak`, { durum: "aktif", msb: "yakin", analiz: 1 }],
+        ["amb", H2.msb_no ? a.msbNoYok : 0, "MSB numarası girilmemiş", { durum: "aktif", msb: "noyok", analiz: 1 }],
+        ["amb", H2.msb_st ? a.msbEksik : 0, "MSB tarihi girilmemiş", { durum: "aktif", msb: "eksik", analiz: 1 }],
+        ["amb", k.tcgecersiz, "TC kimlik numarası doğrulamaya uymuyor", { durum: "hepsi", kalite: "tcgecersiz", analiz: 1 }],
+        ["amb", k.tcyok, "TC kimlik numarası girilmemiş (aktif)", { durum: "aktif", kalite: "tcyok", analiz: 1 }],
         ["amb", org.size > 0 ? k.bagsiz : 0, "Organizasyon şemasına bağlı olmayan (aktif)", { org: "none", durum: "aktif" }],
-        ["inf", k.fotoyok, "Fotoğrafı olmayan (aktif)", { durum: "aktif", kalite: "fotoyok" }],
-        ["inf", H2.ayrilis_nedeni ? k.nedenyok : 0, "Ayrılış nedeni girilmemiş", { durum: "ayrilan", kalite: "nedenyok" }]
+        ["amb", k.vesikalik, "Profil fotoğrafı yok ama belgelerinde vesikalık var — fotoğraf olarak ata", "vesik"],
+        ["inf", k.fotoyok, "Fotoğrafı olmayan (aktif)", { durum: "aktif", kalite: "fotoyok", analiz: 1 }],
+        ["inf", H2.ayrilis_nedeni ? k.nedenyok : 0, "Ayrılış nedeni girilmemiş", { durum: "ayrilan", kalite: "nedenyok", analiz: 1 }]
       ].filter((x) => x[1] > 0);
       const q2 = this.c.requests.counts();
       const reqItems = (q2.yanit ? `<button class="attn amb" type="button" data-view="talep"><span class="an">${q2.yanit}</span><span class="al">Personelden yanıt geldi — işlenmeyi bekliyor</span></button>` : "") + (q2.gec ? `<button class="attn red" type="button" data-view="talep"><span class="an">${q2.gec}</span><span class="al">Bilgi talebinin süresi geçti — hatırlat</span></button>` : "");
       const dup = reqItems + (a.mukerrer ? `<button class="attn amb" type="button" data-dup="1" data-need="edit"><span class="an">${a.mukerrer}</span><span class="al">Olası mükerrer kayıt grubu — incele ve birleştir</span></button>` : "");
       const bw = this.c.store.get("backupWarn"), bk = bw ? `<button class="attn amb" type="button" data-ui="backups"><span class="an">!</span><span class="al">${esc(bw)} — Yedekler’i aç</span></button>` : "";
-      const body = bk + items.map(([sev, n, l, go]) => `<button class="attn ${sev}" type="button" data-go="${esc(JSON.stringify(go))}"><span class="an">${n}</span><span class="al">${l}</span></button>`).join("") + dup;
+      const body = bk + items.map(([sev, n, l, go]) => `<button class="attn ${sev}" type="button" ${go === "vesik" ? 'data-vesik="1" data-need="edit"' : `data-go="${esc(JSON.stringify(go))}"`}><span class="an">${n}</span><span class="al">${l}</span></button>`).join("") + dup;
       return `<section class="attnbox"><h3 class="ft-baslik sec">Dikkat edilecekler</h3>${body ? `<div class="attngrid">${body}</div>` : '<p class="muted">Takip gerektiren bir durum yok.</p>'}</section>`;
     }
     // Süre takibi açık tarih alanları için otomatik kartlar (takip kapatılınca / alan pasife alınınca kart kalkar)
     takipSection(a) {
       if (!(a.takip || []).length) return "";
-      const go = (k, m) => esc(JSON.stringify({ durum: "aktif", tk: k, tkm: m }));
+      const go = (k, m) => esc(JSON.stringify({ durum: "aktif", tk: k, tkm: m, analiz: 1 }));
       const card = (t) => `<div class="tkcard"><div class="tkt">${esc(t.l)} <span class="muted xs">· ${t.gun} gün kala uyarı</span></div>
       <button class="tkrow ${t.dolan ? "red" : "ok"}" type="button" ${t.dolan ? `data-go="${go(t.k, "dolan")}"` : "disabled"}><span class="an">${t.dolan}</span><span class="al">süresi dolmuş</span></button>
       <button class="tkrow ${t.yakin ? "amb" : "ok"}" type="button" ${t.yakin ? `data-go="${go(t.k, "yakin")}"` : "disabled"}><span class="an">${t.yakin}</span><span class="al">${t.gun} gün içinde dolacak</span></button></div>`;
