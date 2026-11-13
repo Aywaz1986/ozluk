@@ -35,7 +35,7 @@ Biçim: dilim bazlı, en yeni üstte. Sürüm numarası `0.1.<Actions çalışma
 - Bağlantı paneli: boyutlandırıldıktan sonra + / – (daralt/aç) ve ▢ (büyüt) çalışmıyordu; kayıtlı boyut yalnız normal durumda uygulanır, daraltınca/büyütünce geçici olarak bırakılır.
 - `.github/workflows/kod-sagligi.yml`: adım adındaki ":" YAML hatası yüzünden (Dilim 12'den beri) hiç çalışmıyordu; düzeltildi.
 ### Dilim 23k — "Sayılmayan birimleri dahil et" tiki
-- Ayarlar › Organizasyon ve sayaç: sayılmayan birimler sayaçta dışarıda kalır; tik açıksa Genel analiz ve Veri sağlığı onları da kapsar (`sayac_haric.analizDahil`). Veri sağlığı artık sayılmayan birimleri tikle yönetir (ayrılanlar ve şemaya bağlı olmayanlar yine taranır).
+- Ayarlar › Organizasyon ve sayaç: sayılmayan birimler sayaçta dışarıda kalır; tik açıksa Genel analiz ve Veri sağlığı onları da kapsar (`sayac_haric.analizDahil`). Veri sağlığı artık sayılmayan birimleri tikle yönetir; ayrılanlar Veri sağlığına hiç alınmaz (ayrılana özgü kontroller gizlenir), şemaya bağlı olmayanlar taranır.
 ### Dilim 22b — Toplu belge penceresi genişliği
 - Arayüz: "Toplu belge işlemleri" penceresi %40 genişletildi (980 → 1372 px); ekran dardaysa pencere ekrana sığar. SQL yok.
 ### Dilim 12 — Kod sağlığı turu (yeni SQL yok)

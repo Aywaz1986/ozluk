@@ -704,11 +704,11 @@
       this.d.run("INSERT INTO ayarlar (anahtar,deger) VALUES ('sayac_haric',?) ON CONFLICT(anahtar) DO UPDATE SET deger=excluded.deger", [JSON.stringify({ ayrilan: true, bagsiz: !!a.bagsiz, org: (a.org || []).map(Number), analizDahil: !!a.analizDahil })]);
     }
     // Sayaç/analiz dışı bırakma koşulu (Ayarlar > Organizasyon ve sayaç): SQL parçası + parametreler
-    // saglik: Veri sağlığı taraması (ayrılanlar ve şemaya bağlı olmayanlar taranır; yalnız sayılmayan birimler "dahil et" tikine bağlıdır)
+    // saglik: Veri sağlığı taraması (ayrılanlar taranmaz; şemaya bağlı olmayanlar taranır; sayılmayan birimler "dahil et" tikine bağlıdır)
     _sayacWhere({ analiz = false, saglik = false } = {}) {
       const a = this.sayacAyar(), w = [], p = [];
       const birimDahil = (analiz || saglik) && a.analizDahil;   // "Sayılmayan birimleri Genel analiz ve Veri sağlığına dahil et"
-      if (a.ayrilan && !saglik) w.push("NOT " + AYRILDI);
+      if (a.ayrilan) w.push("NOT " + AYRILDI);
       // Bilgi bekleyen yeni personel kadrodadır: sayaç ve analizden çıkarılmaz
       if (a.bagsiz && !saglik) w.push("(org_id IS NOT NULL AND org_id IN (SELECT id FROM organizasyon))");
       const ids = this.org && !birimDahil ? [...new Set(a.org.flatMap((id) => this.org.get(id) ? this.org.subtreeIds(id) : []))] : [];

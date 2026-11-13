@@ -68,7 +68,7 @@
       const has = (k) => !!FIELD_MAP[k];
       const W3 = repo._sayacWhere({ saglik: true });
       let rows = d.all(`SELECT id, sicil_no, adi_soyadi, bolum, org_id, tc_kimlik_no, gsm_no, e_mail, kullanici_adi, dogum_tarihi, ise_baslama_tarihi, bolume_baslama_tarihi, ayrilis_tarihi, ayrilis_nedeni, msb_no, msb_st, (foto IS NOT NULL) AS foto FROM personeller WHERE ${W3.s} ORDER BY sicil_no`, W3.p);
-      const skipLeft = false;   // ayrılan kayıtlar bilgi amaçlı tutulur; veri sağlığı onları da denetler
+      const skipLeft = true;   // ayrılan personel veri sağlığına alınmaz (veri takibi gerekmez); ayrılana özgü kontroller gizlenir
       const T = (v) => String(v ?? "").trim();
       const out = Object.fromEntries(HC_CHECKS.map((c) => [c.id, []]));
       const orgIds = org && org.size > 0 ? new Set(d.all("SELECT id FROM organizasyon").map((r) => r.id)) : null;
