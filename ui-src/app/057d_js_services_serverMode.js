@@ -632,7 +632,7 @@
 #srvBar button.y{margin-top:8px;width:100%;background:#334155;color:#fff;border:0;border-radius:6px;padding:4px 0;cursor:pointer;font-size:12px}
 #srvBar button.y{background:#047857}#srvBar.yeni #srvRf{background:#f59e0b;color:#111}
 #srvBar.bekle,#srvBar.bagl{background:#92400e}#srvBar.hata{background:#991b1b}
-#srvBar.kucuk{width:auto;max-width:196px}#srvBar.kucuk .b{display:none}
+#srvRf2{display:none}#srvBar.kucuk #srvRf2{display:inline-block}#srvBar.kucuk{width:auto;max-width:230px}#srvBar.kucuk .b{display:none}
 #srvBar .h{cursor:grab;user-select:none;touch-action:none}#srvBar.suruk .h{cursor:grabbing}#srvBar.suruk{opacity:.92;transition:none}
 #srvBar.buyuk{width:380px;max-width:92vw}#srvBar.buyuk.kucuk{max-width:92vw}
 #srvBar.mini{width:auto;max-width:none;padding:6px 10px;border-radius:999px;cursor:pointer}#srvBar.mini .b,#srvBar.mini .h b,#srvBar.mini .h .v,#srvBar.mini #srvMax,#srvBar.mini #srvCol{display:none}
@@ -1118,7 +1118,7 @@ ${yok ? "" : '<button id="srvRe">Yeniden dene</button>'}
       let kucuk = false;
       kucuk = true;   // varsayılan küçültülmüş; kullanıcı açarsa hatırlanır
       try { kucuk = localStorage.getItem("ozluk_srvbar") !== "1"; } catch { }
-      document.body.insertAdjacentHTML("beforeend", `<div id="srvBar" class="${kucuk ? "kucuk" : ""}"><div class="h"><span style="color:#6ee7b7">●</span><b id="srvTitle">Bağlandı</b><span class="v">v${esc(this.ver || "?")}</span><button class="c" id="srvPin" type="button" title="İğnele: konumu kilitle" aria-label="İğnele">📌</button><button class="c" id="srvMax" type="button" title="Büyüt / eski boyut" aria-label="Büyüt">▢</button><button class="c" id="srvCol" type="button" title="Ayrıntıyı aç / daralt" aria-label="Ayrıntıyı aç veya daralt">${kucuk ? "+" : "–"}</button></div><div class="b">
+      document.body.insertAdjacentHTML("beforeend", `<div id="srvBar" class="${kucuk ? "kucuk" : ""}"><div class="h"><span style="color:#6ee7b7">●</span><b id="srvTitle">Bağlandı</b><span class="v">v${esc(this.ver || "?")}</span><button class="c" id="srvRf2" type="button" title="Sunucudan yenile" aria-label="Sunucudan yenile">↻</button><button class="c" id="srvPin" type="button" title="İğnele: konumu kilitle" aria-label="İğnele">📌</button><button class="c" id="srvMax" type="button" title="Büyüt / eski boyut" aria-label="Büyüt">▢</button><button class="c" id="srvCol" type="button" title="Ayrıntıyı aç / daralt" aria-label="Ayrıntıyı aç veya daralt">${kucuk ? "+" : "–"}</button></div><div class="b">
         ${sat("Sunucu tipi", "SQL Server")}${y ? sat("Sunucu", esc(this.args?.server || "")) + sat("Veritabanı", esc(this.args?.database || "")) : ""}
         ${sat("Kullanıcı", esc(this.me.hesap))}${sat("Rol", esc(rolAd))}${sat("Kapsam", esc(org || "Tüm kurum"))}
         ${sat("Kayıt", `<span id="srvN">${this.n}</span><span id="srvPend"></span><span id="srvFoto"></span>`)}
@@ -1133,9 +1133,9 @@ ${yok ? "" : '<button id="srvRe">Yeniden dene</button>'}
         try { localStorage.setItem("ozluk_srvbar", k ? "0" : "1"); } catch { }
         this._yuzenKonum?.();
       };
-      document.getElementById("srvRf").onclick = async () => {
-        const bt = document.getElementById("srvRf");
-        bt.disabled = true;
+      const yenile = async () => {
+        const bt = document.getElementById("srvRf"), bt2 = document.getElementById("srvRf2");
+        bt.disabled = bt2.disabled = true;
         try {
           await this.reload(() => { });
           document.getElementById("srvN").textContent = this.n;
@@ -1144,8 +1144,10 @@ ${yok ? "" : '<button id="srvRe">Yeniden dene</button>'}
         } catch (e) {
           toast("Yenileme başarısız: " + (e.message || e), "err");
         }
-        bt.disabled = false;
+        bt.disabled = bt2.disabled = false;
       };
+      document.getElementById("srvRf").onclick = yenile;
+      document.getElementById("srvRf2").onclick = (e) => { e.stopPropagation(); yenile(); };
     }
     // Başkasının değişikliği: 20 sn'de bir sunucu parmak izine bakılır; kuyruk boş ve pencere açık değilse kendiliğinden yenilenir
     _imza(f, ay) { return JSON.stringify([f.sayi, f.enYuksekRv, f.orgSayi, f.orgHash, f.alanHash, f.belgeSayi, f.belgeHash, ay]); }

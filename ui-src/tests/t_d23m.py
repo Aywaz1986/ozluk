@@ -1,0 +1,11 @@
+src=open('t_degisiklik14b.py',encoding='utf-8').read()
+exec(src.split("pg,errs=run(")[0])
+pg,e=run("yonetici",'[{"kod":"edit"},{"kod":"admin"}]')
+pg.set_viewport_size({'width':1600,'height':900})
+V="(()=>{const b=document.getElementById('srvRf2');const r=document.getElementById('srvBar').getBoundingClientRect();return getComputedStyle(b).display+' w='+Math.round(r.width)+' '+document.getElementById('srvBar').className})()"
+print('daraltik',pg.evaluate(V))
+pg.evaluate("window.__calls=[]");pg.click('#srvRf2');pg.wait_for_timeout(800)
+print('yenile cagri:',pg.evaluate("window.__calls.length"))
+pg.click('#srvCol');print('acik',pg.evaluate(V))
+pg.evaluate("document.querySelector('[data-ui=health]')?.click()||__ozlukApp.health.open()");pg.wait_for_timeout(800)
+print('saglik w:',pg.evaluate("Math.round(document.querySelector('.hc-modal')?.getBoundingClientRect().width)"),e)
