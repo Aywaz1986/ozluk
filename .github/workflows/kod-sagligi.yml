@@ -16,7 +16,7 @@ jobs:
       - name: Mimari kurallar
         run: python3 tools/mimari_kontrol.py
 
-      - name: Arayüz (ESLint: kullanılmayan ve tanımsız ad)
+      - name: "Arayüz (ESLint - kullanılmayan ve tanımsız ad)"
         run: |
           mkdir /tmp/lint && cd /tmp/lint
           npm init -y > /dev/null && npm i eslint@9 globals > /dev/null

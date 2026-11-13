@@ -719,6 +719,18 @@
       }
       return { s: w.length ? w.join(" AND ") : "1", p, ayrilan: a.ayrilan, bagsiz: a.bagsiz, ids };
     }
+    // Analiz kapsamı özeti (Ayarlar > Organizasyon ve sayaç tanısı): aktif kişi sayısı ve kapsamda kalanlar
+    analizKapsamOzet() {
+      const W3 = this._sayacWhere({ analiz: true }), n = (w) => this.d.get(`SELECT COUNT(*) n FROM personeller WHERE NOT ${AYRILDI}${w}`)?.n ?? 0;
+      const a = this.sayacAyar();
+      return {
+        aktif: n(""),
+        kapsamda: n(` AND (${W3.s})`),
+        bagsizDisarda: n(" AND (org_id IS NULL OR org_id NOT IN (SELECT id FROM organizasyon))"),
+        dislananBirimKisi: W3.ids.length ? n(` AND org_id IN (${W3.ids.map((x) => Math.trunc(+x) || 0).join(",")})`) : 0,
+        bagsizAyar: a.bagsiz, dislananBirim: a.org.length
+      };
+    }
     sayacCount() {
       const W3 = this._sayacWhere();
       return this.d.get(`SELECT COUNT(*) c FROM personeller WHERE ${W3.s}`, W3.p).c;
