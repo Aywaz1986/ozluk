@@ -52,6 +52,7 @@ Ayrıntı: [`docs/PLAN.md`](docs/PLAN.md). Değişiklik geçmişi: [`CHANGELOG.m
 | 13h | Görünürlük Özel alanlar sekmesine taşındı; logolu açılış ekranı; yetkisiz hesap girişi kapatıldı; kart boşluğu; CI Release düzeltmesi | kodlandı (yeni SQL yok); sınama: docs/test-dilim-13h.md |
 | 13g | Toplu belge düğmesi üst çubuktan kaldırıldı; Ayarlar › Belge kontrol listesi ve kişi kartı › Belgeler sekmesinden açılır | kodlandı (SQL yok); sınama: docs/TEST-TOPLU.md madde 22 |
 | 22 | Onay bekleyenler sekmesi + rozet, yüzen bağlantı paneli, cam tablolar, kurum varsayılanı kapsamı | kodlandı; docs/test-dilim-22.md |
+| 23 | 13 düzeltme: vesikalık eşleştirme, WebView2 uyarısız e-posta/indirme, panel boyutlandırma + iğne, collation (SQL 025), kart ızgarası, zoom 85/95/elle | kodlandı; docs/test-dilim-23.md |
 | 21 | Temalar: Çelik, Gök Mavi (cam), özel tema düzenleyici | kodlandı; docs/test-dilim-21.md |
 | 20 | Şema "Şemaya Bağla" düzeni, kullanıcı kaldırma (SQL 024), personel listesi ortalama | kodlandı; docs/test-dilim-20.md |
 | 18 | Harmanlama düzeltmesi (şema 023), medeni durum, kart kaydırma | sınandı; docs/test-dilim-18.md |

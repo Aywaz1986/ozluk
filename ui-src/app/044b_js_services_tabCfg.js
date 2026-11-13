@@ -34,7 +34,9 @@
       const sira = cfg.filter((x) => x.id <= 5).map((x) => x.id);
       BASE_TABS.sort((a, b) => sira.indexOf(a.id) - sira.indexOf(b.id));
       PLACE_TABS.splice(0, PLACE_TABS.length, ...BASE_TABS, EK_TAB);
-      TABS.splice(0, TABS.length, ...BASE_TABS, AYR_TAB);
+      // Ek bilgiler sekmesi yalnızca ona atanmış alan varsa listelenir (applyCustomFields ile aynı kural; önceden burada her seferinde siliniyordu)
+      const ekVar = FIELDS.some((f) => f.tab === EK_TAB.id);
+      TABS.splice(0, TABS.length, ...BASE_TABS, ...(ekVar ? [EK_TAB] : []), AYR_TAB);
       for (const v of VIS_TABS) if (by.has(v[0])) v[1] = by.get(v[0]).ad;
     },
     save(ctx, cfg) {

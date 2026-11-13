@@ -279,6 +279,12 @@
           p.push(pat);
         }
       }
+      // Dikkat edilecekler kartlarından gelen listeler: rozet sayısıyla aynı kapsam (Ayarlar > sayaç/analiz dışı bırakmalar uygulanır)
+      if (f.analiz) {
+        const W3 = this._sayacWhere({ analiz: true });
+        w.push("(" + W3.s + ")");
+        p.push(...W3.p);
+      }
       if (f.durum === "aktif") w.push("NOT " + AYRILDI);
       else if (f.durum === "ayrilan") w.push(AYRILDI);
       else if (typeof f.durum === "string" && f.durum.startsWith("grp:")) {
@@ -727,6 +733,11 @@
         yildonumu: rows("ise_baslama_tarihi").map((r) => ({ ...r, gun: day(r), yil: year - +String(r.d).slice(0, 4) })).filter((r) => r.yil > 0)
       };
     }
+    // Profil fotoğrafı olmayan aktif kişiler için görsel (jpg/png) "Vesikalık" belgesi: [{pid, bid}] (en yeni belge)
+    vesikalikAdaylari() {
+      const W3 = this._sayacWhere({ analiz: true });
+      return this.d.all(`SELECT pid, bid FROM (SELECT id pid, (SELECT MAX(b.id) FROM belgeler b WHERE b.personel_id=personeller.id AND TRFOLD(b.tur) LIKE '%vesikal%' AND (LOWER(b.mime)='image/jpeg' OR LOWER(b.mime)='image/png')) bid FROM personeller WHERE NOT ${AYRILDI} AND foto IS NULL AND (${W3.s})) WHERE bid IS NOT NULL`, W3.p);
+    }
     analytics() {
       const g = (sql, p = []) => this.d.get(sql, p).c;
       const aktif = "NOT " + AYRILDI;
@@ -750,6 +761,7 @@
         kalite: {
           tcyok: g(`SELECT COUNT(*) c FROM personeller WHERE ${aktif} AND (tc_kimlik_no IS NULL OR TRIM(tc_kimlik_no)='') AND ${inc}`, W3.p),
           tcgecersiz: this._tcBadIds(W3).length,
+          vesikalik: this.vesikalikAdaylari().length,
           fotoyok: g(`SELECT COUNT(*) c FROM personeller WHERE ${aktif} AND foto IS NULL AND ${inc}`, W3.p),
           nedenyok: g(`SELECT COUNT(*) c FROM personeller WHERE ${AYRILDI} AND (ayrilis_nedeni IS NULL OR TRIM(ayrilis_nedeni)='') AND ${inc}`, W3.p),
           bagsiz: this.org && this.org.size > 0 && !W3.bagsiz ? this.org.unassignedAktif() : 0

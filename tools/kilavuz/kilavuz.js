@@ -42,7 +42,7 @@ C.push(b("**Sol menü:** Genel analiz, Personel listesi, Personel albümü, Bilg
 C.push(b("**Üst çubuk:** Arama kutusu (sicil, ad, TC, bölüm, kullanıcı adı, SAP, PC kodu ile arar)."));
 C.push(b("**Sol alt:** Sunucu durumu. Yeşil “Bağlandı” sunucuya erişildiğini gösterir; sürüm numarası yanında yazar."));
 C.push(h2("2.3 Ekranı büyütmek / küçültmek"));
-C.push(p("Yazılar küçükse **Ctrl +** / **Ctrl –** ile yüzde %50–%200 arasında yakınlaştırabilirsiniz; **Ctrl 0** %100’e döner. Ayarlar › Görünüm’deki “Ekran yakınlaştırma” seçicisi de aynı işi yapar. Seçiminiz bir sonraki açılışta hatırlanır."));
+C.push(p("Yazılar küçükse **Ctrl +** / **Ctrl –** ile yüzde %50–%200 arasında yakınlaştırabilirsiniz; **Ctrl 0** %100’e döner. Ayarlar › Görünüm’deki “Ekran yakınlaştırma” seçicisi de aynı işi yapar (%85 ve %95 dahil); yanındaki kutuya 50–200 arası yüzdeyi elle yazıp **Uygula**’ya basabilirsiniz. Seçiminiz bir sonraki açılışta hatırlanır."));
 C.push(...img("07_ayar_gorunum","Ayarlar › Görünüm: ekran yakınlaştırma ve yazı tipi boyutları."));
 
 C.push(h2("2.4 Tema (görünüm)"));
@@ -51,12 +51,12 @@ C.push(...img("16_tema_ayar","Ayarlar › Görünüm › Tema seçimi."));
 C.push(...img("17_tema_gok","Gök Mavi teması (genel analiz)."));
 C.push(p("**Yönetici** ayrıca: **Seçili temadan yeni tema** ile kopya oluşturup 14 rengi, üç zemin rengini, cam açık/kapalı, köşe yuvarlaklığı, bulanıklık ve kart opaklığını değiştirebilir (değişiklik anında görünür; Vazgeç geri alır). **Seçili temayı düzenle** ve **Sil** yalnız özel temalarda vardır; hazır temalar değiştirilemez. **Seçiliyi kurum varsayılanı yap** ile tema seçmemiş herkes o temayla açılır."));
 C.push(h2("2.5 Bağlantı paneli (sol alt)"));
-C.push(p("Sol alttaki yeşil panel sunucu durumunu gösterir (Bağlandı / Kaydediliyor / Hata). Başlığından tutup **ekranın istediğiniz yerine sürükleyebilirsiniz**; konumu hatırlanır, başlığa çift tıklayınca sol alta döner. Düğmeler: **▁** simge durumuna küçültür (tıklayınca geri gelir), **▢** büyütür / eski boyuta döndürür, **+ / –** ayrıntıyı açar veya daraltır."));
+C.push(p("Sol alttaki yeşil panel sunucu durumunu gösterir (Bağlandı / Kaydediliyor / Hata). Başlığından tutup **ekranın istediğiniz yerine sürükleyebilirsiniz**; konumu hatırlanır, başlığa çift tıklayınca sol alta döner. Kenar ve köşelerinden tutup **boyutunu değiştirebilirsiniz**. Düğmeler: **📌** konumu kilitler (iğneyi kaldırana kadar taşınmaz ve boyutlanmaz; yönetici iğnelerse bu konum tüm kullanıcılar için açılış konumu olur, iğneyi kaldırınca kurum konumu da kalkar), **▢** büyütür / eski boyuta döndürür, **+ / –** ayrıntıyı açar veya daraltır."));
 C.push(h2("2.6 Kurum varsayılanı"));
 C.push(p("Yönetici, Ayarlar › Görünüm › **Kurum varsayılanı yap…** ile seçtiği ayarları herkes için başlangıç değeri yapar. Açılan pencerede **Tema, Yazı tipleri, Yazı boyutları, Ekran yakınlaştırma** onay kutularıyla seçilir; yalnız işaretlenenler kaydedilir, işaretlenmeyenlere dokunulmaz. **Seçilenleri varsayılandan kaldır** ile geri alınır."));
 C.push(p("Her kullanıcı kendi oturumunda bu ayarları değiştirebilir; kişisel tercih kurum varsayılanının önündedir. **Kurum varsayılanına dön** düğmesi kişisel tercihleri siler."));
 C.push(h1("3. Genel analiz"));
-C.push(p("Uygulama açılınca ilk bu ekran gelir. Üstte toplam ve aktif çalışan sayıları, bekleyen bilgi talepleri; altında “Dikkat edilecekler” kartları (eksik TC, doğum tarihi, fotoğraf vb.) bulunur. Kartlara tıklayınca ilgili kişiler listelenir."));
+C.push(p("Uygulama açılınca ilk bu ekran gelir. Üstte toplam ve aktif çalışan sayıları, bekleyen bilgi talepleri; altında “Dikkat edilecekler” kartları (eksik TC, doğum tarihi, fotoğraf vb.) bulunur. Kartlara tıklayınca ilgili kişiler listelenir; kart rozeti ile açılan liste aynı sayıdadır. Profil fotoğrafı olmayıp belgelerinde görsel “Vesikalık” bulunan kişi varsa ayrıca bir kart çıkar; karta tıklayınca vesikalıkları önizleyip toplu olarak profil fotoğrafı yapabilirsiniz (Veri sağlığı’nda da aynı kontrol vardır)."));
 C.push(b("**Organizasyon dağılımı:** Birimlere göre sayılar. Bir birime tıklayarak içine inilir."));
 C.push(b("**Bu ay:** Doğum günleri ve işe giriş yıldönümleri."));
 C.push(b("**MSB takip listesi:** MSB numarası olmayan, tarihi yok ya da süresi dolmuş/yakın kişiler."));

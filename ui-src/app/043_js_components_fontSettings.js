@@ -17,7 +17,7 @@
     { id: "album", l: "Albüm ekranı (kontrol paneli)", h: "Albüm ekranındaki ayar paneli, alan seçimi, birleştirme listesi, sayfa çubuğu ve önizleme özeti. Albüm sayfalarının içindeki yazılar (bölüm başlığı, ad, bilgi satırları) albümün kendi yazı ayarlarını kullanır", v: "--fs-album", ff: "--ff-album", d: null },
     { id: "cikti", l: "Yazdırma ve PDF çıktıları", h: "Özlük kartı yazdır/PDF/Word çıktısı ve toplu çıktı (dizin, imza listesi). Boyut punto (pt) cinsindendir; albüm çıktısı albümün kendi ayarını kullanır", v: "--fs-cikti", ff: "--ff-cikti", d: 11, pt: true }
   ];
-  var ZOOM_STEPS = [50, 67, 75, 80, 90, 100, 110, 125, 150, 175, 200];
+  var ZOOM_STEPS = [50, 67, 75, 80, 85, 90, 95, 100, 110, 125, 150, 175, 200];
   var STABS = [["gorunum", "Görünüm", ""], ["org", "Organizasyon ve sayaç", "org"], ["guv", "Kullanıcılar ve güvenlik", "admin"], ["alan", "Özel alanlar", "admin"], ["talep", "Bilgi talebi", "admin"], ["sg", "Durum grupları", "admin"], ["belge", "Belge kontrol listesi", "admin"], ["ics", "Takvim aktarımı", "reveal"], ["kural", "Kurallar ve eşikler", "admin"], ["veri", "Veri koruma", "admin"]];
   var SYS = "Segoe UI, system-ui, -apple-system, Arial, sans-serif";
   var COMMON = ["Segoe UI", "Calibri", "Arial", "Tahoma", "Verdana", "Trebuchet MS", "Cambria", "Georgia", "Consolas"];
@@ -124,9 +124,9 @@
       const sy = this.draftSy || (this.draftSy = this.c.repo.sayacAyar());
       const P = (id, need = "") => `<div class="spanel" data-p="${id}" ${need ? `data-need="${need}"` : ""} ${this.tab === id ? "" : "hidden"}>`;
       this.root.innerHTML = `<div class="stabs" role="tablist">${STABS.map(([id, l, need]) => `<button type="button" class="stabbtn" role="tab" data-st="${id}" ${need ? `data-need="${need}"` : ""} aria-selected="${this.tab === id}">${l}</button>`).join("")}</div>${P("gorunum")}<section><h4 class="sec ft-baslik">Ekran yakınlaştırma</h4><p class="muted sm">Tüm arayüzü büyütür veya küçültür (tarayıcıdaki gibi). Klavyeden <b>Ctrl +</b>, <b>Ctrl −</b>, <b>Ctrl 0</b> ve <b>Ctrl + fare tekerleği</b> de çalışır; seçim bu bilgisayarda hatırlanır.</p>
-      <div class="flex gap-2 items-center flex-wrap"><button class="btn btn-sm" data-a="zoom-out" type="button" aria-label="Uzaklaştır">−</button><select class="sel ft-form" id="zmSel" aria-label="Yakınlaştırma yüzdesi">${ZOOM_STEPS.map((p) => `<option value="${p}" ${p === 100 ? "selected" : ""}>%${p}</option>`).join("")}</select><button class="btn btn-sm" data-a="zoom-in" type="button" aria-label="Yakınlaştır">+</button><button class="btn btn-sm" data-a="zoom-0" type="button">%100</button><span class="muted sm" id="zmNote"></span></div></section><section class="mt-4"><h4 class="sec ft-baslik">Adınız</h4><div class="setrow"><div><b>Bu bilgisayardaki kullanıcı adı</b><div class="muted sm">Dosya başkasında açıkken karşı tarafa “kim düzenliyor” bilgisi olarak gösterilir.</div></div><input id="myName" class="inp ft-form" maxlength="40" value="${esc(myName())}" placeholder="Örn: Murat"></div></section>${fontSec()}
+      <div class="flex gap-2 items-center flex-wrap"><button class="btn btn-sm" data-a="zoom-out" type="button" aria-label="Uzaklaştır">−</button><select class="sel ft-form" id="zmSel" aria-label="Yakınlaştırma yüzdesi">${ZOOM_STEPS.map((p) => `<option value="${p}" ${p === 100 ? "selected" : ""}>%${p}</option>`).join("")}</select><button class="btn btn-sm" data-a="zoom-in" type="button" aria-label="Yakınlaştır">+</button><button class="btn btn-sm" data-a="zoom-0" type="button">%100</button><input type="number" class="inp ft-form" id="zmNum" min="50" max="200" step="1" placeholder="elle %" style="width:84px" aria-label="Yakınlaştırmayı elle girin (50–200)"><button class="btn btn-sm" data-a="zoom-num" type="button">Uygula</button><span class="muted sm" id="zmNote"></span></div></section><section class="mt-4"><h4 class="sec ft-baslik">Adınız</h4><div class="setrow"><div><b>Bu bilgisayardaki kullanıcı adı</b><div class="muted sm">Dosya başkasında açıkken karşı tarafa “kim düzenliyor” bilgisi olarak gösterilir.</div></div><input id="myName" class="inp ft-form" maxlength="40" value="${esc(myName())}" placeholder="Örn: Murat"></div></section>${fontSec()}
       <section class="mt-4"><h4 class="sec ft-baslik">Tema</h4><div id="thHost"></div>
-      <div class="flex gap-2 items-center flex-wrap mt-2">${this.c.access.can("admin") ? '<button class="btn btn-sm" data-a="kv-set" type="button" title="Tema, yazı tipi, yazı boyutu ve yakınlaştırma için kapsam seçerek">Kurum varsayılanı yap…</button>' : ""}<button class="btn btn-sm" data-a="kv-reset" type="button" title="Kendi tema, yazı ve yakınlaştırma tercihlerinizi siler">Kurum varsayılanına dön</button></div></section>
+      <div class="thbtns mt-2">${this.c.access.can("admin") ? '<button class="btn btn-sm" data-a="kv-set" type="button" title="Tema, yazı tipi, yazı boyutu ve yakınlaştırma için kapsam seçerek">Kurum varsayılanı yap…</button>' : ""}<button class="btn btn-sm" data-a="kv-reset" type="button" title="Kendi tema, yazı ve yakınlaştırma tercihlerinizi siler">Kurum varsayılanına dön</button></div></section>
       <section class="mt-4"><h4 class="sec ft-baslik">Logo</h4><div class="flex gap-2 items-center flex-wrap"><label class="btn btn-sm">Logo seç<input type="file" id="logoIn" accept="image/*" hidden></label><button class="btn btn-sm" data-a="rmlogo" type="button">Kaldır</button>
         <label class="opt"><input type="checkbox" id="wmOn" ${w.on ? "checked" : ""}> Arka plan filigranı</label><label class="opt">Görünürlük <input type="range" id="wmOp" min="2" max="30" value="${w.op}"> <span id="wmVal">%${w.op}</span></label>
         <label class="opt">Boyut <input type="range" id="wmSz" min="20" max="200" step="5" value="${w.sz}" aria-label="Filigran boyutu"> <span id="wmSzVal">%${w.sz}</span></label></div>
@@ -258,6 +258,7 @@ ${(() => { const a = this.c.requests.ayar(), ta = (id, v, r) => `<textarea id="$
     async onInput(e) {
       var _a, _b, _c, _d;
       const t = e.target;
+      if (t.id === "zmNum") return e.type === "change" && t.value ? this.root.querySelector('[data-a="zoom-num"]')?.click() : void 0;
       if (t.id === "zmSel") return e.type === "change" ? this.zoomSet(+t.value) : void 0;
       if (e.type === "change" && (/^rl(Msb|Kilit|YMin|YMax|Ise|AdB|AdK|Yeni|Foto|Pdf|BMB|BAd|BKe|BKa|Oz|AnS|FS|DMax)$/.test(t.id || "") || t.dataset.rlchk)) {
         const q = (id) => this.root.querySelector(id);
@@ -487,6 +488,10 @@ ${(() => { const a = this.c.requests.ayar(), ta = (id, v, r) => `<textarea id="$
       } else if (a === "srv-users") {
         if (this.c.server?._kullaniciEkrani && this.c.server.me?.rol === "yonetici" && this.c.server.me.kapsam_org_id == null) this.c.server._kullaniciEkrani();
         else toast("Kullanıcı yönetimi için tüm kurum kapsamlı yönetici olmalısınız", "warn");
+      } else if (a === "zoom-num") {
+        const v = Math.round(+this.root.querySelector("#zmNum")?.value);
+        if (!v || v < 50 || v > 200) return toast("Yakınlaştırma 50 ile 200 arasında bir sayı olmalı", "warn");
+        this.zoomSet(v);
       } else if (a === "zoom-in" || a === "zoom-out" || a === "zoom-0") {
         this.zoomSet(a === "zoom-0" ? 100 : this.zoomAdim(a === "zoom-in" ? 1 : -1));
       } else if (a === "srv-acil") {

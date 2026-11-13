@@ -4,6 +4,17 @@ Biçim: dilim bazlı, en yeni üstte. Sürüm numarası `0.1.<Actions çalışma
 
 ## [Yayınlanmadı]
 - `docs/YETKI.md`: rol ve kapsam belgesi eklendi.
+### Dilim 23 — 13 düzeltme (SQL 025)
+- SQL 025: `sp_belge_adlandir` geçici tablosuna `COLLATE DATABASE_DEFAULT` (belge adlarını standartlaştırma collation hatası). SINANMADI.
+- WebView2: indirme (.eml dahil) sessiz İndirilenler'e kaydedilir, .eml kendiliğinden açılır; `mailto:` uyarısız açılır.
+- Bağlantı paneli: 8 yönden boyutlandırma; ▁ yerine 📌 iğne (kilit; yönetici iğnesi `srvbar_konum` ayarıyla tüm kullanıcılar için açılış konumu).
+- Tema ayarı: mükerrer "Kurum varsayılanı yap" kaldırıldı; düğmeler tek satır eşit.
+- Toplu belge penceresi 1372 → 1509 px; sol menü 216 → 238 px.
+- "Ek bilgiler" sekmesi: sekme ayarı uygulanırken listeden siliniyordu, düzeltildi.
+- Dikkat edilecekler: kartla açılan liste rozetle aynı kapsamı kullanır (`analiz` süzgeci).
+- Özlük kartı 1000 → 1250 px, 3 sütunlu ızgara, yalnız textarea tam genişlik, başlık/sekme kalın.
+- Yakınlaştırma: %85, %95, elle giriş (50–200).
+- Vesikalık: profil fotoğrafı olmayana vesikalık belgesinden atama önerisi (Dikkat edilecekler + Veri sağlığı `vesikalik`).
 ### Dilim 22b — Toplu belge penceresi genişliği
 - Arayüz: "Toplu belge işlemleri" penceresi %40 genişletildi (980 → 1372 px); ekran dardaysa pencere ekrana sığar. SQL yok.
 ### Dilim 12 — Kod sağlığı turu (yeni SQL yok)

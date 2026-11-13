@@ -21,6 +21,7 @@
     { id: "msb_tutarsiz", sev: "amb", l: "MSB numarası var ama tarihi yok (veya tarihi var, numarası yok)", scope: "aktif" },
     { id: "kullanici_mukerrer", sev: "red", l: "Aynı kullanıcı adı birden fazla kişide", scope: "all" },
     { id: "foto_yok", sev: "inf", l: "Fotoğrafı yok", scope: "aktif" },
+    { id: "vesikalik", sev: "amb", l: "Profil fotoğrafı yok ama belgelerinde vesikalık var (Genel analiz › Dikkat edilecekler'den atanır)", scope: "aktif" },
     { id: "belge_eksik", sev: "amb", l: "Zorunlu belgesi eksik (Ayarlar › Belge kontrol listesi)", scope: "aktif" }
   ];
   var hcLabel = (c) => c.id === "dogum_hata" ? `Doğum tarihi geçersiz veya mantıksız (gelecekte, ${RULES.yasMin} yaşından küçük, ${RULES.yasMax} yaşından büyük)` : c.l;
@@ -73,6 +74,7 @@
       const byId = new Map(rows.map((r) => [r.id, r]));
       const add = (id, r, detay) => out[id].push({ id: r.id, sicil_no: r.sicil_no, adi_soyadi: r.adi_soyadi, bolum: r.bolum, detay: detay || "" });
       const bz = this.c.docs.requiredState();
+      const vesik = new Set(this.c.database.vesikalikAdaylari().map((x) => x.pid));
       const kullanici = /* @__PURE__ */ new Map();
       for (const r of rows) {
         const left = !!T(r.ayrilis_tarihi), aktif = !left;
@@ -125,6 +127,7 @@
         const ku = T(r.kullanici_adi).toLowerCase();
         if (ku) (kullanici.get(ku) || kullanici.set(ku, []).get(ku)).push(r);
         if (aktif && !r.foto) add("foto_yok", r);
+        if (aktif && vesik.has(r.id)) add("vesikalik", r, "vesikalık belgesi var, profil fotoğrafı yok");
         if (aktif && bz.req.length) {
           const h = bz.have.get(r.id), eks = bz.req.filter((x) => !h || !h.has(x));
           if (eks.length) add("belge_eksik", r, "eksik: " + eks.join(", "));
