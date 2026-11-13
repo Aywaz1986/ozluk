@@ -18,6 +18,13 @@
         try {
           const b = await this.c.docs.blob(x.bid);
           x.bytes = b.bytes; x.mime = b.mime || "image/jpeg";
+          if (x.bytes && !/^image\/(jpeg|png)$/.test(x.mime)) {   // webp vb.: profil fotoğrafı için JPEG'e çevrilir
+            const bmp = await createImageBitmap(new Blob([x.bytes], { type: x.mime }));
+            const k = Math.min(1, 900 / bmp.width, 1200 / bmp.height), cv = document.createElement("canvas");
+            cv.width = Math.round(bmp.width * k); cv.height = Math.round(bmp.height * k);
+            cv.getContext("2d").drawImage(bmp, 0, 0, cv.width, cv.height);
+            x.bytes = new Uint8Array(await (await new Promise((r) => cv.toBlob(r, "image/jpeg", 0.9))).arrayBuffer()); x.mime = "image/jpeg";
+          }
           if (x.bytes && /^image\/(jpeg|png)$/.test(x.mime)) { url = URL.createObjectURL(new Blob([x.bytes], { type: x.mime })); urls.push(url); }
         } catch { /* görüntüleme yetkisi yok ya da okunamadı */ }
         rows.push(`<label class="vs-row"><input type="checkbox" data-i="${rows.length}" ${url ? "checked" : "disabled"}>${url ? `<img src="${url}" alt="" style="width:44px;height:58px;object-fit:cover;border-radius:6px">` : '<span class="muted xs">önizleme yok</span>'}<span><b>${esc(x.rec.adi_soyadi)}</b> <span class="muted sm">Sicil ${esc(x.rec.sicil_no || "-")}</span>${url ? "" : '<br><span class="muted xs">jpg/png değil veya okunamadı; elle ata</span>'}</span></label>`);
