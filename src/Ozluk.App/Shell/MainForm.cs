@@ -79,11 +79,16 @@ public class MainForm : Form
                 };
             };
             // Harici bağlantı (mailto:) için tarayıcının "uygulama açılsın mı?" sorusu gösterilmez
-            core.LaunchingExternalUriScheme += (_, e) =>
+            // Eski WebView2 çalışma zamanlarında bu olay yoktur (başlatmayı çökertir); varsa kullanılır, yoksa NavigationStarting yeter.
+            try
             {
-                e.Cancel = true;
-                HarictenAc(e.Uri);
-            };
+                core.LaunchingExternalUriScheme += (_, e) =>
+                {
+                    e.Cancel = true;
+                    HarictenAc(e.Uri);
+                };
+            }
+            catch (Exception) { /* eski çalışma zamanı */ }
             core.NewWindowRequested += (_, e) => e.Handled = true;
             // Bilgisayar yazı tiplerini okuma izni sorulmadan verilir (yanlışlıkla "Engelle" seçilirse geri alınamıyordu)
             core.PermissionRequested += (_, e) =>
