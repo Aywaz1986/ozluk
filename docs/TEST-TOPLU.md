@@ -69,3 +69,6 @@ Geri dönüş her aşamada: eski uygulama ve `ozluk.db` olduğu gibi durur.
 
 ## 23 — 13 düzeltme
 bkz. docs/test-dilim-23.md (13 madde).
+
+## 23d — Onay bekleyenler takılması
+- Yönetici: Bilgi talepleri ve güncelleme › Onay bekleyenler. Beklenen: ekran akıcı; Ret gerekçesine yazılan metin silinmez; Onayla ve Reddet çalışır; yeni talep ≤8 sn içinde gelir (sekmeye yeniden girince).
