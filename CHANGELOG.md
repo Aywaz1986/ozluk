@@ -21,6 +21,8 @@ Biçim: dilim bazlı, en yeni üstte. Sürüm numarası `0.1.<Actions çalışma
 - `LaunchingExternalUriScheme` olayı eski WebView2 çalışma zamanlarında yok; kaydı try/catch içine alındı (açılışta beyaz ekran riski).
 ### Dilim 23d — Onay bekleyenler takılması
 - Onay bekleyenler sekmesi her çizimde `degisiklikListe` çağırıp olayla kendini yeniden çiziyordu (sonsuz döngü: 2,5 sn'de 436 çağrı; ekran ağır, düğmeler ve açıklama alanı takılı). Yenileme en çok 8 sn'de bire sınırlandı.
+### Dilim 23e — Vesikalık algılama genişletildi
+- Tür, başlık veya dosya adında "vesikalık" geçen; mime ya da uzantısı görsel (jpg/png/webp) olan belgeler aday sayılır; webp atamada JPEG'e çevrilir.
 ### Dilim 22b — Toplu belge penceresi genişliği
 - Arayüz: "Toplu belge işlemleri" penceresi %40 genişletildi (980 → 1372 px); ekran dardaysa pencere ekrana sığar. SQL yok.
 ### Dilim 12 — Kod sağlığı turu (yeni SQL yok)
