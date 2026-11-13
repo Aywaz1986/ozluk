@@ -29,6 +29,8 @@ Biçim: dilim bazlı, en yeni üstte. Sürüm numarası `0.1.<Actions çalışma
 - Tanı satırına kapsam/aktiflik adımlı sayımlar ve örnek kayıt eklendi.
 ### Dilim 23i — Analiz kapsamı tanısı
 - Ayarlar › Organizasyon ve sayaç: "Analiz kapsamı: aktif X kişiden Y kişi kapsamda" özeti (kapsamın neden 0 çıktığını görmek için).
+### Dilim 23h — Vesikalık kapsam düzeltmesi
+- Vesikalık adayları sayaç/analiz kapsamından bağımsız, tüm aktif fotoğrafsız kişiler için aranır (kapsam süzgeci gerçek veride 0 kişi döndürüyordu). Tanıya kapsam ayrıntısı eklendi.
 ### Dilim 22b — Toplu belge penceresi genişliği
 - Arayüz: "Toplu belge işlemleri" penceresi %40 genişletildi (980 → 1372 px); ekran dardaysa pencere ekrana sığar. SQL yok.
 ### Dilim 12 — Kod sağlığı turu (yeni SQL yok)
