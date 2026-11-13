@@ -694,22 +694,24 @@
     sayacAyar() {
       try {
         const v = JSON.parse(this.d.get("SELECT deger FROM ayarlar WHERE anahtar='sayac_haric'")?.deger);
-        return { ayrilan: true, bagsiz: !!v.bagsiz, org: Array.isArray(v.org) ? v.org.map(Number) : [] };
+        return { ayrilan: true, bagsiz: !!v.bagsiz, org: Array.isArray(v.org) ? v.org.map(Number) : [], analizDahil: !!v.analizDahil };
       } catch {
-        return { ayrilan: true, bagsiz: false, org: [] };
+        return { ayrilan: true, bagsiz: false, org: [], analizDahil: false };
       }
     }
     setSayacAyar(a) {
       this.access?.require("admin");
-      this.d.run("INSERT INTO ayarlar (anahtar,deger) VALUES ('sayac_haric',?) ON CONFLICT(anahtar) DO UPDATE SET deger=excluded.deger", [JSON.stringify({ ayrilan: true, bagsiz: !!a.bagsiz, org: (a.org || []).map(Number) })]);
+      this.d.run("INSERT INTO ayarlar (anahtar,deger) VALUES ('sayac_haric',?) ON CONFLICT(anahtar) DO UPDATE SET deger=excluded.deger", [JSON.stringify({ ayrilan: true, bagsiz: !!a.bagsiz, org: (a.org || []).map(Number), analizDahil: !!a.analizDahil })]);
     }
     // Sayaç/analiz dışı bırakma koşulu (Ayarlar > Organizasyon ve sayaç): SQL parçası + parametreler
-    _sayacWhere({ analiz = false } = {}) {
+    // saglik: Veri sağlığı taraması (ayrılanlar taranmaz; şemaya bağlı olmayanlar taranır; sayılmayan birimler "dahil et" tikine bağlıdır)
+    _sayacWhere({ analiz = false, saglik = false } = {}) {
       const a = this.sayacAyar(), w = [], p = [];
+      const birimDahil = (analiz || saglik) && a.analizDahil;   // "Sayılmayan birimleri Genel analiz ve Veri sağlığına dahil et"
       if (a.ayrilan) w.push("NOT " + AYRILDI);
       // Bilgi bekleyen yeni personel kadrodadır: sayaç ve analizden çıkarılmaz
-      if (a.bagsiz) w.push("(org_id IS NOT NULL AND org_id IN (SELECT id FROM organizasyon))");
-      const ids = this.org ? [...new Set(a.org.flatMap((id) => this.org.get(id) ? this.org.subtreeIds(id) : []))] : [];
+      if (a.bagsiz && !saglik) w.push("(org_id IS NOT NULL AND org_id IN (SELECT id FROM organizasyon))");
+      const ids = this.org && !birimDahil ? [...new Set(a.org.flatMap((id) => this.org.get(id) ? this.org.subtreeIds(id) : []))] : [];
       if (ids.length) {
         if (analiz) w.push(`(org_id IS NULL OR org_id NOT IN (${ids.map((x) => Math.trunc(+x) || 0).join(",")}))`);
         else {
