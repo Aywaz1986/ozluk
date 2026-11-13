@@ -31,6 +31,9 @@ Biçim: dilim bazlı, en yeni üstte. Sürüm numarası `0.1.<Actions çalışma
 - Ayarlar › Organizasyon ve sayaç: "Analiz kapsamı: aktif X kişiden Y kişi kapsamda" özeti (kapsamın neden 0 çıktığını görmek için).
 ### Dilim 23h — Vesikalık kapsam düzeltmesi
 - Vesikalık adayları sayaç/analiz kapsamından bağımsız, tüm aktif fotoğrafsız kişiler için aranır (kapsam süzgeci gerçek veride 0 kişi döndürüyordu). Tanıya kapsam ayrıntısı eklendi.
+### Dilim 23j — Bağlantı paneli düğmeleri, iş akışı
+- Bağlantı paneli: boyutlandırıldıktan sonra + / – (daralt/aç) ve ▢ (büyüt) çalışmıyordu; kayıtlı boyut yalnız normal durumda uygulanır, daraltınca/büyütünce geçici olarak bırakılır.
+- `.github/workflows/kod-sagligi.yml`: adım adındaki ":" YAML hatası yüzünden (Dilim 12'den beri) hiç çalışmıyordu; düzeltildi.
 ### Dilim 22b — Toplu belge penceresi genişliği
 - Arayüz: "Toplu belge işlemleri" penceresi %40 genişletildi (980 → 1372 px); ekran dardaysa pencere ekrana sığar. SQL yok.
 ### Dilim 12 — Kod sağlığı turu (yeni SQL yok)

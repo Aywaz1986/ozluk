@@ -639,8 +639,8 @@
 #srvBar .rz{position:absolute;z-index:2;display:block}#srvBar .rz.n,#srvBar .rz.s{left:8px;right:8px;height:6px;cursor:ns-resize}#srvBar .rz.n{top:-3px}#srvBar .rz.s{bottom:-3px}
 #srvBar .rz.e,#srvBar .rz.w{top:8px;bottom:8px;width:6px;cursor:ew-resize}#srvBar .rz.e{right:-3px}#srvBar .rz.w{left:-3px}
 #srvBar .rz.ne,#srvBar .rz.nw,#srvBar .rz.se,#srvBar .rz.sw{width:12px;height:12px}#srvBar .rz.ne{top:-4px;right:-4px;cursor:nesw-resize}#srvBar .rz.sw{bottom:-4px;left:-4px;cursor:nesw-resize}#srvBar .rz.nw{top:-4px;left:-4px;cursor:nwse-resize}#srvBar .rz.se{bottom:-4px;right:-4px;cursor:nwse-resize}
-#srvBar.iglendi .rz{display:none}#srvBar.iglendi .h{cursor:default}
-#srvBar.olcu{max-width:none;display:flex;flex-direction:column}#srvBar.olcu .b{overflow:auto;flex:1;min-height:0}#srvBar.olcu.kucuk .b{display:block}
+#srvBar.iglendi .rz,#srvBar.kucuk .rz,#srvBar.buyuk .rz{display:none}#srvBar.iglendi .h{cursor:default}
+#srvBar.olcu{max-width:none;display:flex;flex-direction:column}#srvBar.olcu .b{overflow:auto;flex:1;min-height:0}
 #srvBar.tasindi{box-shadow:0 10px 30px rgba(0,0,0,.35)}
 body.srv #banner,body.srv #b_connect,body.srv #b_backups,body.srv #pill,body.srv .stabbtn[data-st=veri],body.srv [data-local]{display:none!important}body:not(.srv) .srvonly{display:none!important}
 </style>`);
@@ -961,7 +961,8 @@ ${yok ? "" : '<button id="srvRe">Yeniden dene</button>'}
         el.style.left = x + "px";
         el.style.top = y + "px";
         el.style.bottom = "auto";
-        if (sayi(p.w) && sayi(p.h)) {
+        // Daraltılmış (kucuk) veya büyütülmüş (buyuk) durumda kayıtlı boyut uygulanmaz; yeniden açılınca geri gelir
+        if (sayi(p.w) && sayi(p.h) && !el.classList.contains("kucuk") && !el.classList.contains("buyuk")) {
           el.style.width = Math.min(p.w, innerWidth - 8) + "px";
           el.style.height = Math.min(p.h, innerHeight - 8) + "px";
           el.classList.add("olcu");
@@ -1130,6 +1131,7 @@ ${yok ? "" : '<button id="srvRe">Yeniden dene</button>'}
         const el = document.getElementById("srvBar"), k = el.classList.toggle("kucuk");
         document.getElementById("srvCol").textContent = k ? "+" : "–";
         try { localStorage.setItem("ozluk_srvbar", k ? "0" : "1"); } catch { }
+        this._yuzenKonum?.();
       };
       document.getElementById("srvRf").onclick = async () => {
         const bt = document.getElementById("srvRf");
