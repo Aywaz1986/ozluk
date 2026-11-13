@@ -190,7 +190,7 @@
     open() {
       if (this.m?.el.isConnected) return;
       this.sel = null;
-      this.m = openModal({ title: "Veri sağlığı", width: 1375, cls: "hc-modal", content: '<div class="hcroot"></div>', onRequestClose: () => this.m.close() });
+      this.m = openModal({ title: "Veri sağlığı", width: Math.round(window.innerWidth * 0.9), cls: "hc-modal", content: '<div class="hcroot"></div>', onRequestClose: () => this.m.close() });
       this.root = this.m.body.querySelector(".hcroot");
       this.m.foot.innerHTML = '<button class="btn" data-a="scan" type="button">Yeniden tara</button><button class="btn" data-a="xlsx" type="button">Excel\'e aktar</button><button class="btn btn-primary" data-a="fix" type="button">Kalıp hatalarını toplu düzelt…</button><div class="grow"></div><button class="btn" data-a="close" type="button">Kapat</button>';
       this.m.el.addEventListener("click", (e) => this.onClick(e));

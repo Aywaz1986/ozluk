@@ -13,3 +13,5 @@
 12. **Sen:** Ayarlar › Görünüm › yakınlaştırma. **Beklenen:** %85 ve %95 seçenekleri var; kutuya 50–200 yaz + Uygula çalışır, dışı uyarı verir.
 13. **Yönetici:** Fotoğrafı olmayan bir kişiye jpg "Vesikalık" belgesi yükle. **Beklenen:** Genel analizde "Profil fotoğrafı yok ama vesikalık var" kartı; tıkla → önizleme → "İşaretlilere ata" → fotoğraf atanır, kart kalkar. Veri sağlığında "vesikalik" maddesi aynı kişiyi listeler.
 14. **Yönetici:** Ayarlar › Organizasyon ve sayaç › "Sayılmayan birimleri Genel analiz ve Veri sağlığına dahil et" kutusunu işaretle, Kaydet. **Beklenen:** Personel sayacı değişmez; "Analiz kapsamı" satırındaki kapsamda sayısı artar; Genel analiz ve Veri sağlığı sayılmayan birimlerdeki kişileri de içerir. Kutuyu kaldırınca bu kişiler ikisinden de çıkar. Ayrılanlar Veri sağlığında hiç taranmaz (taranan sayı yalnızca aktifler).
+15. **Sen:** Bağlantı panelini – ile daralt. **Beklenen:** sürüm numarasının yanında ↻ düğmesi; basınca sunucudan yeniler (açıkken görünmez, orada "Yenile" düğmesi var).
+16. **Sen:** Veri sağlığını aç. **Beklenen:** pencere ekran genişliğinin yaklaşık %90'ı.
