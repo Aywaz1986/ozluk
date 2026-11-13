@@ -740,7 +740,21 @@
         belge: n("SELECT COUNT(*) n FROM belgeler WHERE TRFOLD(tur) LIKE '%vesikal%' OR TRFOLD(baslik) LIKE '%vesikal%' OR TRFOLD(dosya_adi) LIKE '%vesikal%'"),
         mimeler: this.d.all("SELECT IFNULL(mime,'(boş)') m, COUNT(*) c FROM belgeler WHERE TRFOLD(tur) LIKE '%vesikal%' GROUP BY mime").map((x) => `${x.m}: ${x.c}`).join(", "),
         fotosuz: n(`SELECT COUNT(*) n FROM personeller WHERE (foto IS NULL OR LENGTH(foto)=0) AND id IN (SELECT personel_id FROM belgeler WHERE TRFOLD(tur) LIKE '%vesikal%' OR TRFOLD(baslik) LIKE '%vesikal%' OR TRFOLD(dosya_adi) LIKE '%vesikal%')`),
-        belgeToplam: n("SELECT COUNT(*) n FROM belgeler")
+        belgeToplam: n("SELECT COUNT(*) n FROM belgeler"),
+        ...(() => {
+          const W3 = this._sayacWhere({ analiz: true });
+          const V = "(TRFOLD(tur) LIKE '%vesikal%' OR TRFOLD(baslik) LIKE '%vesikal%' OR TRFOLD(dosya_adi) LIKE '%vesikal%')";
+          const aktifFotosuz = `NOT ${AYRILDI} AND (foto IS NULL OR LENGTH(foto)=0)`;
+          const c = (extra) => this.d.get(`SELECT COUNT(*) n FROM personeller WHERE ${aktifFotosuz}${extra}`, W3.p)?.n ?? 0;
+          const ornek = this.d.all(`SELECT p.id, p.org_id, b.mime, b.dosya_adi FROM personeller p JOIN belgeler b ON b.personel_id=p.id WHERE NOT ${AYRILDI.replaceAll("ayrilis_tarihi", "p.ayrilis_tarihi")} AND (p.foto IS NULL OR LENGTH(p.foto)=0) AND ${V.replaceAll("tur)", "b.tur)").replaceAll("baslik)", "b.baslik)").replaceAll("dosya_adi)", "b.dosya_adi)")} LIMIT 2`);
+          return {
+            aktifFotosuz: c(""),
+            aktifFotosuzKapsam: c(` AND (${W3.s})`),
+            aktifFotosuzVesik: c(` AND id IN (SELECT personel_id FROM belgeler WHERE ${V})`),
+            aktifFotosuzVesikKapsam: c(` AND (${W3.s}) AND id IN (SELECT personel_id FROM belgeler WHERE ${V})`),
+            ornek: ornek.map((o) => `#${o.id} org=${o.org_id} ${o.mime} ${o.dosya_adi}`).join(" ; ")
+          };
+        })()
       };
     }
     // Profil fotoğrafı olmayan aktif kişiler için görsel "Vesikalık" belgesi (tür, başlık veya dosya adında "vesikalık"; jpg/png/webp): [{pid, bid}] (en yeni belge)
