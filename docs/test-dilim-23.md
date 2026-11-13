@@ -15,3 +15,7 @@
 14. **Yönetici:** Ayarlar › Organizasyon ve sayaç › "Sayılmayan birimleri Genel analiz ve Veri sağlığına dahil et" kutusunu işaretle, Kaydet. **Beklenen:** Personel sayacı değişmez; "Analiz kapsamı" satırındaki kapsamda sayısı artar; Genel analiz ve Veri sağlığı sayılmayan birimlerdeki kişileri de içerir. Kutuyu kaldırınca bu kişiler ikisinden de çıkar. Ayrılanlar Veri sağlığında hiç taranmaz (taranan sayı yalnızca aktifler).
 15. **Sen:** Bağlantı panelini – ile daralt. **Beklenen:** sürüm numarasının yanında ↻ düğmesi; basınca sunucudan yeniler (açıkken görünmez, orada "Yenile" düğmesi var).
 16. **Sen:** Veri sağlığını aç. **Beklenen:** pencere ekran genişliğinin yaklaşık %90'ı.
+
+## 23n
+17. **Sen:** Bağlantı panelinin başlığına bak. **Beklenen:** ▢ düğmesi yok; ↻ (daralmışken), 📌 ve +/– var; +/– ile açılıp daralır.
+18. **Sen:** Personel listesi › Sütunlar menüsünü aç, art arda 3 sütunu işaretle/kaldır. **Beklenen:** menü açık kalır, liste her seferinde güncellenir; menü dışında boş bir yere tıklayınca kapanır; "Varsayılan sütunlar" da çalışır.

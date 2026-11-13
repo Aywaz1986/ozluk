@@ -3,6 +3,9 @@
 Biçim: dilim bazlı, en yeni üstte. Sürüm numarası `0.1.<Actions çalışma no>`.
 
 ## [Yayınlanmadı]
+### Dilim 23n — panel ve sütun menüsü
+- Bağlantı paneli: karışıklık yaratan ▢ (büyüt/eski boyut) düğmesi kaldırıldı; ayrıntı aç/daralt (+/–) ve 📌 iğne yeterli.
+- Personel listesi: "Sütunlar" menüsü her işaretlemede kapanmıyordu→kapanıyordu; artık boş bir yere tıklayana kadar açık kalır (birden fazla sütun art arda işaretlenir).
 - `docs/YETKI.md`: rol ve kapsam belgesi eklendi.
 ### Dilim 23 — 13 düzeltme (SQL 025)
 - SQL 025: `sp_belge_adlandir` geçici tablosuna `COLLATE DATABASE_DEFAULT` (belge adlarını standartlaştırma collation hatası). SINANMADI.

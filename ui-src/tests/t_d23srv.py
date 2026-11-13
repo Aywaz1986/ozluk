@@ -10,6 +10,4 @@ pg.mouse.move(h['x']+5,h['y']+5);pg.mouse.down();pg.mouse.move(h['x']+205,h['y']
 print('resize',pg.evaluate(B))
 pg.click('#srvCol');pg.wait_for_timeout(100);print('daralt',pg.evaluate(B))
 pg.click('#srvCol');pg.wait_for_timeout(100);print('tekrar ac',pg.evaluate(B))
-pg.click('#srvMax');pg.wait_for_timeout(100);print('buyut',pg.evaluate(B))
-pg.click('#srvMax');pg.wait_for_timeout(100);print('kucult',pg.evaluate(B))
 print(e)
