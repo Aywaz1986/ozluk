@@ -1,0 +1,7 @@
+src=open('t_degisiklik14b.py',encoding='utf-8').read()
+exec(src.split("pg,errs=run(")[0])
+pg,e=run("yonetici",'[{"kod":"edit"},{"kod":"reveal"}]')
+pg.evaluate("document.querySelector('[data-nav=saglik],[data-nav=health]')?.click()");pg.wait_for_timeout(1500)
+print(pg.evaluate("document.body.innerText.includes('Tarama başarısız')"), pg.evaluate("document.body.innerText.includes('vesikalık')"))
+pg.evaluate("document.querySelector('[data-nav=genel],[data-nav=dashboard]')?.click()");pg.wait_for_timeout(500)
+print(pg.evaluate("__ozlukApp.ctx.repo.vesikalikAdaylari().length"), e)

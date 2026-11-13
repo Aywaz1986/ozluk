@@ -5,7 +5,7 @@
       this.c = ctx;
     }
     adaylar() {
-      return this.c.database.vesikalikAdaylari().map((x) => ({ ...x, rec: this.c.repo.get(x.pid) })).filter((x) => x.rec);
+      return this.c.repo.vesikalikAdaylari().map((x) => ({ ...x, rec: this.c.repo.get(x.pid) })).filter((x) => x.rec);
     }
     async open() {
       this.c.access.require("edit");
