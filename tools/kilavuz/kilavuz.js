@@ -135,6 +135,7 @@ C.push(tbl([2600,6760],[["Sekme","Ne için"],["Görünüm","Ekran yakınlaştır
 C.push(sp());
 C.push(h2("10.1 Organizasyon ve sayaç"));
 C.push(p("Birim ağacını burada kurarsınız. Personel kaydında yazılı ama şemada karşılığı olmayan bölümler **Tanımsız bölümler** tablosunda listelenir: her satırda mevcut değer, kişi sayısı ve bir hedef düğüm seçici vardır. Hedefi seçip **Şemaya Bağla**’ya basın."));
+C.push(p("**Personel sayacı ve analiz** bölümünde “Şemaya bağlı olmayanları sayma” ve “Sayılmayan birimler” ile kişileri sayaçtan çıkarırsınız. Bunların altındaki **Sayılmayan birimleri Genel analiz ve Veri sağlığına dahil et** kutusu işaretliyse bu birimler sayaca girmez ama Genel analiz rakamlarında ve Veri sağlığı taramasında yer alır; işaretli değilse üçünün de dışında kalır. Altta “Analiz kapsamı” satırı kaç kişinin kapsamda olduğunu gösterir."));
 C.push(...img("08_ayar_org","Organizasyon şeması ve sayaç ayarları."));
 C.push(h2("10.2 Kullanıcılar ve güvenlik"));
 C.push(...img("09_ayar_guvenlik","Güvenlik ayarları."));
