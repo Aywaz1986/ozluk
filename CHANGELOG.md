@@ -15,6 +15,8 @@ Biçim: dilim bazlı, en yeni üstte. Sürüm numarası `0.1.<Actions çalışma
 - Özlük kartı 1000 → 1250 px, 3 sütunlu ızgara, yalnız textarea tam genişlik, başlık/sekme kalın.
 - Yakınlaştırma: %85, %95, elle giriş (50–200).
 - Vesikalık: profil fotoğrafı olmayana vesikalık belgesinden atama önerisi (Dikkat edilecekler + Veri sağlığı `vesikalik`).
+### Dilim 23b — Veri sağlığı hatası
+- `vesikalikAdaylari` yanlışlıkla `database` üzerinden çağrılıyordu (Tarama başarısız hatası); `repo` üzerinden çağrılıyor.
 ### Dilim 22b — Toplu belge penceresi genişliği
 - Arayüz: "Toplu belge işlemleri" penceresi %40 genişletildi (980 → 1372 px); ekran dardaysa pencere ekrana sığar. SQL yok.
 ### Dilim 12 — Kod sağlığı turu (yeni SQL yok)

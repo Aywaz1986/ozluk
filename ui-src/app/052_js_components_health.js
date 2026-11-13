@@ -74,7 +74,7 @@
       const byId = new Map(rows.map((r) => [r.id, r]));
       const add = (id, r, detay) => out[id].push({ id: r.id, sicil_no: r.sicil_no, adi_soyadi: r.adi_soyadi, bolum: r.bolum, detay: detay || "" });
       const bz = this.c.docs.requiredState();
-      const vesik = new Set(this.c.database.vesikalikAdaylari().map((x) => x.pid));
+      const vesik = new Set(this.c.repo.vesikalikAdaylari().map((x) => x.pid));
       const kullanici = /* @__PURE__ */ new Map();
       for (const r of rows) {
         const left = !!T(r.ayrilis_tarihi), aktif = !left;
