@@ -27,6 +27,8 @@ Biçim: dilim bazlı, en yeni üstte. Sürüm numarası `0.1.<Actions çalışma
 - Veri sağlığı "vesikalik" maddesi boşsa bellekteki vesikalık belgesi/mime/fotoğrafsız kişi sayıları gösterilir; boş fotoğraf (0 bayt) da "yok" sayılır.
 ### Dilim 23g — Vesikalık tanısı (ayrıntılı)
 - Tanı satırına kapsam/aktiflik adımlı sayımlar ve örnek kayıt eklendi.
+### Dilim 23i — Analiz kapsamı tanısı
+- Ayarlar › Organizasyon ve sayaç: "Analiz kapsamı: aktif X kişiden Y kişi kapsamda" özeti (kapsamın neden 0 çıktığını görmek için).
 ### Dilim 22b — Toplu belge penceresi genişliği
 - Arayüz: "Toplu belge işlemleri" penceresi %40 genişletildi (980 → 1372 px); ekran dardaysa pencere ekrana sığar. SQL yok.
 ### Dilim 12 — Kod sağlığı turu (yeni SQL yok)
