@@ -67,6 +67,7 @@ SQL gerektirmeyen dilimler sunucudan bağımsız yazılır. Tahmin haftadır, te
 | 13g | Toplu belge düğmesi: Ayarlar › Belge kontrol listesi ve kart › Belgeler sekmesi (üst çubuktan kaldırıldı) | kodlandı, sınama bekliyor |
 | 22 | Onay bekleyenler sekmesi + rozet, yüzen bağlantı paneli, cam tablolar, kurum varsayılanı kapsamı | kodlandı, sınama bekliyor |
 | 23 | 13 düzeltme: vesikalık eşleştirme, WebView2 uyarısız e-posta/indirme, panel boyutlandırma + iğne, collation (SQL 025), kart ızgarası, zoom 85/95/elle | kodlandı, sınama bekliyor |
+| 26 | Telefon rehberi: Dışa aktar › .vcf / Outlook CSV / Google CSV (sunucu verisi + elle alanlar) | kodlandı; docs/test-dilim-26.md |
 | 25 | Otomatik test: CI'da gerçek SQL Server testi, arayüz duman testi, uygulama içi "Sunucu denetimi" | kodlandı; docs/test-dilim-25.md |
 | 24 | Cam temalar: Buzul, Gece Camı, Gün Batımı, Okyanus + alan stilleri (menü, buton, tablo, kart, modal) | kodlandı; docs/test-dilim-24.md |
 | 21 | Temalar: Çelik, Gök Mavi (cam), özel tema düzenleyici | kodlandı, sınama bekliyor |

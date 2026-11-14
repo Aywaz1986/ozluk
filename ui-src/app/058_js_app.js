@@ -78,6 +78,7 @@
       fileStore.copies = ctx.copies;
       org.scopeUnits = () => ctx.copies.scopeUnitIds();
       ctx.ics = new IcsExport(ctx);
+      ctx.vcard = new VcardDialog(ctx);
       repo.sgroups = ctx.sgroups;
       ctx.rules = new RulesService(ctx);
       ctx.rules.load();

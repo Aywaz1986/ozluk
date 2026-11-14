@@ -123,6 +123,7 @@ C.push(b("Onaysız düzenleme hakkı verilen alanlar doğrudan kaydedilir; yaln�
 C.push(h1("8. İçe aktar, dışa aktar, toplu çıktı"));
 C.push(b("**İçe aktar:** Excel dosyasındaki personeli veritabanına alır. Önce önizleme gösterilir; eşleşmeyen sütunlar ve mükerrer kayıtlar işaretlenir, onay verince yazılır."));
 C.push(b("**Dışa aktar:** Seçili ya da tüm liste Excel olarak indirilir. Hassas alanlar yalnız yetkiliyse ve seçilirse eklenir."));
+C.push(b("**Telefon rehberi (yalnız yönetici):** Dışa aktar penceresinde “Telefon rehberi” biçimini ve kapsamı seçin. Ad, GSM, dahili, internet e-postası, adres, birim (müdürlük/birim), unvan sunucudan kendiliğinden gelir; iş telefonu (+90 312 592 10 00, dahiliyle birleşir) ve şehir (Ankara) hazır gelir. Ev telefonu, web, grup, not gibi sunucuda olmayan alanları tablonun üst satırına (tüm kişilere) ya da satırdaki kutuya (yalnız o kişiye) yazın; yazdıklarınız yalnız o oturumda tutulur. Sonra “.vcf indir”, “Outlook CSV” veya “Google CSV” düğmesine basın. Denetim satırı eksik/hatalı telefon ve e-postaları gösterir."));
 C.push(b("**Toplu çıktı:** Seçilen kişiler için toplu çıktı hazırlar."));
 C.push(b("**Toplu belge yükleme:** Dosya adından kişi ve belge türünü eşleştirir (ör. sicil + tür numarası); önizlemeyi onaylayınca yükler. Ayarlar › Belge kontrol listesi ve kartın Belgeler sekmesinden açılır."));
 C.push(note("İçe aktarma ve toplu işlemler geri alınmaz. Önemli bir toplu işlemden önce Yedekler menüsünden yedek alın."));

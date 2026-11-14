@@ -28,3 +28,4 @@ jobs:
         run: |
           python t_await_create.py
           python t_smoke25.py
+          python t_vcard.py

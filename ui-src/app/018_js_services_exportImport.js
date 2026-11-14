@@ -25,6 +25,12 @@
       if (v == null) return "";
       return c.t === "date" ? fmtDate(v) : c.k === "gsm_no" ? fmtPhone(v) : String(v);
     }
+    // Kapsam seçimine uyan kayıtlar (Dışa aktar penceresi ve telefon rehberi ortak kullanır)
+    rowsFor(opts) {
+      const { scope = "filtreli" } = opts;
+      const filters = scope === "tum" ? {} : scope === "birim" ? { org: opts.org, durum: opts.onlyActive ? "aktif" : "hepsi" } : scope === "grup" ? { durum: "grp:" + opts.grp } : { ...this.store.get("filters"), q: this.store.get("query") };
+      return this.repo.listAll(filters, this.store.get("sort"));
+    }
     // opts: {format:'xlsx'|'csv'|'json'|'sqlite', scope:'filtreli'|'tum', fields, sensitive}
     run(opts) {
       if (this.access && !this.access.can("export")) throw new Error("Bu kopyada dışa aktarma kapalıdır");
@@ -36,8 +42,7 @@
         this.audit.log("Dışa aktarma", `SQLite dosyası indirildi (${this.database.count()} kayıt, tüm alanlar ve fotoğraflar dahil)`);
         return { n: this.database.count() };
       }
-      const filters = scope === "tum" ? {} : scope === "birim" ? { org: opts.org, durum: opts.onlyActive ? "aktif" : "hepsi" } : scope === "grup" ? { durum: "grp:" + opts.grp } : { ...this.store.get("filters"), q: this.store.get("query") };
-      const rows = this.repo.listAll(filters, this.store.get("sort"));
+      const rows = this.rowsFor(opts);
       const cols = this.cols(opts);
       let blob, ext;
       if (format === "xlsx") {
