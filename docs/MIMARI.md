@@ -29,7 +29,7 @@ Değişmez kararlar `CLAUDE.md` içinde. Gerekçeleri:
 `KurumVar` (044e): ayar `kurum_varsayilan` = {tema, font{kapsam}, boyut{kapsam}, zoom}. Öncelik: kişisel (localStorage `ozluk_tema`, `ozluk_font_settings_v1`, zoom.txt) > kurum varsayılanı > yerleşik. Zoom için C# tarafı kişisel dosya var mı bilir (`yakinlastirOku.kisisel`); kurum değeri `yakinlastirUygula` ile kalıcı yazmadan uygulanır. Yüzen bağlantı paneli (`ServerMode._yuzen`) konum/durumu localStorage `ozluk_srvbar_*` anahtarlarında tutar.
 
 ## Tema (Dilim 21)
-`Theme` (044c) tanımları (hazır: Çelik, Gök Mavi; özel: ayar `temalar`) CSS değişkenlerine (`--page`, `--ink`, `--side`, `--card`, `--rad`, `--blur`, `--zemin` …) ve `<html data-cam>` bayrağına çevirir; `ThemePanel` (044d) Ayarlar › Görünüm'de seçim ve düzenleme arayüzüdür. Kişisel seçim `localStorage ozluk_tema` / `ozluk_cam` (PREF_KEYS ile sunucuya kişisel eşlenir), kurum varsayılanı `tema_varsayilan`. Cam görünüm yalnız `html[data-cam="1"]` kurallarıyla açılır; yazdırmada kapalıdır.
+`Theme` (044c) tanımları (hazır: Çelik, Gök Mavi, Buzul, Gece Camı, Gün Batımı, Okyanus; ek cam değişkenleri `x`, koyu tema `data-koyu`; özel: ayar `temalar`) CSS değişkenlerine (`--page`, `--ink`, `--side`, `--card`, `--rad`, `--blur`, `--zemin` …) ve `<html data-cam>` bayrağına çevirir; `ThemePanel` (044d) Ayarlar › Görünüm'de seçim ve düzenleme arayüzüdür. Kişisel seçim `localStorage ozluk_tema` / `ozluk_cam` (PREF_KEYS ile sunucuya kişisel eşlenir), kurum varsayılanı `tema_varsayilan`. Cam görünüm yalnız `html[data-cam="1"]` kurallarıyla açılır; yazdırmada kapalıdır.
 
 ## WebView2
 1. Sistemde kurulu çalışma zamanı varsa o kullanılır.

@@ -1,0 +1,22 @@
+src=open('t_degisiklik14b.py',encoding='utf-8').read()
+exec(src.split("pg,errs=run(")[0])
+import sys
+ids=sys.argv[1:] or ['gokmavi','buzul','gececami','gunbatimi','okyanus']
+pg,e=run("yonetici",'[{"kod":"edit"},{"kod":"admin"}]')
+pg.set_viewport_size({'width':1500,'height':900})
+for t in ids:
+    pg.evaluate("__ozlukApp.fonts.open()");pg.wait_for_timeout(400)
+    pg.click(f'[data-th="sec:{t}"]');pg.wait_for_timeout(400)
+    print(t,pg.evaluate("[document.documentElement.dataset.tema,document.documentElement.dataset.cam,document.documentElement.dataset.koyu].join()"))
+    pg.screenshot(path=f'/tmp/shots/{t}_4ayar.png')
+    pg.keyboard.press('Escape');pg.wait_for_timeout(300)
+    pg.evaluate("document.querySelector('[data-nav=genel],[data-nav=dashboard]')?.click()");pg.wait_for_timeout(500)
+    pg.screenshot(path=f'/tmp/shots/{t}_1genel.png')
+    pg.evaluate("document.querySelector('[data-nav=liste]')?.click()");pg.wait_for_timeout(700)
+    pg.click('[data-act=colmenu]');pg.wait_for_timeout(200)
+    pg.screenshot(path=f'/tmp/shots/{t}_2liste.png')
+    pg.mouse.click(5,5)
+    pg.evaluate("document.querySelector('.grid-t tbody tr[data-id]')?.click()");pg.wait_for_timeout(800)
+    pg.screenshot(path=f'/tmp/shots/{t}_3kart.png')
+    pg.keyboard.press('Escape');pg.wait_for_timeout(300)
+print(e)
