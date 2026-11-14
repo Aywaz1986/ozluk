@@ -57,7 +57,7 @@
       btn.disabled = true;
       let id = null;
       try {
-        id = repo.create(d, { photo: this.photo });
+        id = await repo.create(d, { photo: this.photo });
         const person = repo.get(id);
         const req = await requests.create({ personelId: id, tur: "yeni", keys: requests.keysFor("yeni"), eposta: mail, sonTarih: v("qDue") });
         const bytes = await infoForm.build(person, req);

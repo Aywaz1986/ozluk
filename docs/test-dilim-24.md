@@ -9,3 +9,6 @@
 8. **Sen:** Cam efektini kapat. **Beklenen:** düz görünüme döner; Çelik temada hiçbir şey değişmez.
 9. **Sen:** Seçili temadan yeni tema oluştur, kaydet. **Beklenen:** özel tema aynı cam stilini taşır.
 Not: Yazdırma/PDF çıktıları temadan etkilenmez. Görsel sınama Playwright ekran görüntüleriyle yapıldı; gerçek sunucu verisiyle sizin gözünüzle doğrulanmalı.
+
+## 24b
+10. **Sen:** Hızlı kayıt (bilgi talebiyle yeni personel) ile bir kişi ekle. **Beklenen:** hata yok; kişi eklenir, talep oluşur, Outlook taslağı (.eml) iner. Sihirbazdan (Yeni personel) da bir kişi ekle: sorunsuz.
