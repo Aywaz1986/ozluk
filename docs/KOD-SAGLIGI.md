@@ -38,3 +38,6 @@ Tüm sınama listeleri (`docs/test-dilim-*.md`) yeni exe ile baştan, iki bilgis
 - **Kural 5 (uygulanmış betik değişmez):** betik numarası denetimi var; içerik özeti `Dilim11Tests`/Migrator betik özetleriyle korunur.
 - **Bilerek yapılmayan:** coverlet (kapsam yüzdesi karar vermiyor), SQLFluff (T-SQL kuralları gürültülü; sunucu sınaması yerine geçmez), NetArchTest paketi (kurallar bağımsız betikte, derleyici gerektirmez).
 - **Sonraki adım:** derleme logundaki IDE0051/0052/0059 ve Sonar uyarıları okunur; gerçek ölü kod silinir, yanlış alarm `.editorconfig` ile bastırılır; sonra uyarılar hataya çevrilir. Tam fonksiyon testi ve pilot bundan sonra.
+
+## Dilim 25 (14.11.2026)
+- Gerçek SQL Server testi CI'da (`sql-test.yml`), arayüz duman testi (`arayuz-test.yml`), uygulama içi "Sunucu denetimi". Kod/işlev hataları da bu testlerle yakalanır; yalnız harmanlama/derleme değil.

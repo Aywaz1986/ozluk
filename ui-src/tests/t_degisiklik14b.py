@@ -14,6 +14,7 @@ MOCK='''
    const s=all.filter(r=>r[0]>m.args.sonId).slice(0,m.args.adet);return R({kolonlar:cols,satirlar:s,rvler:s.map(r=>'00000000000'+String(r[0]).padStart(5,'0')),son:s.length?s[s.length-1][0]:m.args.sonId,bitti:s.length<m.args.adet});}
  window.__posted=(window.__posted||[]).concat([m]);
  if(m.cmd==="personelGecmis")return R({satirlar:[[1,"2024-01-01 10:00:00",5,"S5","Kişi 5","güncelleme","Bölüm","a","b",null,"ASELSAN-x"]],son:1,bitti:true});
+ if(m.cmd==="sunucuDenetimi")return R({sonuc:[{ad:"Veritabanı harmanlaması",durum:"tamam",ayrinti:"Turkish_CI_AS"},{ad:"Geçici tablo harmanlaması",durum:"uyari",ayrinti:"tempdb farklı"}],ozet:{tamam:1,uyari:1,hata:0}});
  if(m.cmd==="personelEkle")return R({id:9999,rv:"00000000000000FF"});
  if(m.cmd==="personelYaz"){if(window.__fail)return E("cakisma","Kayıt başka biri tarafından değiştirilmiş");return R({sonuc:m.args.ops.filter(o=>o.t==="u").map(o=>({id:o.id,rv:"0000000000000AAA"})),guncellenen:1,silinen:0});}
  if(m.cmd==="ayarYukle")return R([["personel_alan_hak","[{\\"alan\\":\\"gsm_no\\",\\"hak\\":\\"onayli\\"},{\\"alan\\":\\"e_mail\\",\\"hak\\":\\"onayli\\"}]",0],["org_seviyeler","[\\"Daire\\"]",0],["tercihler","{\\"a\\":1}",1]]);
