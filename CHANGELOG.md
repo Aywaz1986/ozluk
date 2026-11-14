@@ -3,6 +3,8 @@
 Biçim: dilim bazlı, en yeni üstte. Sürüm numarası `0.1.<Actions çalışma no>`.
 
 ## [Yayınlanmadı]
+### Dilim 24b — Hızlı kayıt hatası
+- Hızlı kayıt (bilgi talebiyle yeni personel): "Wrong API use: tried to bind a value of an unknown type (Promise)" hatası giderildi; sunucu modunda `repo.create` Promise döndürüyor, çağrı `await` edilmiyordu. Çağrıların hepsinin await edildiğini denetleyen test eklendi (t_await_create.py).
 ### Dilim 24 — cam temalar (Buzul, Gece Camı, Gün Batımı, Okyanus)
 - 4 yeni hazır tema (önizleme adayları 1–4). Tema tanımına isteğe bağlı `x` (ek cam değişkenleri: ac1/ac2, glow, navbg, thbg, sidebg, inbg, btnbg…) eklendi; kart zemini koyuysa `data-koyu="1"` otomatik. Özel temalar `x`'i korur.
 - Alan stilleri (tüm cam temalarda, Gök Mavi dahil): sol menü, genel butonlar (gradyan birincil, cam ikincil), giriş alanları, tablo (başlık, zebra, hover), tablo içi satır düğmeleri, özlük kartı üst bandı, sekmeler, pencere (modal) ve gizli alan kutuları. Koyu temalar için ek yüzey düzeltmeleri.
