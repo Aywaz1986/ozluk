@@ -3,6 +3,10 @@
 Biçim: dilim bazlı, en yeni üstte. Sürüm numarası `0.1.<Actions çalışma no>`.
 
 ## [Yayınlanmadı]
+### Dilim 24 — cam temalar (Buzul, Gece Camı, Gün Batımı, Okyanus)
+- 4 yeni hazır tema (önizleme adayları 1–4). Tema tanımına isteğe bağlı `x` (ek cam değişkenleri: ac1/ac2, glow, navbg, thbg, sidebg, inbg, btnbg…) eklendi; kart zemini koyuysa `data-koyu="1"` otomatik. Özel temalar `x`'i korur.
+- Alan stilleri (tüm cam temalarda, Gök Mavi dahil): sol menü, genel butonlar (gradyan birincil, cam ikincil), giriş alanları, tablo (başlık, zebra, hover), tablo içi satır düğmeleri, özlük kartı üst bandı, sekmeler, pencere (modal) ve gizli alan kutuları. Koyu temalar için ek yüzey düzeltmeleri.
+- Önizleme adaylarından 5–10 (Neon, Kabartma, Düz, Kağıt, Gradyan, Mat) henüz uygulanmadı.
 ### Dilim 23n — panel ve sütun menüsü
 - Bağlantı paneli: karışıklık yaratan ▢ (büyüt/eski boyut) düğmesi kaldırıldı; ayrıntı aç/daralt (+/–) ve 📌 iğne yeterli.
 - Personel listesi: "Sütunlar" menüsü her işaretlemede kapanmıyordu→kapanıyordu; artık boş bir yere tıklayana kadar açık kalır (birden fazla sütun art arda işaretlenir).
