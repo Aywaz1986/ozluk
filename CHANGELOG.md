@@ -3,6 +3,8 @@
 Biçim: dilim bazlı, en yeni üstte. Sürüm numarası `0.1.<Actions çalışma no>`.
 
 ## [Yayınlanmadı]
+### Dilim 25b — bağlantı kutusu iğne hatası
+- Kutu daraltılmışken iğnelenince küçük ölçü kaydediliyor, açınca ayrıntı ekranı 35 px yükseklikte takılı kalıyordu. Artık daraltılmış/büyütülmüş durumda ölçü kaydedilmez (önceki açık ölçü korunur); 150×90'dan küçük kayıtlı ölçü yok sayılır (bozuk eski kayıtlar da düzelir). Duman testine bu akış eklendi (eski kodda kırmızı, yeni kodda yeşil).
 ### Dilim 25 — otomatik test altyapısı ve "Sunucu denetimi"
 - `sql-test.yml`: CI'da gerçek SQL Server 2019 konteynerine betikler (001–025) uygulanır; tekrar çalıştırma, tempdb≠veritabanı harmanlaması ve ana saklı yordamların işlevi sınanır (tests/Ozluk.SqlTests, 10 test). Önceki harmanlama hatası türü artık derlemede yakalanır.
 - `arayuz-test.yml`: sunucu modu sahte köprüyle Playwright duman testi (hızlı kayıt, ekranlar, pencereler, denetim penceresi); konsol hatası, yakalanmamış Promise veya hata bildirimi testi düşürür. Ayrıca `repo.create` çağrılarında await denetimi.

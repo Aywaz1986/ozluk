@@ -39,5 +39,15 @@ if pg.query_selector("#srvDen"):
     if n<4: sorun.append("sunucu denetimi penceresi boş")
     pg.click("#srvDenKapat"); bekle(200)
 else: sorun.append("Sunucu denetimi düğmesi yok")
+# 5) Bağlantı kutusu: aç/daralt birkaç kez, daraltılmışken iğnele, aç -> kutu yeterince yüksek olmalı (takılma hatası)
+pg.evaluate("localStorage.removeItem('ozluk_srvbar_pin');localStorage.removeItem('ozluk_srvbar_pos')")
+for _ in range(3):
+    pg.click("#srvCol"); bekle(150)
+if not pg.evaluate("document.getElementById('srvBar').classList.contains('kucuk')"): pg.click("#srvCol"); bekle(150)
+pg.click("#srvPin"); bekle(200)
+pg.click("#srvCol"); bekle(300)
+hb=pg.evaluate("document.getElementById('srvBar').getBoundingClientRect().height")
+print("iğneli açık yükseklik:",hb)
+if hb<90 or not pg.evaluate("!!document.querySelector('#srvBar #srvDen')"): sorun.append(f"iğneli aç: kutu takıldı h={hb}")
 print("sorunlar:",sorun,"errs:",errs)
 assert not sorun, sorun
