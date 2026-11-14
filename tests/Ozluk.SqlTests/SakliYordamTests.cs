@@ -119,14 +119,15 @@ public class SakliYordamTests
     {
         await _f.SorguAsync("EXEC dbo.sp_org_yaz @o", ("@o", "[{\"t\":\"a\",\"tmp\":1,\"ad\":\"Şube İzmir\",\"ust\":null,\"sira\":1}]"));
         Assert.Equal(1, Convert.ToInt32(await _f.SkalerAsync("SELECT COUNT(*) FROM dbo.organizasyon WHERE ad = N'Şube İzmir'")));
-        await _f.SorguAsync("EXEC dbo.sp_alan_yaz @o", ("@o", "[{\"t\":\"a\",\"etiket\":\"Ehliyet sınıfı\",\"tur\":\"metin\",\"sekme\":1,\"aktif\":1,\"sira\":1}]"));
+        await _f.SorguAsync("EXEC dbo.sp_alan_yaz @o", ("@o", "[{\"t\":\"a\",\"etiket\":\"Ehliyet sınıfı\",\"tur\":\"text\",\"sekme\":1,\"aktif\":1,\"sira\":1}]"));
         Assert.Equal(1, Convert.ToInt32(await _f.SkalerAsync("SELECT COUNT(*) FROM dbo.alan_tanimlari WHERE etiket = N'Ehliyet sınıfı'")));
     }
 
     [SqlFact]
     public async Task Log_ve_gecmis_okunur_ve_ben_surum_calisir()
     {
-        var bugun = DateTime.Today.ToString("yyyy-MM-dd");
+        await _f.SorguAsync("INSERT dbo.islem_log(islem_turu, aciklama) VALUES (N'Test', N'Çağrı ışığı ğüşiöç')");
+        var bugun = (string)(await _f.SkalerAsync("SELECT CONVERT(VARCHAR(10), SYSDATETIME(), 23)"))!;
         var log = await _f.SorguAsync("EXEC dbo.sp_log_liste @b, @e, 0, 100", ("@b", bugun), ("@e", bugun));
         Assert.NotEmpty(log);
         await _f.SorguAsync("EXEC dbo.sp_gecmis 0, 100");
