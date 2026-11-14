@@ -6,6 +6,7 @@ sorun=[]
 pg.on("pageerror",lambda e: sorun.append("pageerror: "+str(e)))
 def bekle(ms=500): pg.wait_for_timeout(ms)
 pg.evaluate("__ozlukApp.expo.open()"); bekle(400)
+assert pg.query_selector("input[name=fmt][value=vcard]"), "yönetici için rehber biçimi yok"
 pg.check("input[name=fmt][value=vcard]")
 pg.check("input[name=scope][value=tum]")
 pg.click("[data-a=go]"); bekle(700)
@@ -14,7 +15,8 @@ n=pg.evaluate("document.querySelectorAll('#vcTablo tbody tr').length")
 print("tablo satır:",n); assert n>0
 # Elle alanlar: tümüne grup, ilk kişiye not
 pg.fill("[data-sabit=cat]","Test Grubu"); pg.dispatch_event("[data-sabit=cat]","change"); bekle(200)
-pg.fill("[data-sabit=work]","+90 312 111 22 33"); pg.dispatch_event("[data-sabit=work]","change"); bekle(200)
+assert pg.input_value("[data-sabit=work]")=="+90 312 592 10 00" and pg.input_value("[data-sabit=city]")=="Ankara", "varsayılan sabitler yok"
+assert pg.input_value("#vcDahili")=="ekle"
 pg.fill("[data-k=note]","Özel not; virgül, ve satır"); pg.dispatch_event("[data-k=note]","change"); bekle(200)
 def indir(btn):
     with pg.expect_download() as d: pg.click(btn)
@@ -25,7 +27,8 @@ for sur in ["3.0","2.1","4.0"]:
     print(sur,ad,t.count("BEGIN:VCARD"),"kart")
     if t.count("BEGIN:VCARD")!=n and t.count("BEGIN:VCARD")==0: sorun.append("vcf boş "+sur)
     if f"VERSION:{sur}" not in t: sorun.append("sürüm yok "+sur)
-    if "TEL" not in t or ("312" not in t): sorun.append("iş telefonu (elle) yok "+sur)
+    if "+903125921000" not in t: sorun.append("sabit iş telefonu yok "+sur)
+    if "Ankara" not in t: sorun.append("şehir yok "+sur)
     d=pg.inner_text("#vcDurum")
     if "kendini sınama temiz" not in d: sorun.append(f"kendini sınama {sur}: {d}")
     if sur=="3.0":

@@ -12,7 +12,7 @@
       foot.innerHTML = '<div class="grow"></div><button class="btn" data-a="x" type="button">Vazgeç</button><button class="btn btn-primary" data-a="go" type="button">Dışa aktar</button>';
       const body = `<div class="expgrid ft-form">
       <fieldset><legend class="fl">Biçim</legend>
-        ${[["xlsx", "Excel (.xlsx), biçimlendirilmiş"], ["csv", "CSV (noktalı virgül, Excel uyumlu)"], ["json", "JSON"], ["vcard", "Telefon rehberi (.vcf, Outlook / Google CSV)"], ["sqlite", "SQLite dosyası (.sqlite), tüm veri ve fotoğraflar"]].map(([v, l], i) => `<label class="opt" ${v === "sqlite" ? 'data-need="exportSensitive"' : ""}><input type="radio" name="fmt" value="${v}" ${i ? "" : "checked"}> ${l}</label>`).join("")}</fieldset>
+        ${[["xlsx", "Excel (.xlsx), biçimlendirilmiş"], ["csv", "CSV (noktalı virgül, Excel uyumlu)"], ["json", "JSON"], ...(this.c.access.can("admin") ? [["vcard", "Telefon rehberi (.vcf, Outlook / Google CSV) — yönetici"]] : []), ["sqlite", "SQLite dosyası (.sqlite), tüm veri ve fotoğraflar"]].map(([v, l], i) => `<label class="opt" ${v === "sqlite" ? 'data-need="exportSensitive"' : ""}><input type="radio" name="fmt" value="${v}" ${i ? "" : "checked"}> ${l}</label>`).join("")}</fieldset>
       <fieldset id="scopeSet"><legend class="fl">Kapsam</legend>
         <label class="opt"><input type="radio" name="scope" value="filtreli" checked> Ekrandaki filtreli liste (${store.get("total") ?? "?"} kayıt)</label>
         <label class="opt"><input type="radio" name="scope" value="tum"> Tüm kayıtlar (${total})</label>

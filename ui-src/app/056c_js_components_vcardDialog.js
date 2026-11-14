@@ -1,19 +1,21 @@
   // src/js/components/vcardDialog.js
   // Telefon rehberi (.vcf / Outlook CSV / Google CSV): sunucudaki kayıtlardan eşleşen alanlar otomatik gelir,
   // sunucuda karşılığı olmayan alanlar (iş/ev telefonu, adres, web, grup, not…) elle doldurulur. Elle girilenler yalnızca bu oturumda tutulur.
-  var VC_SUNUCU = [["name", "Ad soyad"], ["cell", "Mobil (GSM)"], ["ext", "Dahili"], ["mail", "E-posta"], ["mail2", "Intranet e-posta"], ["org", "Birim (organizasyon yolu)"], ["title", "Unvan"], ["bday", "Doğum tarihi"]];
-  var VC_ELLE = [["work", "İş telefonu"], ["fax", "Fax"], ["home", "Ev telefonu"], ["addr", "Adres"], ["city", "Şehir / ilçe"], ["zip", "Posta kodu"], ["url", "Web"], ["cat", "Grup"], ["nick", "Takma ad"], ["note", "Not"]];
+  var VC_SUNUCU = [["name", "Ad soyad"], ["cell", "Mobil (GSM)"], ["ext", "Dahili"], ["mail", "E-posta (internet)"], ["addr", "Adres"], ["org", "Müdürlük / birim"], ["title", "Unvan"], ["bday", "Doğum tarihi"]];
+  var VC_ELLE = [["work", "İş telefonu (sabit)"], ["fax", "Fax"], ["home", "Ev telefonu"], ["city", "Şehir"], ["zip", "Posta kodu"], ["url", "Web"], ["cat", "Grup"], ["nick", "Takma ad"], ["note", "Not"]];
   var VcardDialog = class {
     constructor(ctx) {
       this.c = ctx;
-      this.oturum = { sabit: {}, kisi: {} };
+      // Varsayılan sabitler: tüm kişilere uygulanır, üst satırdan değiştirilebilir
+      this.oturum = { sabit: { work: "+90 312 592 10 00", city: "Ankara" }, kisi: {} };
       this.fotoOnbellek = /* @__PURE__ */ new Map();
     }
     base(rec) {
       const { org } = this.c;
-      const yol = rec.org_id != null && org.get(rec.org_id) ? org.pathNames(rec.org_id).join(" > ") : vcT(rec.bolum);
+      // Birim: yalnız son iki düzey (müdürlük > birim)
+      const yol = rec.org_id != null && org.get(rec.org_id) ? org.pathNames(rec.org_id).slice(-2).join(" > ") : vcT(rec.bolum);
       const d = vcT(rec.dogum_tarihi), b8 = /^\d{4}-\d{2}-\d{2}/.test(d) && d > "1000-01-01" && d < "9998-01-01" ? d.slice(0, 10).replace(/-/g, "") : "";
-      return { id: rec.id, name: vcT(rec.adi_soyadi), disp: vcT(rec.adi_soyadi), cell: vcT(rec.gsm_no), ext: vcT(rec.dahili), mail: vcT(rec.e_mail), mail2: vcT(rec.e_mail_int), org: yol, title: vcT(rec.unvan), bday: b8 };
+      return { id: rec.id, name: vcT(rec.adi_soyadi), disp: vcT(rec.adi_soyadi), cell: vcT(rec.gsm_no), ext: vcT(rec.dahili), mail: vcT(rec.e_mail), mail2: "", addr: vcT(rec.ev_adresi), org: yol, title: vcT(rec.unvan), bday: b8 };
     }
     // Elle girilen (kişiye özel > tüm kişilere sabit) değerler üzerine biniş
     eff(r, opt) {
@@ -34,7 +36,7 @@
         if (!r.name) sor["Adı boş"].push(ad);
         if (!VC_TEL.some((k) => vcT(r[k])) && !vcT(r.ext)) sor["Hiç telefonu yok"].push(ad);
         if (VC_TEL.some((k) => vcT(r[k]) && !vcTelNorm(r[k]).ok)) sor["Geçersiz telefon"].push(ad);
-        if ([r.mail, r.mail2].some((x) => vcT(x) && !vcMailOk(x))) sor["Geçersiz e-posta"].push(ad);
+        if ([r.mail].some((x) => vcT(x) && !vcMailOk(x))) sor["Geçersiz e-posta"].push(ad);
         const t = vcTelDeger(r, "cell", o);
         if (t) gor.set(t, [...gor.get(t) || [], ad]);
       });
@@ -43,16 +45,17 @@
     }
     open(recs) {
       const c = this.c, canBday = c.access.can("reveal");
+      c.access.require("admin");
       this.rows = recs.map((r) => this.base(r));
       this.pg = 0;
       const foot = document.createElement("div");
       foot.className = "flex gap-2 w-full";
       foot.innerHTML = '<span class="muted sm grow" id="vcDurum"></span><button class="btn" data-a="x" type="button">Kapat</button><button class="btn" data-a="google" type="button">Google CSV</button><button class="btn" data-a="outlook" type="button">Outlook CSV</button><button class="btn btn-primary" data-a="vcf" type="button">.vcf indir</button>';
-      const body = `<p class="muted sm">Sunucudan gelen alanlar: ${VC_SUNUCU.map(([, l]) => esc(l)).join(", ")}. Sunucuda karşılığı olmayan alanları aşağıdaki kutulara siz yazarsınız: üst satıra yazdığınız değer <b>tüm kişilere</b>, satırdaki kutuya yazdığınız değer <b>yalnız o kişiye</b> uygulanır. Elle girilenler sunucuya yazılmaz, yalnızca bu oturumda hatırlanır.</p>
+      const body = `<p class="muted sm">Sunucudan gelen alanlar: ${VC_SUNUCU.map(([, l]) => esc(l)).join(", ")} (adres, kayıttaki ev adresidir). İş telefonu (+90 312 592 10 00, dahiliyle birleştirilir) ve şehir (Ankara) hazır gelir. Diğer alanları aşağıdaki kutulara siz yazarsınız: üst satıra yazdığınız değer <b>tüm kişilere</b>, satırdaki kutuya yazdığınız değer <b>yalnız o kişiye</b> uygulanır. Elle girilenler sunucuya yazılmaz, yalnızca bu oturumda hatırlanır.</p>
       <div class="expgrid ft-form">
         <fieldset><legend class="fl">Biçim</legend>
           <label class="opt">vCard sürümü <select id="vcSurum" class="sel"><option value="3.0">3.0 (önerilen)</option><option value="2.1">2.1 (eski telefonlar)</option><option value="4.0">4.0</option></select></label>
-          <label class="opt">Dahili <select id="vcDahili" class="sel"><option value="ayri">ayrı iş numarası</option><option value="ekle">ana numara,dahili</option></select></label>
+          <label class="opt">Dahili <select id="vcDahili" class="sel"><option value="ekle">ana numara,dahili (birleşik)</option><option value="ayri">ayrı iş numarası</option></select></label>
           <label class="opt">CSV tarih <select id="vcTarih" class="sel"><option value="gg.aa.yyyy">gg.aa.yyyy</option><option value="yyyy-aa-gg">yyyy-aa-gg</option><option value="aa/gg/yyyy">aa/gg/yyyy</option></select></label></fieldset>
         <fieldset><legend class="fl">Seçenekler</legend>
           <label class="opt"><input type="checkbox" id="vcTel" checked> Telefonları +90 biçimine düzelt</label>
@@ -107,7 +110,7 @@
     async indir(m, tur) {
       const c = this.c, d = m.el.querySelector("#vcDurum");
       try {
-        c.access.require("export");
+        c.access.require("admin");
         const o = this.opts(m);
         const rows = this.rows.map((r) => this.eff(r, o));
         if (o.foto) {
