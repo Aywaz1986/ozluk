@@ -3,6 +3,12 @@
 Biçim: dilim bazlı, en yeni üstte. Sürüm numarası `0.1.<Actions çalışma no>`.
 
 ## [Yayınlanmadı]
+### Dilim 26 — telefon rehberi (VCARD_REHBER uyarlaması)
+- Dışa aktar › "Telefon rehberi (.vcf, Outlook / Google CSV)": kapsam seçimi (filtreli liste, tümü, grup, birim) mevcut dışa aktarma ile aynı. Veri doğrudan sunucudan gelen bellek kopyasından alınır (SQLite/Excel kaynağı yok).
+- Sunucudan eşleşenler otomatik: ad soyad, GSM (mobil), dahili, e-posta, intranet e-posta, birim (organizasyon yolu → kurum;müdürlük;birim), unvan, doğum tarihi (hassas alan görme yetkisi ister), fotoğraf (isteğe bağlı, 200×200).
+- Sunucuda karşılığı olmayanlar (iş/ev telefonu, fax, adres, şehir, posta kodu, web, grup, takma ad, not) elle: üst satır tüm kişilere, satırdaki kutu yalnız o kişiye uygulanır. Elle girilenler sunucuya yazılmaz, yalnız oturumda tutulur.
+- Çıktılar: vCard 2.1/3.0/4.0 (kendini sınama: üretilen dosya geri okunup karşılaştırılır), Outlook CSV, Google Kişiler CSV; telefonları +90 biçimine düzeltme, dahili seçenekleri; denetim (adsız, telefonsuz, geçersiz telefon/e-posta, aynı numarayı paylaşanlar). Her indirme işlem günlüğüne yazılır.
+- Yeni köprü komutu yok. `exporter.rowsFor(opts)` ortak kapsam işlevi çıkarıldı. Duman testi: ui-src/tests/t_vcard.py (arayuz-test CI'ında).
 ### Dilim 25b — bağlantı kutusu iğne hatası
 - Kutu daraltılmışken iğnelenince küçük ölçü kaydediliyor, açınca ayrıntı ekranı 35 px yükseklikte takılı kalıyordu. Artık daraltılmış/büyütülmüş durumda ölçü kaydedilmez (önceki açık ölçü korunur); 150×90'dan küçük kayıtlı ölçü yok sayılır (bozuk eski kayıtlar da düzelir). Duman testine bu akış eklendi (eski kodda kırmızı, yeni kodda yeşil).
 ### Dilim 25 — otomatik test altyapısı ve "Sunucu denetimi"

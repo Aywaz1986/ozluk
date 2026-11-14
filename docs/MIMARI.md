@@ -48,6 +48,9 @@ Tek `OzlukDemo.exe` kurum sunucusuna konur. Güncelleme: yeni sürüm yeni klas�
 
 Dilim 23: `srvbar_konum` ayarı = {x,y,w,h} (yönetici iğnesi; kişisel: localStorage `ozluk_srvbar_pos`, `ozluk_srvbar_pin`). `VesikalikAta` (030b) + `database.vesikalikAdaylari()`. Kartlardan açılan listelerde süzgeç `analiz:1` rozetle aynı kapsamı uygular. MainForm: DownloadStarting/LaunchingExternalUriScheme.
 
+## Telefon rehberi (Dilim 26)
+`services/vcard.js` (saf işlevler: vCard 2.1/3.0/4.0, Outlook/Google CSV, kendini sınama, telefon düzeltme) ve `components/vcardDialog.js` (kapsamdan gelen kayıtlar + elle alanlar, denetim, indirme). Giriş: ExportDialog'da "vcard" biçimi. Kaynak VCARD_REHBER v2.3.0 (Aywaz1986/VCARD_REHBER); iki kopya ayrı evrilir.
+
 ## Otomatik test katmanları (Dilim 25)
 - `tests/Ozluk.Tests`: SQL'siz birim testleri (windows).
 - `tests/Ozluk.SqlTests` + `sql-test.yml`: SQL Server 2019 konteynerinde betikler ve saklı yordamlar (harmanlama, tekrar çalıştırma, işlev).
