@@ -981,7 +981,7 @@ ${yok ? "" : '<button id="srvRe">Yeniden dene</button>'}
         el.style.top = y + "px";
         el.style.bottom = "auto";
         // Daraltılmış (kucuk) veya büyütülmüş (buyuk) durumda kayıtlı boyut uygulanmaz; yeniden açılınca geri gelir
-        if (sayi(p.w) && sayi(p.h) && !el.classList.contains("kucuk") && !el.classList.contains("buyuk")) {
+        if (sayi(p.w) && sayi(p.h) && p.w >= 150 && p.h >= 90 && !el.classList.contains("kucuk") && !el.classList.contains("buyuk")) {
           el.style.width = Math.min(p.w, innerWidth - 8) + "px";
           el.style.height = Math.min(p.h, innerHeight - 8) + "px";
           el.classList.add("olcu");
@@ -1016,6 +1016,11 @@ ${yok ? "" : '<button id="srvRe">Yeniden dene</button>'}
         const adm = this._yonetici();
         if (!iglendi()) {
           const g = gecerli();
+          // Daraltılmış/büyütülmüş durumdaki ölçü kaydedilmez (açınca pencere küçücük kalıp takılıyordu); önceki açık ölçü korunur
+          if (el.classList.contains("kucuk") || el.classList.contains("buyuk")) {
+            const eski = kisK() || orgK();
+            if (eski && sayi(eski.w) && sayi(eski.h)) { g.w = eski.w; g.h = eski.h; } else { delete g.w; delete g.h; }
+          }
           el.style.left = g.x + "px"; el.style.top = g.y + "px"; el.style.bottom = "auto";
           ls("ozluk_srvbar_pos", JSON.stringify(g));
           ls("ozluk_srvbar_pin", "1");
