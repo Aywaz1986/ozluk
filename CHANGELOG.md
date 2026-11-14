@@ -3,6 +3,10 @@
 Biçim: dilim bazlı, en yeni üstte. Sürüm numarası `0.1.<Actions çalışma no>`.
 
 ## [Yayınlanmadı]
+### Dilim 25 — otomatik test altyapısı ve "Sunucu denetimi"
+- `sql-test.yml`: CI'da gerçek SQL Server 2019 konteynerine betikler (001–025) uygulanır; tekrar çalıştırma, tempdb≠veritabanı harmanlaması ve ana saklı yordamların işlevi sınanır (tests/Ozluk.SqlTests, 10 test). Önceki harmanlama hatası türü artık derlemede yakalanır.
+- `arayuz-test.yml`: sunucu modu sahte köprüyle Playwright duman testi (hızlı kayıt, ekranlar, pencereler, denetim penceresi); konsol hatası, yakalanmamış Promise veya hata bildirimi testi düşürür. Ayrıca `repo.create` çağrılarında await denetimi.
+- Yeni köprü komutu `sunucuDenetimi` ve yönetici için bağlantı panelinde "Sunucu denetimi" düğmesi: şema sürümü, harmanlama, tempdb farkı, ana yordamlar yan etkisiz sınanır (✔ ⚠ ✖). Gerçek sunucuda doğrulanmadı.
 ### Dilim 24b — Hızlı kayıt hatası
 - Hızlı kayıt (bilgi talebiyle yeni personel): "Wrong API use: tried to bind a value of an unknown type (Promise)" hatası giderildi; sunucu modunda `repo.create` Promise döndürüyor, çağrı `await` edilmiyordu. Çağrıların hepsinin await edildiğini denetleyen test eklendi (t_await_create.py).
 ### Dilim 24 — cam temalar (Buzul, Gece Camı, Gün Batımı, Okyanus)

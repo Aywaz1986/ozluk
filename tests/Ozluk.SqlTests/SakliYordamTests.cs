@@ -142,4 +142,13 @@ public class SakliYordamTests
             _f.SorguAsync("EXEC dbo.sp_degisiklik_gonder @l", ("@l", "[{\"alan\":\"gsm_no\",\"deger\":\"1\",\"eski\":\"2\"}]")));
         Assert.Equal(50001, e.Number);
     }
+
+    [SqlFact]
+    public async Task Sunucu_denetimi_hata_vermez_ve_tempdb_farkini_bildirir()
+    {
+        var sonuc = System.Text.Json.JsonSerializer.Serialize(await OzlukDemo.SunucuDenetimi.CalistirAsync(new OzlukDemo.SqlService(
+            new OzlukDemo.ConnInfo(_f.Server, _f.Db, false, _f.User, _f.Password, false, true))));
+        Assert.DoesNotContain("\"durum\":\"hata\"", sonuc);
+        Assert.Contains("\"durum\":\"tamam\"", sonuc);
+    }
 }

@@ -41,6 +41,7 @@ C.push(h2("2.2 Ekran düzeni"));
 C.push(b("**Sol menü:** Genel analiz, Personel listesi, Personel albümü, Bilgi talepleri ve güncelleme, İçe aktar, Dışa aktar, Toplu çıktı, Yedekler, Veri sağlığı, İşlem günlüğü, Ayarlar. Yetkinize göre bazıları görünmez."));
 C.push(b("**Üst çubuk:** Arama kutusu (sicil, ad, TC, bölüm, kullanıcı adı, SAP, PC kodu ile arar)."));
 C.push(b("**Sol alt:** Sunucu durumu. Yeşil “Bağlandı” sunucuya erişildiğini gösterir; sürüm numarası yanında yazar."));
+C.push(b("**Sunucu denetimi (yönetici):** Sol alttaki bağlantı panelini genişletip “Sunucu denetimi” düğmesine basın; şema, harmanlama ve ana işlemler yan etkisiz sınanır. ✔ tamam, ⚠ uyarı, ✖ hata. ✖ görürseniz satırı BT'ye iletin."));
 C.push(h2("2.3 Ekranı büyütmek / küçültmek"));
 C.push(p("Yazılar küçükse **Ctrl +** / **Ctrl –** ile yüzde %50–%200 arasında yakınlaştırabilirsiniz; **Ctrl 0** %100’e döner. Ayarlar › Görünüm’deki “Ekran yakınlaştırma” seçicisi de aynı işi yapar (%85 ve %95 dahil); yanındaki kutuya 50–200 arası yüzdeyi elle yazıp **Uygula**’ya basabilirsiniz. Seçiminiz bir sonraki açılışta hatırlanır."));
 C.push(...img("07_ayar_gorunum","Ayarlar › Görünüm: ekran yakınlaştırma ve yazı tipi boyutları."));

@@ -47,3 +47,9 @@ Tek `OzlukDemo.exe` kurum sunucusuna konur. Güncelleme: yeni sürüm yeni klas�
 - **Outlook (Dilim 11b):** klasik Outlook COM ile (`OutlookService`, late binding, STA iş parçacığı). Mail yalnızca pencere açılarak veya Taslaklar'a kaydedilerek hazırlanır; programdan otomatik gönderim yoktur (kural ve test: kaynakta `.Send(` bulunmaz). Yeni Outlook (web) desteklenmez; sunucu tarafı zamanlanmış gönderim bu yapının kapsamı dışındadır.
 
 Dilim 23: `srvbar_konum` ayarı = {x,y,w,h} (yönetici iğnesi; kişisel: localStorage `ozluk_srvbar_pos`, `ozluk_srvbar_pin`). `VesikalikAta` (030b) + `database.vesikalikAdaylari()`. Kartlardan açılan listelerde süzgeç `analiz:1` rozetle aynı kapsamı uygular. MainForm: DownloadStarting/LaunchingExternalUriScheme.
+
+## Otomatik test katmanları (Dilim 25)
+- `tests/Ozluk.Tests`: SQL'siz birim testleri (windows).
+- `tests/Ozluk.SqlTests` + `sql-test.yml`: SQL Server 2019 konteynerinde betikler ve saklı yordamlar (harmanlama, tekrar çalıştırma, işlev).
+- `ui-src/tests` + `arayuz-test.yml`: Playwright, sahte köprü, sunucu modu duman testi.
+- `Services/SunucuDenetimi.cs`: canlı sunucuda aynı denetim (uygulamada "Sunucu denetimi" düğmesi).

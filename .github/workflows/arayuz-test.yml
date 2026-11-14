@@ -1,0 +1,30 @@
+name: arayuz-test
+
+# Sunucu modunun sahte köprüsüyle arayüz duman testi (Playwright) ve await denetimi.
+# Konsol hatası, yakalanmamış Promise veya hata bildirimi (toast) testi düşürür.
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  arayuz:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Playwright kur
+        run: |
+          pip install playwright
+          playwright install --with-deps chromium
+      - name: Arayüzü birleştir
+        working-directory: ui-src
+        run: python build.py /tmp/idx.html
+      - name: Testler
+        working-directory: ui-src/tests
+        run: |
+          python t_await_create.py
+          python t_smoke25.py

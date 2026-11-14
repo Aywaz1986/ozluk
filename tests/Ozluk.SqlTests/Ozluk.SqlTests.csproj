@@ -22,6 +22,7 @@
     <Compile Include="..\..\src\Ozluk.App\Data\SqlService.cs" />
     <Compile Include="..\..\src\Ozluk.App\Bridge\OzlukException.cs" />
     <Compile Include="..\..\src\Ozluk.App\Shell\AppInfo.cs" />
+    <Compile Include="..\..\src\Ozluk.App\Services\SunucuDenetimi.cs" />
     <EmbeddedResource Include="..\..\src\Ozluk.App\Sql\*.sql" LogicalName="Sql/%(Filename)%(Extension)" />
   </ItemGroup>
 

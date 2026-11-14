@@ -913,6 +913,25 @@ ${yok ? "" : '<button id="srvRe">Yeniden dene</button>'}
       return this.me?.rol === "yonetici";
     }
     // Kart soldaki menünün altında yer kaplar: menü düğmeleri kartın arkasında kalmasın diye menüye kart yüksekliği kadar alt boşluk verilir
+    // Sunucu denetimi: şema, harmanlama ve ana yordamlar canlı sunucuda yan etkisiz sınanır (yalnızca yönetici düğmesi)
+    async _denetim(btn) {
+      btn.disabled = true;
+      const eski = btn.textContent;
+      btn.textContent = "Denetleniyor…";
+      try {
+        const r = await this.b.call("sunucuDenetimi");
+        const ikon = { tamam: "✔", uyari: "⚠", hata: "✖", atlandi: "–" }, renk = { tamam: "#047857", uyari: "#b45309", hata: "#b91c1c", atlandi: "#64748b" };
+        document.getElementById("srvDenOv")?.remove();
+        const satir = (x) => `<div style="display:flex;gap:8px;padding:6px 0;border-bottom:1px solid #e2e8f0"><b style="color:${renk[x.durum] || "#000"};width:18px">${ikon[x.durum] || "?"}</b><div><b>${esc(x.ad)}</b><div style="font-size:12px;color:#475569">${esc(x.ayrinti || "")}</div></div></div>`;
+        document.body.insertAdjacentHTML("beforeend", `<div id="srvDenOv" role="dialog" aria-label="Sunucu denetimi" style="position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center"><div style="background:#fff;color:#0f172a;border-radius:12px;padding:16px 18px;width:min(560px,92vw);max-height:80vh;overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,.4)"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><b style="font-size:16px">Sunucu denetimi</b><span style="font-size:12px;color:#475569">${r.ozet.tamam} tamam · ${r.ozet.uyari} uyarı · ${r.ozet.hata} hata</span></div>${r.sonuc.map(satir).join("")}<div style="text-align:right;margin-top:10px"><button type="button" id="srvDenKapat" style="padding:6px 16px;border-radius:8px;border:1px solid #94a3b8;background:#f1f5f9;cursor:pointer">Kapat</button></div></div></div>`);
+        document.getElementById("srvDenKapat").onclick = () => document.getElementById("srvDenOv")?.remove();
+      } catch (e) {
+        toast("Sunucu denetimi başarısız: " + (e?.message || e), "err");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = eski;
+      }
+    }
     _kartBosluk() {
       const k = document.getElementById("srvBar"), side = document.getElementById("side");
       if (!side) return;
@@ -1108,11 +1127,13 @@ ${yok ? "" : '<button id="srvRe">Yeniden dene</button>'}
         ${sat("Sunucu tipi", "SQL Server")}${y ? sat("Sunucu", esc(this.args?.server || "")) + sat("Veritabanı", esc(this.args?.database || "")) : ""}
         ${sat("Kullanıcı", esc(this.me.hesap))}${sat("Rol", esc(rolAd))}${sat("Kapsam", esc(org || "Tüm kurum"))}
         ${sat("Kayıt", `<span id="srvN">${this.n}</span><span id="srvPend"></span><span id="srvFoto"></span>`)}
-        <button class="y" id="srvRf" type="button">Yenile</button>${y ? '<button class="y" id="srvChg" type="button" style="margin-top:4px;background:#047857">Bağlantıyı değiştir</button>' : ""}</div></div>`);
+        <button class="y" id="srvRf" type="button">Yenile</button>${y ? '<button class="y" id="srvChg" type="button" style="margin-top:4px;background:#047857">Bağlantıyı değiştir</button>' : ""}${y ? '<button class="y" id="srvDen" type="button" style="margin-top:4px;background:#334155">Sunucu denetimi</button>' : ""}</div></div>`);
       this._yuzen();
       this._kartBosluk();
       const chg = document.getElementById("srvChg");
       if (chg) chg.onclick = () => this.open();
+      const den = document.getElementById("srvDen");
+      if (den) den.onclick = () => this._denetim(den);
       document.getElementById("srvCol").onclick = () => {
         const el = document.getElementById("srvBar"), k = el.classList.toggle("kucuk");
         document.getElementById("srvCol").textContent = k ? "+" : "–";
