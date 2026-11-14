@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Gerçek SQL Server'a karşı sınama (Linux konteyneri, CI'da). Uygulama kodundan yalnızca SQL katmanı bağlanır; WinForms/WebView2 yok.
+       OZLUK_TEST_SERVER yoksa testler atlanır. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.*" />
+    <PackageReference Include="xunit" Version="2.*" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="2.*" />
+    <PackageReference Include="Microsoft.Data.SqlClient" Version="7.*" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Include="..\..\src\Ozluk.App\Data\Migrator.cs" />
+    <Compile Include="..\..\src\Ozluk.App\Data\SqlService.cs" />
+    <Compile Include="..\..\src\Ozluk.App\Bridge\OzlukException.cs" />
+    <Compile Include="..\..\src\Ozluk.App\Shell\AppInfo.cs" />
+    <EmbeddedResource Include="..\..\src\Ozluk.App\Sql\*.sql" LogicalName="Sql/%(Filename)%(Extension)" />
+  </ItemGroup>
+
+</Project>
