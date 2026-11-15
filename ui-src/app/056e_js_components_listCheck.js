@@ -1,10 +1,11 @@
   // src/js/components/listCheck.js
   // Liste kontrolü penceresi: şirket bölüm listesi (yapıştır / dosya) ↔ Özlük kayıtları; olmayanlar için hızlı kayıt
-  var LK_SEKMELER = [["yok", "Özlük'te yok", "Hızlı kayıt başlatılacaklar"], ["benzer", "Benzer kayıt var", "Sicil yok ama aynı ad var: aynı kişi olabilir"], ["ayrildi", "Ayrılmış görünüyor", "Listede var, Özlük'te ayrılmış"], ["listedeYok", "Listede yok", "Özlük'te aktif, listede yok: ayrılmış olabilir"], ["adFarkli", "Ad farklı", "Sicil aynı, ad soyad farklı"], ["birimFarkli", "Birim farklı", "Sicil aynı, bölüm uyuşmuyor"], ["bosSicil", "Sicilsiz", "Listede sicil boş satırlar"], ["yinelenen", "Yinelenen", "Listede aynı sicil birden çok"]];
+  var LK_SEKMELER = [["yok", "Özlük'te yok", "Hızlı kayıt başlatılacaklar"], ["gecici", "Geçici sicil", "Özlük'te geçici sicille kayıtlı, listede gerçek sicili var: sicili güncelleyin"], ["benzer", "Benzer kayıt var", "Sicil yok ama aynı ad var: aynı kişi olabilir"], ["ayrildi", "Ayrılmış görünüyor", "Listede var, Özlük'te ayrılmış"], ["listedeYok", "Listede yok", "Özlük'te aktif, listede yok: ayrılmış olabilir"], ["adFarkli", "Ad farklı", "Sicil aynı, ad soyad farklı"], ["birimFarkli", "Birim farklı", "Sicil aynı, bölüm uyuşmuyor"], ["bosSicil", "Sicilsiz", "Listede sicil boş satırlar"], ["yinelenen", "Yinelenen", "Listede aynı sicil birden çok"]];
   var ListCheckDialog = class {
     constructor(ctx) {
       this.c = ctx;
       this.kaydedilen = /* @__PURE__ */ new Set();
+      this.guncellenen = /* @__PURE__ */ new Set();
     }
     // Özlük kayıtları (tümü; aktiflik ayrilis_tarihi ile ayrılır)
     kayitlar() {
@@ -22,7 +23,7 @@
       foot.innerHTML = '<span class="muted sm grow" id="lkDurum"></span><button class="btn" data-a="x" type="button">Kapat</button><button class="btn" data-a="xlsx" type="button" disabled>Excel indir</button><button class="btn btn-primary" data-a="kars" type="button" disabled>Karşılaştır</button>';
       const body = `<p class="muted sm">Şirket veritabanından aldığınız bölüm listesini yapıştırın veya dosya olarak yükleyin (Sicil, Ad Soyad, Bölüm). Liste, Özlük'teki kayıtlarla <b>sicile göre</b> karşılaştırılır; Özlük'te bulunmayanlar için tek tek hızlı kayıt başlatabilirsiniz. Liste sunucuya yazılmaz.</p>
       <div class="bt-row"><label class="grow">Liste (yapıştır)<textarea class="inp ft-form" id="lkMetin" rows="6" style="width:100%" placeholder="Sicil&#9;Ad Soyad&#9;Bölüm"></textarea></label>
-      <div style="width:240px"><label>Ya da dosya (xlsx, csv, txt)<input type="file" id="lkDosya" accept=".xlsx,.xls,.csv,.tsv,.txt"></label><label class="opt mt-1"><input type="checkbox" id="lkBaslik" checked> İlk satır başlık</label><label class="opt mt-1" title="Liste yalnız bir bölümse, diğer birimlerin personeli \"listede yok\" sayılmaz"><input type="checkbox" id="lkSinir" checked> \"Listede yok\"u listedeki bölümlerle sınırla</label></div></div>
+      <div style="width:240px"><label>Ya da dosya (xlsx, csv, txt)<input type="file" id="lkDosya" accept=".xlsx,.xls,.csv,.tsv,.txt"></label><label class="opt mt-1"><input type="checkbox" id="lkBaslik" checked> İlk satır başlık</label><label class="opt mt-1" title="Yeni başlayana gerçek sicil verilene kadar uydurma sayıyla (örn. 10001) kayıt açılır; bu değer ve üstü geçici sayılır. 0 = kapalı">Geçici sicil ≥ <input class="inp" id="lkEsik" type="number" min="0" style="width:90px" value="10000"></label><label class="opt mt-1" title="Liste yalnız bir bölümse, diğer birimlerin personeli \"listede yok\" sayılmaz"><input type="checkbox" id="lkSinir" checked> \"Listede yok\"u listedeki bölümlerle sınırla</label></div></div>
       <div class="bt-row mt-1" id="lkSec"></div>
       <div id="lkOnizle" class="muted sm mt-1"></div>
       <div id="lkSonuc" class="mt-2"></div>`;
@@ -57,6 +58,8 @@
           this.sek = sk;
           return this.sonucCiz();
         }
+        const gs = e.target.closest("[data-gs]")?.dataset.gs;
+        if (gs) return this.siciliGuncelle(gs);
         const hk = e.target.closest("[data-hk]")?.dataset.hk;
         if (hk) return this.hizliKayit(hk);
       });
@@ -100,11 +103,12 @@
         const B = this.listeB();
         if (!B.length) return toast("Listede satır yok", "warn");
         this.B = B;
-        this.sonuc = lkKarsilastir(this.kayitlar(), B, el.querySelector("#lkSinir").checked);
+        this.sonuc = lkKarsilastir(this.kayitlar(), B, el.querySelector("#lkSinir").checked, +el.querySelector("#lkEsik").value || 0);
         this.kaydedilen.clear();
+        this.guncellenen.clear();
         el.querySelector("[data-a=xlsx]").disabled = false;
         this.sek = this.sonuc.yok.length ? "yok" : LK_SEKMELER.find(([k]) => this.sonuc[k]?.length)?.[0] || "yok";
-        this.c.audit.log("Liste kontrolü", `${B.length} satırlık liste karşılaştırıldı: ${this.sonuc.yok.length} Özlük'te yok, ${this.sonuc.listedeYok.length} listede yok`);
+        this.c.audit.log("Liste kontrolü", `${B.length} satırlık liste karşılaştırıldı: ${this.sonuc.yok.length} Özlük'te yok, ${this.sonuc.gecici.length} geçici sicil, ${this.sonuc.listedeYok.length} listede yok`);
         this.sonucCiz();
       } catch (e) {
         console.error(e);
@@ -114,22 +118,47 @@
     sonucCiz() {
       const s = this.sonuc, el = this.m.el;
       if (!s) return;
-      const sayi = (k) => k === "yok" ? s.yok.length - [...this.kaydedilen].length : s[k].length;
+      const sayi = (k) => k === "yok" ? s.yok.length - [...this.kaydedilen].filter((x) => s.yok.some((y) => y.sicil === x)).length : k === "gecici" ? s.gecici.length - s.gecici.filter((x) => this.guncellenen.has(x.kayit.id)).length : s[k].length;
       const chips = LK_SEKMELER.filter(([k]) => s[k].length || k === "yok").map(([k, l, t]) => `<button type="button" class="btn btn-sm ${this.sek === k ? "btn-primary" : ""}" data-sek="${k}" title="${esc(t)}">${esc(l)} (${sayi(k)})</button>`).join(" ");
       const [, ad, ack] = LK_SEKMELER.find(([k]) => k === this.sek);
       const liste = s[this.sek], hk = this.sek === "yok" || this.sek === "benzer";
       const hucre = (x) => this.sek === "listedeYok" ? `<td>${esc(x.sicil_no)}</td><td>${esc(x.adi_soyadi)}</td><td>${esc(x.yol || "")}</td>` : `<td>${esc(x.sicil)}</td><td>${esc(x.ad)}</td><td>${esc(x.bolum)}</td>`;
-      const ek = (x) => this.sek === "benzer" ? `<td>${x.esler.map((e) => esc(`${e.sicil_no} ${e.adi_soyadi}`)).join("<br>")}</td>` : this.sek === "adFarkli" || this.sek === "ayrildi" || this.sek === "birimFarkli" ? `<td>${esc(this.sek === "birimFarkli" ? x.kayit.yol : `${x.kayit.sicil_no} ${x.kayit.adi_soyadi}`)}</td>` : "";
+      const ek = (x) => this.sek === "gecici" ? `<td>${esc(`${x.kayit.sicil_no} (geçici) ${x.kayit.adi_soyadi}`)}</td>` : this.sek === "benzer" ? `<td>${x.esler.map((e) => esc(`${e.sicil_no} ${e.adi_soyadi}`)).join("<br>")}</td>` : this.sek === "adFarkli" || this.sek === "ayrildi" || this.sek === "birimFarkli" ? `<td>${esc(this.sek === "birimFarkli" ? x.kayit.yol : `${x.kayit.sicil_no} ${x.kayit.adi_soyadi}`)}</td>` : "";
       const bas = this.sek === "listedeYok" ? "<th>Sicil</th><th>Ad soyad</th><th>Birim</th>" : "<th>Sicil</th><th>Ad soyad</th><th>Bölüm</th>";
-      const ekBas = this.sek === "benzer" ? "<th>Özlük'teki benzer kayıt</th>" : this.sek === "birimFarkli" ? "<th>Özlük'teki birim</th>" : ["adFarkli", "ayrildi"].includes(this.sek) ? "<th>Özlük'teki kayıt</th>" : "";
+      const ekBas = this.sek === "gecici" ? "<th>Özlük'teki kayıt</th>" : this.sek === "benzer" ? "<th>Özlük'teki benzer kayıt</th>" : this.sek === "birimFarkli" ? "<th>Özlük'teki birim</th>" : ["adFarkli", "ayrildi"].includes(this.sek) ? "<th>Özlük'teki kayıt</th>" : "";
       const sat = liste.slice(0, 500).map((x, i) => {
         const yapildi = hk && this.kaydedilen.has(x.sicil);
-        return `<tr>${hucre(x)}${ek(x)}${hk ? `<td>${yapildi ? "✔ kaydedildi" : `<button class="btn btn-sm" type="button" data-hk="${i}">Hızlı kayıt</button>`}</td>` : ""}</tr>`;
+        return `<tr>${hucre(x)}${ek(x)}${this.sek === "gecici" ? `<td>${this.guncellenen.has(x.kayit.id) ? "✔ güncellendi" : `<button class="btn btn-sm" type="button" data-gs="${i}">Sicili güncelle</button>`}</td>` : ""}${hk ? `<td>${yapildi ? "✔ kaydedildi" : `<button class="btn btn-sm" type="button" data-hk="${i}">Hızlı kayıt</button>`}</td>` : ""}</tr>`;
       }).join("");
       el.querySelector("#lkSonuc").innerHTML = `<div class="sm"><b>${s.toplamB}</b> satırlık liste · ortak (aktif): <b>${s.ortak}</b></div><div class="flex gap-2 mt-1" style="flex-wrap:wrap">${chips}</div>
       <p class="muted sm mt-1">${esc(ad)} — ${esc(ack)}</p>
-      ${liste.length ? `<div style="overflow:auto;max-height:42vh"><table class="grid-t"><thead><tr>${bas}${ekBas}${hk ? "<th></th>" : ""}</tr></thead><tbody>${sat}</tbody></table></div>${liste.length > 500 ? `<p class="muted sm">İlk 500 satır gösterildi; tamamı Excel çıktısında.</p>` : ""}` : '<p class="sm" style="color:var(--ok,#1a7f4b)">✔ Bu başlıkta kayıt yok</p>'}`;
+      ${this.sek === "gecici" && liste.length ? `<p class="mt-1"><button class="btn btn-sm btn-primary" type="button" data-gs="hepsi">Tümünün sicilini güncelle</button></p>` : ""}${liste.length ? `<div style="overflow:auto;max-height:42vh"><table class="grid-t"><thead><tr>${bas}${ekBas}${this.sek === "gecici" ? "<th></th>" : ""}${hk ? "<th></th>" : ""}</tr></thead><tbody>${sat}</tbody></table></div>${liste.length > 500 ? `<p class="muted sm">İlk 500 satır gösterildi; tamamı Excel çıktısında.</p>` : ""}` : '<p class="sm" style="color:var(--ok,#1a7f4b)">✔ Bu başlıkta kayıt yok</p>'}`;
       el.querySelector("#lkDurum").textContent = `${s.yok.length - this.kaydedilen.size} kişi Özlük'te yok`;
+    }
+    // Geçici (uydurma) sicili listedeki gerçek sicille değiştirir; kayıt kimliği (id) değişmez, değişiklik geçmişine yazılır
+    siciliGuncelle(i) {
+      const c = this.c, liste = this.sonuc.gecici.filter((x) => !this.guncellenen.has(x.kayit.id)), hedef = i === "hepsi" ? liste : [this.sonuc.gecici[+i]].filter(Boolean);
+      if (!hedef.length) return;
+      const ok = i === "hepsi" ? confirm(`${hedef.length} kişinin geçici sicili listedeki gerçek sicille değiştirilecek. Devam edilsin mi?`) : true;
+      if (!ok) return;
+      let n = 0;
+      const hata = [], var_ = new Map(c.repo.listAll({}, null).map((r) => [lkSicil(r.sicil_no), r.id]));
+      for (const x of hedef) {
+        try {
+          const sahip = var_.get(lkSicil(x.sicil));
+          if (sahip != null && sahip !== x.kayit.id) throw new Error("bu sicil başka kayıtta var");
+          c.repo.update(x.kayit.id, { sicil_no: x.sicil }, { sebep: "Liste kontrolü: geçici sicil gerçek sicille değiştirildi (" + x.kayit.sicil_no + " → " + x.sicil + ")" });
+          var_.delete(lkSicil(x.kayit.sicil_no));
+          var_.set(lkSicil(x.sicil), x.kayit.id);
+          this.guncellenen.add(x.kayit.id);
+          n++;
+        } catch (e) {
+          hata.push(`${x.ad}: ${e.message || e}`);
+        }
+      }
+      if (n) c.audit.log("Liste kontrolü", `${n} kişinin geçici sicili güncellendi`);
+      toast(hata.length ? `${n} güncellendi, ${hata.length} güncellenemedi: ${hata[0]}` : `${n} kişinin sicili güncellendi`, hata.length ? "warn" : "ok");
+      this.sonucCiz();
     }
     hizliKayit(i) {
       const x = this.sonuc[this.sek][+i], c = this.c;
@@ -146,6 +175,7 @@
       const B = (l) => l.map((x) => [x.sicil, x.ad, x.bolum]);
       ekle("Özet", ["Başlık", "Kişi"], [["Liste satırı", s.toplamB], ["Ortak (aktif)", s.ortak], ...LK_SEKMELER.map(([k, l]) => [l, s[k].length])]);
       ekle("Özlükte yok", ["Sicil", "Ad soyad", "Bölüm", "Hızlı kayıt yapıldı"], s.yok.map((x) => [x.sicil, x.ad, x.bolum, this.kaydedilen.has(x.sicil) ? "Evet" : ""]));
+      ekle("Geçici sicil", ["Listedeki sicil", "Ad soyad", "Bölüm", "Özlük'teki geçici sicil", "Güncellendi"], s.gecici.map((x) => [x.sicil, x.ad, x.bolum, x.kayit.sicil_no, this.guncellenen.has(x.kayit.id) ? "Evet" : ""]));
       ekle("Benzer kayıt", ["Sicil", "Ad soyad", "Bölüm", "Özlük'teki kayıt"], s.benzer.map((x) => [x.sicil, x.ad, x.bolum, x.esler.map((e) => `${e.sicil_no} ${e.adi_soyadi}`).join(" / ")]));
       ekle("Ayrılmış görünüyor", ["Sicil", "Ad soyad", "Bölüm"], B(s.ayrildi));
       ekle("Listede yok", ["Sicil", "Ad soyad", "Birim"], s.listedeYok.map((x) => [x.sicil_no, x.adi_soyadi, x.yol]));

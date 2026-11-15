@@ -18,9 +18,22 @@ t=pg.inner_text("#lkSonuc"); print(t[:300].replace("\n"," | "))
 ly=int(pg.inner_text("[data-sek=listedeYok]").split("(")[1].rstrip(")")) if pg.query_selector("[data-sek=listedeYok]") else 0
 print("listede yok (sınırlı):",ly)
 if ly>50: sorun.append(f"listede yok sınırlanmadı {ly}")
-for k,n in [("yok",2),("adFarkli",1),("bosSicil",1),("yinelenen",1)]:
+for k,n in [("yok",3),("adFarkli",1),("bosSicil",1),("yinelenen",1)]:
     b=pg.inner_text(f"[data-sek={k}]")
     if f"({n})" not in b: sorun.append(f"{k}: {b} beklenen {n}")
+# Geçici sicil: uydurma sicilli kayıt (10001) gerçek sicille güncellenir
+pg.evaluate("""()=>{const lc=__ozlukApp.ctx.listCheck;const k=lc.kayitlar();lc.kayitlar=()=>[...k.slice(0,2),{id:777001,sicil_no:'10001',adi_soyadi:'Yeni Basliyan Kisi',ayrilis_tarihi:'',yol:'Y Birimi'},{id:777002,sicil_no:'10002',adi_soyadi:'Baska Gecici',ayrilis_tarihi:'',yol:'Y Birimi'}];
+window.__upd=[];__ozlukApp.ctx.repo.update=(id,d,o)=>{window.__upd.push([id,d.sicil_no]);return 1};}""")
+pg.fill("#lkMetin",metin+"4455\tYeni Başlıyan Kişi\tY Birimi\n"); bekle(400)
+pg.click("[data-a=kars]"); bekle(500)
+if "(1)" not in pg.inner_text("[data-sek=gecici]"): sorun.append("geçici sicil bulunamadı: "+pg.inner_text("#lkSonuc")[:200])
+pg.click("[data-sek=gecici]"); bekle(200)
+pg.click("[data-gs='0']"); bekle(300)
+u=pg.evaluate("window.__upd"); print("sicil güncelleme:",u)
+if u!=[[777001,"4455"]]: sorun.append(f"güncelleme hatalı {u}")
+if "güncellendi" not in pg.inner_text("#lkSonuc"): sorun.append("güncellendi işareti yok")
+if "(0)" not in pg.inner_text("[data-sek=gecici]"): sorun.append("geçici sayaç düşmedi")
+pg.click("[data-sek=yok]"); bekle(200)
 # hızlı kayıt ön dolu
 pg.click("[data-hk='0']"); bekle(600)
 v=pg.evaluate("[qAd.value,qSoyad.value,qSicil.value]")
