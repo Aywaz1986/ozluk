@@ -57,6 +57,7 @@ jobs:
         run: |
           ad="Ozluk-0.1.${{ github.run_number }}"
           (cd publish && 7z a -tzip "../$ad.zip" . > /dev/null)
+          gh release delete "exe-${{ github.run_number }}" --cleanup-tag -y 2>/dev/null || true
           gh release create "exe-${{ github.run_number }}" "$ad.zip" --prerelease --target "${{ github.sha }}" \
             --title "$ad (${{ github.ref_name }})" --notes "Artifact kotası dolu olduğu için Release olarak yüklendi. Dal: ${{ github.ref_name }}"
           gh release list --limit 50 --json tagName --jq '.[].tagName' | grep '^exe-' | sort -t- -k2 -n -r | tail -n +4 | while read t; do gh release delete "$t" --cleanup-tag --yes || true; done

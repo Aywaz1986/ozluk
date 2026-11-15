@@ -3,6 +3,9 @@
 Biçim: dilim bazlı, en yeni üstte. Sürüm numarası `0.1.<Actions çalışma no>`.
 
 ## [Yayınlanmadı]
+### Belge: SQL ortak yapı şablonu
+- CI: derle işi yeniden çalıştırıldığında aynı numaralı yedek Release (exe-N) zaten varsa önce silinir (yeniden çalıştırma "tag already exists" ile düşüyordu).
+- `docs/SQL-ORTAK-YAPI.md`: aynı sunucuda başka projeler için veritabanı, kimlik, çekirdek şema, güvenlik, betik ve test düzeni ile yeni proje kontrol listesi.
 ### Dilim 27 — Liste kontrolü (Liste_karsilastirma uyarlaması)
 - Veri sağlığı penceresinin altındaki "Liste kontrolü…" düğmesi (düzenleme yetkisi ister): şirket veritabanından alınan bölüm listesi (yapıştır veya xlsx/csv/txt; Sicil, Ad Soyad veya Ad+Soyad, Bölüm; sütun seçici ve başlık tahmini) Özlük kayıtlarıyla **sicile göre** karşılaştırılır. Liste sunucuya yazılmaz.
 - Sonuç başlıkları: Özlük'te yok · Benzer kayıt var (sicil yok, ad aynı) · Ayrılmış görünüyor · Listede yok (isteğe bağlı olarak yalnız listedeki bölümlerle sınırlı) · Ad farklı · Birim farklı · Sicilsiz · Yinelenen; sonuç Excel olarak indirilir.
