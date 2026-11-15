@@ -10,7 +10,7 @@
       store.bus.on("state:query", (v) => {
         if (this.q.value.trim() !== v) this.q.value = v;
       });
-      for (const id of ["connect", "import", "export", "bulkout", "backups", "health", "log", "settings"]) document.getElementById("b_" + id).addEventListener("click", () => bus.emit("ui:" + id));
+      for (const id of ["connect", "import", "export", "bulkout", "backups", "health", "listekontrol", "log", "settings"]) document.getElementById("b_" + id).addEventListener("click", () => bus.emit("ui:" + id));
       if (USER_COPY) document.getElementById("b_settings").textContent = "Aa Yazı ayarları";
       document.querySelectorAll("[data-nav]").forEach((b) => b.addEventListener("click", () => store.set({ view: b.dataset.nav })));
       document.getElementById("b_lock").addEventListener("click", () => ctx.access.lock());

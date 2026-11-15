@@ -4,7 +4,8 @@
     constructor(ctx) {
       this.c = ctx;
     }
-    open(onSaved) {
+    // prefill: {ad, soyad, sicil, mail} (liste kontrolünden)
+    open(onSaved, prefill) {
       const { requests, access } = this.c;
       if (!access.can("edit")) return toast("Bu işlem için yetkiniz yok", "warn");
       this.onSaved = onSaved;
@@ -20,6 +21,7 @@
       foot.innerHTML = '<button class="btn" data-x type="button">Vazgeç</button><button class="btn btn-primary" data-ok type="button">Kaydet ve Outlook taslağı hazırla</button>';
       this.m = openModal({ title: "Yeni personel — hızlı kayıt", width: 640, content: body, footer: foot });
       const el = this.m.el;
+      if (prefill) for (const [id, k] of [["qAd", "ad"], ["qSoyad", "soyad"], ["qSicil", "sicil"], ["qMail", "mail"]]) if (prefill[k]) el.querySelector("#" + id).value = prefill[k];
       foot.querySelector("[data-x]").onclick = () => this.m.close();
       foot.querySelector("[data-ok]").onclick = () => this.save();
       el.querySelector("#qFoto").onchange = async (e) => {

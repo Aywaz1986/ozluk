@@ -124,7 +124,8 @@
       this.bulkDocs = new BulkDocs(ctx);
       this.vesikalik = ctx.vesikalik = new VesikalikAta(ctx);
       this.respDlg = new InfoResponseDialog(ctx);
-      this.quick = new QuickPersonDialog(ctx);
+      this.quick = ctx.quick = new QuickPersonDialog(ctx);
+      ctx.listCheck = new ListCheckDialog(ctx);
       this.bulkOut = new BulkOutput(ctx);
       this.modal = new PersonelModal(ctx);
       this.newWiz = new PersonelWizard(ctx);
@@ -175,6 +176,7 @@
       bus.on("ui:bulk", ({ ids }) => {
         if (access.can("bulk")) this.bulk.open(ids);
       });
+      bus.on("ui:listekontrol", () => access.can("edit") ? ctx.listCheck.open() : toast("Bu işlem için yetkiniz yok", "warn"));
       bus.on("ui:onay", () => this.inbox.open());
       bus.on("ui:dup", (o) => {
         if (access.can("edit")) this.dups.open(o?.key);
