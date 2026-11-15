@@ -176,7 +176,6 @@
       bus.on("ui:bulk", ({ ids }) => {
         if (access.can("bulk")) this.bulk.open(ids);
       });
-      bus.on("ui:listekontrol", () => access.can("edit") ? ctx.listCheck.open() : toast("Bu işlem için yetkiniz yok", "warn"));
       bus.on("ui:onay", () => this.inbox.open());
       bus.on("ui:dup", (o) => {
         if (access.can("edit")) this.dups.open(o?.key);

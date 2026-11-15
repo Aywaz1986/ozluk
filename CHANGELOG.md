@@ -4,7 +4,7 @@ Biçim: dilim bazlı, en yeni üstte. Sürüm numarası `0.1.<Actions çalışma
 
 ## [Yayınlanmadı]
 ### Dilim 27 — Liste kontrolü (Liste_karsilastirma uyarlaması)
-- Kenar çubuğunda "Liste kontrolü" (düzenleme yetkisi ister): şirket veritabanından alınan bölüm listesi (yapıştır veya xlsx/csv/txt; Sicil, Ad Soyad veya Ad+Soyad, Bölüm; sütun seçici ve başlık tahmini) Özlük kayıtlarıyla **sicile göre** karşılaştırılır. Liste sunucuya yazılmaz.
+- Veri sağlığı penceresinin altındaki "Liste kontrolü…" düğmesi (düzenleme yetkisi ister): şirket veritabanından alınan bölüm listesi (yapıştır veya xlsx/csv/txt; Sicil, Ad Soyad veya Ad+Soyad, Bölüm; sütun seçici ve başlık tahmini) Özlük kayıtlarıyla **sicile göre** karşılaştırılır. Liste sunucuya yazılmaz.
 - Sonuç başlıkları: Özlük'te yok · Benzer kayıt var (sicil yok, ad aynı) · Ayrılmış görünüyor · Listede yok (isteğe bağlı olarak yalnız listedeki bölümlerle sınırlı) · Ad farklı · Birim farklı · Sicilsiz · Yinelenen; sonuç Excel olarak indirilir.
 - "Özlük'te yok" ve "Benzer kayıt var" satırlarında **Hızlı kayıt**: mevcut hızlı kayıt penceresi sicil, ad ve soyad dolu açılır (`QuickPersonDialog.open(onSaved, prefill)`); kaydedilen satır ✔ işaretlenir. Kontrol işlem günlüğüne yazılır.
 - Test: ui-src/tests/t_listcheck.py (arayuz-test CI'ında).

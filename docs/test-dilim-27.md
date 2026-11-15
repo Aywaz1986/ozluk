@@ -1,5 +1,5 @@
 # Dilim 27 sınama listesi
-1. **Düzenleyici/yönetici:** kenar çubuğunda "Liste kontrolü" görünür; yetkisiz kullanıcıda uyarı verir.
+1. **Düzenleyici/yönetici:** Veri sağlığı penceresinde "Liste kontrolü…" düğmesi görünür; yetkisiz kullanıcıda uyarı verir.
 2. **Liste yapıştır:** şirket listesini (Sicil, Ad Soyad, Bölüm) yapıştır. Satır sayısı ve ilk satır önizlemesi doğru; sütun seçicileri başlıklardan doğru tahmin edilmiş olmalı (Ad ve Soyad ayrıysa "Soyad" sütununu seç).
 3. **Dosya yükle:** aynı liste xlsx ve csv olarak yüklenince sonuç aynı olmalı (başı sıfırlı sicil, "1234.0" gibi Excel sicilleri dahil).
 4. **Karşılaştır:** "Özlük'te yok" listesi gerçekten sistemde olmayanları göstermeli; sicili farklı yazılmış ama adı aynı olanlar "Benzer kayıt var"da görünmeli.

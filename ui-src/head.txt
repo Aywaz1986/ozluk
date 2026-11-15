@@ -251,7 +251,6 @@ html[data-koyu="1"] .attn.fest{background:rgba(142,68,173,.2)}
       <div class="navsep" role="separator"></div>
       <button class="nav" id="b_backups" data-need="backup" type="button">Yedekler</button>
       <button class="nav" id="b_health" type="button">Veri sağlığı</button>
-      <button class="nav" id="b_listekontrol" data-need="edit" type="button">Liste kontrolü</button>
       <button class="nav" id="b_log" type="button">İşlem günlüğü</button>
       <button class="nav" id="b_settings" type="button">Ayarlar</button>
       <button class="nav" id="b_lock" type="button" hidden>🔒 Kilitle</button>

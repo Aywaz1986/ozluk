@@ -5,8 +5,8 @@ pg,errs=run("yonetici",'[{"kod":"edit"},{"kod":"admin"},{"kod":"export"}]')
 sorun=[]
 pg.on("pageerror",lambda e: sorun.append("pageerror: "+str(e)))
 def bekle(ms=400): pg.wait_for_timeout(ms)
-assert pg.query_selector("#b_listekontrol"), "kenar çubuğunda Liste kontrolü yok"
-pg.click("#b_listekontrol"); bekle(500)
+pg.click("#b_health"); bekle(600)
+pg.click("[data-a=liste]"); bekle(600)
 # mock kayıtlardan ilk iki sicil
 sic=pg.evaluate("__ozlukApp.ctx.repo.listAll({},null).slice(0,2).map(r=>[r.sicil_no,r.adi_soyadi])")
 print("özlük örnek:",sic)
@@ -28,7 +28,8 @@ print("hızlı kayıt ön doldurma:",v)
 if v[2]!="ZZ9001" or v[0]!="Yeni" or v[1]!="Personel": sorun.append(f"ön doldurma hatalı {v}")
 # Excel
 pg.click(".modal-wrap >> nth=-1 >> [data-x]"); bekle(300)
-with pg.expect_download() as d: pg.click("[data-a=xlsx]")
+assert pg.query_selector("#lkMetin"), "liste kontrolü penceresi kapandı"
+with pg.expect_download() as d: pg.click(".modal-wrap >> nth=-1 >> [data-a=xlsx]")
 print("excel:",d.value.suggested_filename)
 print("sorunlar:",sorun,"errs:",errs)
 assert not sorun and not errs,(sorun,errs)
