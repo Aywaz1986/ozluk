@@ -3,6 +3,8 @@
 Biçim: dilim bazlı, en yeni üstte. Sürüm numarası `0.1.<Actions çalışma no>`.
 
 ## [Yayınlanmadı]
+### Belge: SQL ortak yapı şablonu
+- `docs/SQL-ORTAK-YAPI.md`: aynı sunucuda başka projeler için veritabanı, kimlik, çekirdek şema, güvenlik, betik ve test düzeni ile yeni proje kontrol listesi.
 ### Dilim 26 — telefon rehberi (VCARD_REHBER uyarlaması)
 - Dışa aktar › "Telefon rehberi (.vcf, Outlook / Google CSV)": kapsam seçimi (filtreli liste, tümü, grup, birim) mevcut dışa aktarma ile aynı. Veri doğrudan sunucudan gelen bellek kopyasından alınır (SQLite/Excel kaynağı yok).
 - **Yalnız yönetici** kullanır (Dışa aktar penceresinde biçim yalnız yöneticide görünür).

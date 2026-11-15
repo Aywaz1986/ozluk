@@ -1,5 +1,7 @@
 # SQL
 
+Başka projelerde yeniden kullanım için genel şablon: `docs/SQL-ORTAK-YAPI.md`.
+
 ## Betik kuralları
 - Dosya adı `NNN_ad.sql` (`Sql/`), exe'ye gömülür. Numara benzersiz ve artan.
 - `GO` satırı bloğu böler. Her betik **tek işlemde** uygulanır; hata olursa tamamı geri alınır.
