@@ -3,6 +3,8 @@
 Biçim: dilim bazlı, en yeni üstte. Sürüm numarası `0.1.<Actions çalışma no>`.
 
 ## [Yayınlanmadı]
+### Belge: SQL-ORTAK-YAPI tek el kitabı
+- `docs/SQL-ORTAK-YAPI.md` yeniden yazıldı: oturum başlangıcı, belge haritası (CLAUDE/README/CHANGELOG/PLAN ile birleştirme), GitHub/dilim akışı, teslim kuralları, SQL Server standartları, güvenlik, betik düzeni, test mimarisi, kod sağlığı, CI, yeni proje listesi, Özlük dersleri. `CLAUDE.md` ve `README.md` buna işaret eder. Kod değişikliği yok.
 ### Belge: SQL ortak yapı şablonu
 - CI: derle işi yeniden çalıştırıldığında aynı numaralı yedek Release (exe-N) zaten varsa önce silinir (yeniden çalıştırma "tag already exists" ile düşüyordu).
 - `docs/SQL-ORTAK-YAPI.md`: aynı sunucuda başka projeler için veritabanı, kimlik, çekirdek şema, güvenlik, betik ve test düzeni ile yeni proje kontrol listesi.

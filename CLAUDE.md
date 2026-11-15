@@ -1,7 +1,7 @@
 # Özlük – çalışma kuralları (Claude için)
 
 Proje: Özlük personel uygulamasının SQL Server'a doğrudan bağlanan tek dosyalık Windows sürümü (.NET 10 + WinForms + WebView2).
-Önce `README.md` (kurallar, durum), sonra `docs/PLAN.md` oku; başka dosyayı gerektikçe aç. Mimari: `docs/MIMARI.md`; köprü komutları: `docs/ARAYUZ.md`.
+**Önce `docs/SQL-ORTAK-YAPI.md` (tek başına yeterli el kitabı: akış, mimari, SQL, test, güvenlik)**; sonra `README.md` (kurallar, durum), sonra `docs/PLAN.md` oku; başka dosyayı gerektikçe aç. Mimari: `docs/MIMARI.md`; köprü komutları: `docs/ARAYUZ.md`.
 
 ## Token tasarrufu (kullanıcı ücretsiz planda)
 - Büyük dosyaları baştan sona OKUMA. Önce `grep -n`, `sed -n`, kesit.
