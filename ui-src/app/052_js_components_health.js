@@ -192,7 +192,7 @@
       this.sel = null;
       this.m = openModal({ title: "Veri sağlığı", width: Math.round(window.innerWidth * 0.9), cls: "hc-modal", content: '<div class="hcroot"></div>', onRequestClose: () => this.m.close() });
       this.root = this.m.body.querySelector(".hcroot");
-      this.m.foot.innerHTML = '<button class="btn" data-a="scan" type="button">Yeniden tara</button><button class="btn" data-a="xlsx" type="button">Excel\'e aktar</button><button class="btn btn-primary" data-a="fix" type="button">Kalıp hatalarını toplu düzelt…</button><div class="grow"></div><button class="btn" data-a="close" type="button">Kapat</button>';
+      this.m.foot.innerHTML = '<button class="btn" data-a="scan" type="button">Yeniden tara</button><button class="btn" data-a="xlsx" type="button">Excel\'e aktar</button><button class="btn btn-primary" data-a="fix" type="button">Kalıp hatalarını toplu düzelt…</button><button class="btn" data-a="liste" type="button" title="Şirket bölüm listesini Özlük kayıtlarıyla karşılaştır">Liste kontrolü…</button><div class="grow"></div><button class="btn" data-a="close" type="button">Kapat</button>';
       this.m.el.addEventListener("click", (e) => this.onClick(e));
       this.scan();
     }
@@ -369,6 +369,7 @@
       } else if (o) this.c.bus.emit("personel:open", { id: +o.dataset.hcopen });
       else if (a === "close") this.m.close();
       else if (a === "fix") this.openFix();
+      else if (a === "liste") this.c.access.can("edit") ? this.c.listCheck.open() : toast("Bu işlem için yetkiniz yok", "warn");
       else if (a === "scan") {
         this.scan(true);
         toast("Yeniden tarandı");

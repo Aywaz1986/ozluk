@@ -124,7 +124,8 @@
       this.bulkDocs = new BulkDocs(ctx);
       this.vesikalik = ctx.vesikalik = new VesikalikAta(ctx);
       this.respDlg = new InfoResponseDialog(ctx);
-      this.quick = new QuickPersonDialog(ctx);
+      this.quick = ctx.quick = new QuickPersonDialog(ctx);
+      ctx.listCheck = new ListCheckDialog(ctx);
       this.bulkOut = new BulkOutput(ctx);
       this.modal = new PersonelModal(ctx);
       this.newWiz = new PersonelWizard(ctx);
