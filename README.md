@@ -6,6 +6,8 @@ Teknoloji: .NET 10 + WinForms kabuğu + WebView2 (mevcut Özlük arayüzü) + Mi
 > Bu depo, `ozluk_html` (SQLite, tek dosya HTML) projesinden **ayrı bir projedir**. İkisi birbirinden bağımsız ilerler;
 > `ui-src/` arayüz kaynağı HTML projesinden alınmıştır ve bu depoda kendi yoluna gider.
 
+> Yeni oturum/proje: önce [`docs/SQL-ORTAK-YAPI.md`](docs/SQL-ORTAK-YAPI.md) (çalışma el kitabı) okunur.
+
 ## Çalışma kuralları (önce bunları okuyun)
 1. **Dallı akış.** `main`'e doğrudan yazılmaz. Her dilim `dilim-N-ad` dalında gelir, GitHub Actions derler, **exe indirilip denenir**, onaylanırsa birleştirme isteği (PR) birleştirilir.
 2. **Bir dilim bitmiş sayılması için:** kod derleniyor + C# testleri geçiyor + `docs/test-dilim-N.md` yazılmış + `CHANGELOG.md` ve `docs/PLAN.md` güncel + (varsa) yeni köprü komutları `docs/ARAYUZ.md`'ye işlenmiş + ekran/menü/yetki değiştiyse `docs/Kullanma-Kilavuzu.docx` güncel (üretim: `tools/kilavuz/`).
