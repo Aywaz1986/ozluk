@@ -7,7 +7,8 @@
     "4.0": { cell: "TEL;TYPE=cell", work: "TEL;TYPE=work", fax: "TEL;TYPE=work,fax", home: "TEL;TYPE=home" }
   };
   var VC_Q21 = ";CHARSET=UTF-8;ENCODING=QUOTED-PRINTABLE";
-  var vcT = (s) => String(s == null ? "" : s).trim();
+  // Denetim karakterleri (satır sonu dışında) ve sıfır genişlikli işaretler atılır; Google/telefonlar bunlarda dosyayı reddedebiliyor
+  var vcT = (s) => String(s == null ? "" : s).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F\u200B-\u200F\u2028\u2029\uFEFF]/g, "").trim();
   // UTF-8 → Quoted-Printable (ASCII dışı, boşluk, '=' ve ';' → =XX)
   var vcQp = (s) => {
     let o = "";
@@ -15,11 +16,22 @@
     return o;
   };
   var vcEsc = (s) => String(s).replace(/\\/g, "\\\\").replace(/\r?\n/g, "\\n").replace(/,/g, "\\,").replace(/;/g, "\\;");
-  // 3.0 / 4.0: 75 karakterlik satırlar, devam satırı boşlukla başlar
+  // 3.0 / 4.0: satır en çok 75 BAYT (UTF-8); devam satırı boşlukla başlar (Türkçe harfler 2 bayt, karakter ortasından bölünmez)
   var vcKatla = (satir) => {
-    if (satir.length <= 75) return [satir];
-    const o = [satir.slice(0, 75)];
-    for (let p = 75; p < satir.length; p += 74) o.push(" " + satir.slice(p, p + 74));
+    const enc = new TextEncoder(), o = [];
+    let cur = "", n = 0, lim = 75;
+    for (const ch of satir) {
+      const b = enc.encode(ch).length;
+      if (n + b > lim) {
+        o.push(cur);
+        cur = " ";
+        n = 1;
+        lim = 75;
+      }
+      cur += ch;
+      n += b;
+    }
+    o.push(cur);
     return o;
   };
   // Telefon: +90 biçimine getirir; tanınmayan değeri olduğu gibi bırakır (ok=false)
@@ -54,7 +66,8 @@
     if (o.orgBilesen && /\s>\s/.test(org)) return org.split(/\s*>\s*/).filter(Boolean);
     return org ? [org] : [];
   };
-  // Tek kişi → satır dizisi. o: {tel, orgBilesen, dahiliMod:'ayri'|'ekle', foto}
+  // Tek kişi → satır dizisi. o: {tel, orgBilesen, dahiliMod:'ayri'|'ekle', foto, google}
+  // google: Google Kişiler uyumlu — dahili virgülle birleştirilmez (ayrı iş telefonu satırı), N hiçbir zaman boş bırakılmaz
   var vcKart = (r, v, o) => {
     const L = [], metin = (s) => v === "2.1" ? vcQp(s) : vcEsc(s);
     const ekle = (onek, deger, metinMi) => {
@@ -62,7 +75,7 @@
       if (deger === "") return;
       L.push(onek + (metinMi && v === "2.1" ? VC_Q21 : "") + ":" + (metinMi ? metin(deger) : deger));
     };
-    const ad = vcT(r.name);
+    const ad = vcT(r.name) || vcT(r.disp), dm = o.google ? "ayri" : o.dahiliMod;
     L.push("BEGIN:VCARD", "VERSION:" + v);
     const w = ad.split(/\s+/).filter(Boolean), aile = w.length > 1 ? w.pop() : "", veri = w.join(" ");
     L.push(v === "2.1" ? "N" + VC_Q21 + ":" + vcQp(aile) + ";" + vcQp(veri) + ";;;" : "N:" + vcEsc(aile) + ";" + vcEsc(veri) + ";;;");
@@ -72,9 +85,9 @@
     const ext = vcT(r.ext);
     VC_TEL.forEach((k) => {
       let x = vcTelDeger(r, k, o);
-      if (k === "work" && ext && o.dahiliMod === "ekle" && x) x = x + "," + ext;
+      if (k === "work" && ext && dm === "ekle" && x) x = x + "," + ext;
       ekle(VC_TEL_ONEK[v][k], x, false);
-      if (k === "work" && ext && o.dahiliMod !== "ekle" && x) ekle(VC_TEL_ONEK[v].work, ext, false);
+      if (k === "work" && ext && dm !== "ekle" && x) ekle(VC_TEL_ONEK[v].work, ext, false);
     });
     if (ext && !vcTelDeger(r, "work", o)) ekle(VC_TEL_ONEK[v].work, ext, false);
     ekle(v === "2.1" ? "EMAIL;PREF;INTERNET" : v === "3.0" ? "EMAIL;TYPE=INTERNET,PREF" : "EMAIL", r.mail, false);

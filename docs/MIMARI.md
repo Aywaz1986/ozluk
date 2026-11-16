@@ -51,7 +51,9 @@ Dilim 23: `srvbar_konum` ayarı = {x,y,w,h} (yönetici iğnesi; kişisel: localS
 ## Liste kontrolü (Dilim 27)
 `services/listCheck.js` (sicil/ad normalleştirme, sütun tahmini, `lkKarsilastir`: yok/benzer/ayrıldı/listede yok/ad-birim farkı) ve `components/listCheck.js` (pencere, hızlı kayıt köprüsü, Excel). Kaynak fikir Liste_karsilastirma deposu; sicile göre eşleşir, A listesi Özlük kayıtlarının bellek kopyasıdır.
 
-## Telefon rehberi (Dilim 26)
+## Telefon rehberi (Dilim 26, 28)
+Dilim 28: `vcKatla` 75 BAYT (UTF-8) katlar; `google` seçeneği dahiliyi virgülle birleştirmez ve N'yi boş bırakmaz; `vcT` denetim/sıfır genişlikli karakterleri atar; `eff()` isim ön ekini (`oturum.onek`) ad ve görünen ada ekler. Exe simgesi: `src/Ozluk.App/Assets/ozluk.ico` (`ApplicationIcon`), ana pencere simgesi `MainForm` içinde exe'den alınır.
+
 `services/vcard.js` (saf işlevler: vCard 2.1/3.0/4.0, Outlook/Google CSV, kendini sınama, telefon düzeltme) ve `components/vcardDialog.js` (kapsamdan gelen kayıtlar + elle alanlar, denetim, indirme). Giriş: ExportDialog'da "vcard" biçimi. Kaynak VCARD_REHBER v2.3.0 (Aywaz1986/VCARD_REHBER); iki kopya ayrı evrilir.
 
 ## Otomatik test katmanları (Dilim 25)

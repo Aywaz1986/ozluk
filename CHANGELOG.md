@@ -3,6 +3,11 @@
 Biçim: dilim bazlı, en yeni üstte. Sürüm numarası `0.1.<Actions çalışma no>`.
 
 ## [Yayınlanmadı]
+### Dilim 28 — Telefon rehberi: Google uyumu, isim ön eki, exe simgesi
+- .vcf (özellikle 3.0) Google Kişiler'de okunamıyordu (CSV sorunsuzdu). Olası nedenler giderildi: satır katlama karakter yerine **bayt** (75 bayt, Türkçe harfler bölünmez); "Google Kişiler uyumlu" seçeneği (varsayılan açık): dahili virgülle birleştirilmez, ayrı iş telefonu satırı olur (CSV'deki yapı gibi); ad boşsa N görünen adla doldurulur; denetim ve sıfır genişlikli karakterler değerlerden atılır. **Google'ın kendisiyle sınanmadı** (CI'da yalnız biçim denetimi).
+- "Ada başa ekle" kutusu: ön ek (örn. Asel KYD) tüm çıktılarda (vCard, Outlook ve Google CSV) ad ve görünen adın önüne eklenir; yalnız o oturumda tutulur.
+- Exe simgesi değişti (`src/Ozluk.App/Assets/ozluk.ico`, 16–256 px); ana pencere de aynı simgeyi kullanır.
+- Test: ui-src/tests/t_vcard.py genişletildi (bayt uzunluğu, CRLF, ön ek, Google modu). docs/test-dilim-28.md.
 ### Belge: SQL-ORTAK-YAPI tek el kitabı
 - `docs/SQL-ORTAK-YAPI.md` yeniden yazıldı: oturum başlangıcı, belge haritası (CLAUDE/README/CHANGELOG/PLAN ile birleştirme), GitHub/dilim akışı, teslim kuralları, SQL Server standartları, güvenlik, betik düzeni, test mimarisi, kod sağlığı, CI, yeni proje listesi, Özlük dersleri. `CLAUDE.md` ve `README.md` buna işaret eder. Kod değişikliği yok.
 ### Belge: SQL ortak yapı şablonu
