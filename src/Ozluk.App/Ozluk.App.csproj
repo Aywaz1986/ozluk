@@ -15,6 +15,8 @@
     <Version>0.1.0</Version>
     <DebugType>none</DebugType>
     <ApplicationManifest>app.manifest</ApplicationManifest>
+    <!-- Exe simgesi (Dosya Gezgini, görev çubuğu): Assets/ozluk.ico -->
+    <ApplicationIcon>Assets\ozluk.ico</ApplicationIcon>
 
     <!-- Kurulum gerektirmeyen tek .exe: .NET çalışma zamanı içine gömülür -->
     <RuntimeIdentifier>win-x64</RuntimeIdentifier>

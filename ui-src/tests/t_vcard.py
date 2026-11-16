@@ -20,7 +20,7 @@ assert pg.input_value("#vcDahili")=="ekle"
 pg.fill("[data-k=note]","Özel not; virgül, ve satır"); pg.dispatch_event("[data-k=note]","change"); bekle(200)
 def indir(btn):
     with pg.expect_download() as d: pg.click(btn)
-    p=d.value.path(); return open(p,encoding='utf-8-sig').read(), d.value.suggested_filename
+    p=d.value.path(); return open(p,encoding='utf-8-sig',newline='').read(), d.value.suggested_filename
 for sur in ["3.0","2.1","4.0"]:
     pg.select_option("#vcSurum",sur)
     t,ad=indir("[data-a=vcf]"); bekle(200)
@@ -39,5 +39,23 @@ if not t.startswith("First Name"): sorun.append("outlook başlık")
 if "Test Grubu" not in t: sorun.append("outlook grup")
 t,ad=indir("[data-a=google]"); print("google",ad,t.splitlines()[0][:50])
 if not t.startswith("First Name"): sorun.append("google başlık")
+# Dilim 28: Google uyumlu mod (dahili virgülle birleşmez), bayt katlama, isim ön eki
+assert pg.is_checked("#vcGoogle"), "Google uyumlu varsayılan açık olmalı"
+pg.select_option("#vcSurum","3.0")
+pg.fill("#vcOnek","Asel KYD"); pg.dispatch_event("#vcOnek","input"); bekle(100)
+t,ad=indir("[data-a=vcf]"); bekle(200)
+if "FN:Asel KYD " not in t: sorun.append("ön ek FN'de yok")
+if "N:" not in t or ";Asel KYD " not in t: sorun.append("ön ek N'de yok")
+for l in t.split("\r\n"):
+    if len(l.encode("utf-8"))>75: sorun.append("satır 75 bayttan uzun: "+l[:30])
+if "\r\n" not in t or "\n" in t.replace("\r\n",""): sorun.append("satır sonu CRLF değil")
+import re
+if re.search(r"TEL;TYPE=WORK:\+90\d+,\d", t): sorun.append("Google modunda dahili virgülle birleşmiş")
+pg.uncheck("#vcGoogle"); pg.dispatch_event("#vcGoogle","change"); bekle(100)
+t2,_=indir("[data-a=vcf]"); bekle(100)
+print("google kapalı virgüllü dahili var mı:", bool(re.search(r"TEL;TYPE=WORK:\+90\d+,\d", t2)))
+t3,_=indir("[data-a=google]")
+if "Asel KYD" not in t3: sorun.append("ön ek Google CSV'de yok")
+pg.fill("#vcOnek",""); pg.dispatch_event("#vcOnek","input")
 print("sorunlar:",sorun,"errs:",errs)
 assert not sorun and not errs, (sorun,errs)

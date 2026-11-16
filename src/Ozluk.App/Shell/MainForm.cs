@@ -20,6 +20,8 @@ public class MainForm : Form
         Width = 1280;
         Height = 820;
         StartPosition = FormStartPosition.CenterScreen;
+        // Pencere/görev çubuğu simgesi exe'nin kendi simgesidir (ApplicationIcon); alınamazsa varsayılan kalır
+        try { if (Environment.ProcessPath is { } yol) Icon = Icon.ExtractAssociatedIcon(yol); } catch (Exception) { /* simge yoksa varsayılan */ }
         Controls.Add(_wv);
         Controls.Add(_lbl);
         _lbl.BringToFront();

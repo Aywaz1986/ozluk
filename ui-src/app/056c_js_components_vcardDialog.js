@@ -7,7 +7,7 @@
     constructor(ctx) {
       this.c = ctx;
       // Varsayılan sabitler: tüm kişilere uygulanır, üst satırdan değiştirilebilir
-      this.oturum = { sabit: { work: "+90 312 592 10 00", city: "Ankara" }, kisi: {} };
+      this.oturum = { sabit: { work: "+90 312 592 10 00", city: "Ankara" }, kisi: {}, onek: "" };
       this.fotoOnbellek = /* @__PURE__ */ new Map();
     }
     base(rec) {
@@ -22,11 +22,17 @@
       const o = { ...r }, ki = this.oturum.kisi[r.id] || {};
       for (const [k] of VC_ELLE) o[k] = vcT(ki[k]) || vcT(this.oturum.sabit[k]);
       if (!opt.bday) o.bday = "";
+      // İsim ön eki ("Başa ekle"): tüm çıktılarda ad ve görünen ad önüne eklenir (örn. "Asel KYD Murat ÜNAL")
+      const on = vcT(opt.onek);
+      if (on) {
+        o.name = on + " " + o.name;
+        o.disp = on + " " + o.disp;
+      }
       return o;
     }
     opts(m) {
       const q = (id) => m.el.querySelector(id);
-      return { tel: q("#vcTel").checked, orgBilesen: q("#vcOrgB").checked, dahiliMod: q("#vcDahili").value, foto: q("#vcFoto").checked, bday: q("#vcBday").checked && !q("#vcBday").disabled, surum: q("#vcSurum").value, tarih: q("#vcTarih").value };
+      return { tel: q("#vcTel").checked, orgBilesen: q("#vcOrgB").checked, dahiliMod: q("#vcDahili").value, foto: q("#vcFoto").checked, bday: q("#vcBday").checked && !q("#vcBday").disabled, surum: q("#vcSurum").value, google: q("#vcGoogle").checked, onek: q("#vcOnek").value, tarih: q("#vcTarih").value };
     }
     // Kısa denetim: boş ad, telefonsuz kişi, geçersiz telefon/e-posta, aynı telefonu paylaşanlar
     denetim(rows, o) {
@@ -56,8 +62,10 @@
         <fieldset><legend class="fl">Biçim</legend>
           <label class="opt">vCard sürümü <select id="vcSurum" class="sel"><option value="3.0">3.0 (önerilen)</option><option value="2.1">2.1 (eski telefonlar)</option><option value="4.0">4.0</option></select></label>
           <label class="opt">Dahili <select id="vcDahili" class="sel"><option value="ekle">ana numara,dahili (birleşik)</option><option value="ayri">ayrı iş numarası</option></select></label>
+          <label class="opt" title="Rehberdeki her adın önüne yazılır; boş bırakılırsa eklenmez">Ada başa ekle <input id="vcOnek" class="inp" style="width:150px" placeholder="örn. Asel KYD" value="${esc(this.oturum.onek)}"></label>
           <label class="opt">CSV tarih <select id="vcTarih" class="sel"><option value="gg.aa.yyyy">gg.aa.yyyy</option><option value="yyyy-aa-gg">yyyy-aa-gg</option><option value="aa/gg/yyyy">aa/gg/yyyy</option></select></label></fieldset>
         <fieldset><legend class="fl">Seçenekler</legend>
+          <label class="opt" title="Dahili ana numaraya virgülle eklenmez, ayrı iş telefonu olarak yazılır (Google .vcf içe aktarma için)"><input type="checkbox" id="vcGoogle" checked> Google Kişiler uyumlu (dahili ayrı satır)</label>
           <label class="opt"><input type="checkbox" id="vcTel" checked> Telefonları +90 biçimine düzelt</label>
           <label class="opt"><input type="checkbox" id="vcOrgB" checked> Birim yolunu kurum;müdürlük;birim olarak yaz</label>
           <label class="opt"><input type="checkbox" id="vcFoto"> Fotoğrafları ekle (200×200)</label>
@@ -74,7 +82,8 @@
       this.den = den;
       m.el.addEventListener("input", (e) => {
         const t = e.target;
-        if (t.dataset.sabit) this.oturum.sabit[t.dataset.sabit] = t.value;
+        if (t.id === "vcOnek") this.oturum.onek = t.value;
+        else if (t.dataset.sabit) this.oturum.sabit[t.dataset.sabit] = t.value;
         else if (t.dataset.k) (this.oturum.kisi[t.dataset.id] = this.oturum.kisi[t.dataset.id] || {})[t.dataset.k] = t.value;
       });
       m.el.addEventListener("change", (e) => {
