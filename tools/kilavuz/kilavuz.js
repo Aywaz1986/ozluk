@@ -62,7 +62,7 @@ C.push(h1("3. Genel analiz"));
 C.push(p("Uygulama açılınca ilk bu ekran gelir. Üstte toplam ve aktif çalışan sayıları, bekleyen bilgi talepleri; altında “Dikkat edilecekler” kartları (eksik TC, doğum tarihi, fotoğraf vb.) bulunur. Kartlara tıklayınca ilgili kişiler listelenir; kart rozeti ile açılan liste aynı sayıdadır. Profil fotoğrafı olmayıp belgelerinde görsel “Vesikalık” bulunan kişi varsa ayrıca bir kart çıkar; karta tıklayınca vesikalıkları önizleyip toplu olarak profil fotoğrafı yapabilirsiniz (Veri sağlığı’nda da aynı kontrol vardır)."));
 C.push(b("**Organizasyon dağılımı:** Birimlere göre sayılar. Bir birime tıklayarak içine inilir."));
 C.push(b("**Bu ay:** Doğum günleri ve işe giriş yıldönümleri."));
-C.push(b("**Kartları yeniden sıralama:** Büyük kartların (Dikkat edilecekler, Organizasyon dağılımı, Bu ay, MSB takip listesi vb.) sağ üst köşesindeki ⠿ tutamacından tutup başka bir kartın üzerine bırakın; klavyeyle tutamaçta Alt+↑/↓ kullanılır. Sıra bu bilgisayarda hatırlanır; “Kart sırasını sıfırla” varsayılana döner."));
+C.push(b("**Sayaç kartlarını yeniden sıralama:** Üstteki sayaç kartlarını (Toplam çalışan, Aktif, Ek bilgi talebi vb.) tutup başka bir kartın üzerine bırakarak sıralayın; klavyeyle kartta Alt+←/→ kullanılır. Sıra bu bilgisayarda hatırlanır; “Sırayı sıfırla” varsayılana döner. Alttaki bölümler (Dikkat edilecekler, Organizasyon dağılımı, Bu ay, MSB listesi) sabittir."));
 C.push(b("**MSB takip listesi:** MSB numarası olmayan, tarihi yok ya da süresi dolmuş/yakın kişiler."));
 C.push(...img("01_genel","Genel analiz ekranı."));
 

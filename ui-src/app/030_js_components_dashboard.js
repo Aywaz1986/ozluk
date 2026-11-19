@@ -57,36 +57,34 @@
         if (!b) return;
         this.c.store.set({ view: "liste", filters: { durum: "hepsi", ...JSON.parse(b.dataset.go) }, query: "", page: 1 });
       });
-      // Kart sürükle-bırak (tutamaç: ⠿) ve klavye (Alt+↑/↓)
+      // Sayaç kartlarını sürükle-bırak (kartı tutup bırakın) ve klavye (Alt+←/→)
       el.addEventListener("dragstart", (e) => {
-        const g = e.target.closest?.("[data-dgrip]");
-        if (!g) return;
-        this.dragId = g.dataset.dgrip;
+        const k = e.target.closest?.(".kpi[data-kid]");
+        if (!k) return;
+        this.dragId = k.dataset.kid;
         e.dataTransfer.effectAllowed = "move";
         e.dataTransfer.setData("text/plain", this.dragId);
-        const b = g.closest(".dblk");
-        b.classList.add("dsur");
-        try { e.dataTransfer.setDragImage(b, 12, 12); } catch { /* sürükleme görüntüsü desteklenmiyorsa varsayılan */ }
+        k.classList.add("dsur");
       });
       const hedefBul = (e) => {
-        const b = e.target.closest?.(".dblk");
-        if (!b || !this.dragId || b.dataset.blk === this.dragId) return null;
-        const r = b.getBoundingClientRect(), yan = b.classList.contains("dhalf") && r.width < el.clientWidth * 0.9;
-        return { b, sonra: (yan ? (e.clientX - r.left) / r.width : (e.clientY - r.top) / r.height) > 0.5 };
+        const k = e.target.closest?.(".kpi[data-kid]");
+        if (!k || !this.dragId || k.dataset.kid === this.dragId) return null;
+        const r = k.getBoundingClientRect();
+        return { k, sonra: (e.clientX - r.left) / r.width > 0.5 };
       };
       el.addEventListener("dragover", (e) => {
         if (!this.dragId) return;
         e.preventDefault();
         el.querySelectorAll(".dover-b,.dover-a").forEach((x) => x.classList.remove("dover-b", "dover-a"));
         const h = hedefBul(e);
-        if (h) h.b.classList.add(h.sonra ? "dover-a" : "dover-b");
+        if (h) h.k.classList.add(h.sonra ? "dover-a" : "dover-b");
       });
       el.addEventListener("drop", (e) => {
         if (!this.dragId) return;
         e.preventDefault();
         const h = hedefBul(e), id = this.dragId;
         this.dragId = null;
-        if (h) this.tasi(id, h.b.dataset.blk, h.sonra);
+        if (h) this.tasi(id, h.k.dataset.kid, h.sonra);
         else this.render();
       });
       el.addEventListener("dragend", () => {
@@ -94,13 +92,13 @@
         el.querySelectorAll(".dsur,.dover-b,.dover-a").forEach((x) => x.classList.remove("dsur", "dover-b", "dover-a"));
       });
       el.addEventListener("keydown", (e) => {
-        const g = e.target.closest?.("[data-dgrip]");
-        if (!g || !["ArrowUp", "ArrowDown"].includes(e.key) || !(e.altKey || e.key.startsWith("Arrow"))) return;
+        const k = e.target.closest?.(".kpi[data-kid]");
+        if (!k || !e.altKey || !["ArrowLeft", "ArrowRight"].includes(e.key)) return;
         e.preventDefault();
-        const id = g.dataset.dgrip, o = [...el.querySelectorAll(".dblk")].map((x) => x.dataset.blk), i = o.indexOf(id), j = e.key === "ArrowUp" ? i - 1 : i + 1;
+        const id = k.dataset.kid, o = [...el.querySelectorAll(".kpi[data-kid]")].map((x) => x.dataset.kid), i = o.indexOf(id), j = e.key === "ArrowLeft" ? i - 1 : i + 1;
         if (j < 0 || j >= o.length) return;
-        this.tasi(id, o[j], e.key === "ArrowDown");
-        [...el.querySelectorAll("[data-dgrip]")].find((x) => x.dataset.dgrip === id)?.focus();
+        this.tasi(id, o[j], e.key === "ArrowRight");
+        [...el.querySelectorAll(".kpi[data-kid]")].find((x) => x.dataset.kid === id)?.focus();
       });
       this.render();
     }
@@ -191,10 +189,10 @@
       return `<section class="monthbox"><h3 class="ft-baslik sec">Bu ay <span class="mnav"><button class="btn btn-sm" type="button" data-mon="-1" aria-label="Önceki ay">‹</button><span class="mlab">${AY[m - 1]} ${y}</span><button class="btn btn-sm" type="button" data-mon="1" aria-label="Sonraki ay">›</button>${cur ? "" : '<button class="btn btn-sm" type="button" data-mon="0">Bugün</button>'}</span></h3>
       <div class="mcols">${col("🎂 Doğum günleri", ev.dogum, (r) => li(r, r.yas + " yaş"))}${col("🏅 İşe giriş yıldönümleri", ev.yildonumu, (r) => li(r, r.yil + ". yıl"))}</div></section>`;
     }
-    // Büyük kartların sırası (Dilim 29): kullanıcıya özel, bu bilgisayarda tutulur; bilinmeyen/yeni kartlar sona eklenir
+    // Üstteki sayaç kartlarının sırası (Dilim 29b): kullanıcıya özel, bu bilgisayarda tutulur; yeni/bilinmeyen kartlar varsayılan yerinde kalır
     siraOku() {
       try {
-        const o = JSON.parse(localStorage.getItem("ozluk_analiz_sira") || "[]");
+        const o = JSON.parse(localStorage.getItem("ozluk_kpi_sira") || "[]");
         return Array.isArray(o) ? o.filter((x) => typeof x === "string") : [];
       } catch {
         return [];
@@ -202,22 +200,18 @@
     }
     siraYaz(o) {
       try {
-        if (o && o.length) localStorage.setItem("ozluk_analiz_sira", JSON.stringify(o));
-        else localStorage.removeItem("ozluk_analiz_sira");
+        if (o && o.length) localStorage.setItem("ozluk_kpi_sira", JSON.stringify(o));
+        else localStorage.removeItem("ozluk_kpi_sira");
       } catch { /* depolama yoksa sıra yalnız bu görünümde geçerli */ }
     }
-    sirala(blk) {
-      const o = this.siraOku(), ids = blk.filter((b) => b[1]).map((b) => b[0]);
+    kpiSirala(items) {
+      const o = this.siraOku(), ids = items.map((b) => b[0]);
       const sira = [...o.filter((x) => ids.includes(x)), ...ids.filter((x) => !o.includes(x))];
-      const kart = (id) => {
-        const b = blk.find((x) => x[0] === id);
-        return `<div class="dblk ${b[2] ? "dfull" : "dhalf"}" data-blk="${esc(id)}"><button class="dgrip" type="button" draggable="true" data-dgrip="${esc(id)}" aria-label="Kartı taşı (sürükleyin veya Alt+Yukarı/Aşağı)" title="Sürükleyip bırakın (veya Alt+↑/↓)">⠿</button>${b[1]}</div>`;
-      };
-      return `<div class="dgrid">${sira.map(kart).join("")}</div>${o.length ? '<div class="dsifw"><button class="btn btn-sm" data-dsif type="button">Kart sırasını sıfırla</button></div>' : ""}`;
+      return `<div class="kgrp">${sira.map((id) => items.find((b) => b[0] === id)[1]).join("")}</div>${o.length ? '<button class="btn btn-sm dsif" data-dsif type="button" title="Kartları varsayılan sıraya döndür">Sırayı sıfırla</button>' : ""}`;
     }
     // Kartı hedefin önüne/arkasına taşı ve kaydet
     tasi(id, hedef, sonra) {
-      const o = [...this.root.querySelectorAll(".dblk")].map((x) => x.dataset.blk).filter((x) => x !== id);
+      const o = [...this.root.querySelectorAll(".kpi[data-kid]")].map((x) => x.dataset.kid).filter((x) => x !== id);
       const i = hedef == null ? o.length : o.indexOf(hedef) + (sonra ? 1 : 0);
       o.splice(Math.max(0, i), 0, id);
       this.siraYaz(o);
@@ -232,14 +226,29 @@
         return;
       }
       const a_y = a.yaklasan;
-      const cell = (n, l, go, cls = "") => `<button class="kpi ${cls}" ${go ? `data-go="${esc(JSON.stringify(go))}"` : "disabled"} type="button"><span class="kn">${n}</span><span class="kl">${l}</span></button>`;
+      const cell = (n, l, go, cls = "", id = "") => `<button class="kpi ${cls}" data-kid="${esc(id)}" draggable="true" ${go ? `data-go="${esc(JSON.stringify(go))}"` : "disabled"} type="button"><span class="kn">${n}</span><span class="kl">${l}</span></button>`;
       const bars = (list, key, ek) => {
         const max = Math.max(...list.map((x) => x.n), 1);
         return list.slice(0, RULES.analizSatir).map((x) => `<button class="bar" data-go="${esc(JSON.stringify(ek ? { ek, ekv: x.k, durum: "aktif" } : { [key]: x.k, durum: "aktif" }))}" type="button"><span class="bl">${esc(x.k)}</span><span class="bt"><i style="width:${Math.max(3, x.n / max * 100)}%"></i></span><span class="bn">${x.n}</span></button>`).join("") + (list.length > RULES.analizSatir ? `<div class="muted sm mt-1">+${list.length - RULES.analizSatir} diğer</div>` : "");
       };
-      const blk = [["takip", this.takipSection(a), 1], ["dikkat", this.attention(a), 1], ["org", org.size > 0 ? this.orgSection() : `<section><h3 class="ft-baslik sec">Bölüm dağılımı (aktif)</h3>${bars(a.byBolum, "bolum")}</section>`, 0], ["ay", this.monthBox(), 0]];
-      for (const g of a.byEk || []) blk.push(["ek:" + g.k, `<section><h3 class="ft-baslik sec">${esc(g.l)} dağılımı (aktif)</h3>${bars(g.rows, "ekv", g.k)}</section>`, 0]);
-      blk.push(["msb", FIELD_MAP.msb_st && FIELD_MAP.msb_no ? `<section class="mt-5"><h3 class="ft-baslik sec">MSB takip listesi <span class="muted sm">(numarası yok, tarihi yok, süresi dolmuş veya ${RULES.msbGun} gün içinde dolacak — aktif personel)</span></h3>
+      this.root.innerHTML = `<div class="pane fs-analiz scroll">
+      <div class="kpis">${this.kpiSirala([
+        ["toplam", cell(a.toplam, "Toplam çalışan", { durum: "aktif" }, "", "toplam")],
+        ["aktif", cell(a.aktif, "Aktif", { durum: "aktif" }, "", "aktif")],
+        ...(this.c.sgroups?.list() || []).filter((g) => g.kart && (g.units.length || g.persons.length)).map((g) => ["grp:" + g.id, cell(this.c.sgroups.count(g.id), esc(g.ad), { durum: "grp:" + g.id }, "", "grp:" + g.id)]),
+        ...(a.haric.ayrilan ? [] : [["ayrilan", cell(a.ayrilan, "Ayrılan", { durum: "ayrilan" }, "", "ayrilan")]]),
+        ["talep", (() => { const q = this.c.requests.counts(); return `<button class="kpi" type="button" data-kid="talep" draggable="true" data-view="talep"><span class="kn">${q.bekleyen}</span><span class="kl">Ek bilgi talebi</span><span class="ks">${q.gec} süresi geçti · ${q.yanit} yanıt işlenmeyi bekliyor</span></button>`; })()],
+      ])}
+      </div>
+      ${a.haric.ayrilan ? '<p class="muted sm excl-note">Ayrılan personel analize dahil edilmiyor; personel listesinde görünmeye devam ediyor (Ayarlar › Organizasyon ve sayaç).</p>' : ""}
+      ${this.takipSection(a)}
+      ${this.attention(a)}
+      <div class="cols2">
+        ${org.size > 0 ? this.orgSection() : `<section><h3 class="ft-baslik sec">Bölüm dağılımı (aktif)</h3>${bars(a.byBolum, "bolum")}</section>`}
+        ${this.monthBox()}
+      </div>
+      ${(a.byEk || []).length ? `<div class="cols2 mt-5">${a.byEk.map((g) => `<section><h3 class="ft-baslik sec">${esc(g.l)} dağılımı (aktif)</h3>${bars(g.rows, "ekv", g.k)}</section>`).join("")}</div>` : ""}
+      ${FIELD_MAP.msb_st && FIELD_MAP.msb_no ? `<section class="mt-5"><h3 class="ft-baslik sec">MSB takip listesi <span class="muted sm">(numarası yok, tarihi yok, süresi dolmuş veya ${RULES.msbGun} gün içinde dolacak — aktif personel)</span></h3>
         ${a_y.length ? `<table class="grid-t mini"><thead><tr><th>Sicil</th><th>Adı soyadı</th><th>Bölüm</th><th>MSB ST</th><th>Durum</th></tr></thead><tbody>${a_y.map((r) => {
         const tags = [];
         if (!String(r.msb_no ?? "").trim()) tags.push('<span class="tag t-amb">MSB no yok</span>');
@@ -251,14 +260,7 @@
         }
         return `<tr data-open="${r.id}" tabindex="0"><td>${esc(r.sicil_no)}</td><td>${esc(r.adi_soyadi)}</td><td>${esc(r.bolum)}</td><td>${fmtDate(r.msb_st)}</td><td>${tags.join(" ")}</td></tr>`;
       }).join("")}</tbody></table>${a.yaklasan.length >= 200 ? '<p class="muted sm">İlk 200 kayıt gösteriliyor; tamamı için yukarıdaki kartlara tıklayın.</p>' : ""}` : '<p class="muted">Takip gerektiren MSB kaydı yok.</p>'}
-      </section>` : "", 1]);
-      this.root.innerHTML = `<div class="pane fs-analiz scroll">
-      <div class="kpis">
-        <div class="kgrp">${cell(a.toplam, "Toplam çalışan", { durum: "aktif" })}${cell(a.aktif, "Aktif", { durum: "aktif" })}${(this.c.sgroups?.list() || []).filter((g) => g.kart && (g.units.length || g.persons.length)).map((g) => cell(this.c.sgroups.count(g.id), esc(g.ad), { durum: "grp:" + g.id })).join("")}${a.haric.ayrilan ? "" : cell(a.ayrilan, "Ayrılan", { durum: "ayrilan" })}</div>
-        <div class="kgrp">${(() => { const q = this.c.requests.counts(); return `<button class="kpi" type="button" data-view="talep"><span class="kn">${q.bekleyen}</span><span class="kl">Ek bilgi talebi</span><span class="ks">${q.gec} süresi geçti · ${q.yanit} yanıt işlenmeyi bekliyor</span></button>`; })()}</div>
-      </div>
-      ${a.haric.ayrilan ? '<p class="muted sm excl-note">Ayrılan personel analize dahil edilmiyor; personel listesinde görünmeye devam ediyor (Ayarlar › Organizasyon ve sayaç).</p>' : ""}
-      ${this.sirala(blk)}</div>`;
+      </section>` : ""}</div>`;
     }
   };
 
