@@ -10,9 +10,9 @@
 8. Hassas alan (ör. TC) maskeliyken ▾ menüsünde değer listesi **yok**, yalnız sıralama olmalı.
 9. Esc veya dışarı tıklama menüyü kapatır. Gerçek sunucuda (sunucu modu) 2500+ kayıtta menü hızlı açılmalı.
 
-**B. Genel analiz kart sıralama**
-10. Genel analiz: kartların sağ üstündeki ⠿ tutamacından tut, başka kartın üzerine bırak: kart yer değiştirir (üst/alt yarısına göre önüne/arkasına).
-11. Başka ekrana geçip dön ve uygulamayı kapatıp aç: sıra korunur.
-12. Tutamaca odaklanıp Alt+↑/↓: kart bir adım taşınır.
-13. "Kart sırasını sıfırla": varsayılan sıraya döner. Kart içindeki bağlantılar/çubuklar (listeye gidiş) çalışmaya devam eder.
-14. Başka Windows kullanıcısı/bilgisayarda sıra kendi tercihidir (paylaşılmaz).
+**B. Genel analiz sayaç kartları (Dilim 29b)**
+10. Organizasyon dağılımı, Bu ay (doğum günleri / işe girişler), Dikkat edilecekler ve MSB listesi eski düzeninde; ⠿ tutamacı yok.
+11. Üstteki sayaç kartlarından birini (Toplam çalışan, Aktif, Ek bilgi talebi…) tutup başka kartın üzerine bırak: yer değiştirir (kartın sol yarısına bırakırsan önüne, sağ yarısına bırakırsan arkasına). Kartlara tıklamak yine ilgili listeyi açar.
+12. Başka ekrana geçip dön ve uygulamayı kapatıp aç: sıra korunur.
+13. Karta odaklanıp Alt+←/→: kart bir adım taşınır.
+14. "Sırayı sıfırla": varsayılan sıraya döner. Sıra kullanıcıya/bilgisayara özeldir.

@@ -3,6 +3,9 @@
 Biçim: dilim bazlı, en yeni üstte. Sürüm numarası `0.1.<Actions çalışma no>`.
 
 ## [Yayınlanmadı]
+### Dilim 29b — Kart sürükle-bırak düzeltmesi
+- Sürükle-bırak yanlış kartlara uygulanmıştı: Dikkat edilecekler, Organizasyon dağılımı, Bu ay (doğum günleri/işe girişler), ek alan dağılımları ve MSB listesi **eski düzenine döndü** (tutamaç ve ızgara kaldırıldı).
+- Sürükle-bırak yalnız üstteki sayaç kartlarında: Toplam çalışan, Aktif, durum grubu kartları, Ayrılan, Ek bilgi talebi. Kartı tutup başka kartın üzerine bırak (veya Alt+←/→); sıra bu bilgisayarda saklanır (`ozluk_kpi_sira`), "Sırayı sıfırla" düğmesi vardır. Önceki sürümde kaydedilmiş kart sırası (`ozluk_analiz_sira`) artık kullanılmaz.
 ### Dilim 29 — Excel tarzı sütun menüsü, kart sürükle-bırak
 - Personel listesinde her sütun başlığına ▾ menüsü: yazı A→Z/Z→A, sayı küçükten büyüğe/büyükten küçüğe, tarih eskiden yeniye/yeniden eskiye sıralama; değer listesiyle (arama kutusu, "(Boş)", adetler) filtre. Durum sütunu Aktif/Ayrılan süzer. Filtreli başlık sarı, listenin üstünde çip; kayıtlı filtre, dışa aktarma ve toplu işlemler aynı süzgeci kullanır. Başlığa tıklayınca sıralama eskisi gibi çalışır.
 - Genel analiz: büyük kartlar (Süre takibi, Dikkat edilecekler, Organizasyon dağılımı, Bu ay, ek alan dağılımları, MSB listesi) ⠿ tutamacıyla sürüklenip bırakılır veya Alt+↑/↓ ile taşınır; sıra bu bilgisayarda saklanır, "Kart sırasını sıfırla" düğmesi vardır.
