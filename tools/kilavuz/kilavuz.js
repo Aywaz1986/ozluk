@@ -62,6 +62,7 @@ C.push(h1("3. Genel analiz"));
 C.push(p("Uygulama açılınca ilk bu ekran gelir. Üstte toplam ve aktif çalışan sayıları, bekleyen bilgi talepleri; altında “Dikkat edilecekler” kartları (eksik TC, doğum tarihi, fotoğraf vb.) bulunur. Kartlara tıklayınca ilgili kişiler listelenir; kart rozeti ile açılan liste aynı sayıdadır. Profil fotoğrafı olmayıp belgelerinde görsel “Vesikalık” bulunan kişi varsa ayrıca bir kart çıkar; karta tıklayınca vesikalıkları önizleyip toplu olarak profil fotoğrafı yapabilirsiniz (Veri sağlığı’nda da aynı kontrol vardır)."));
 C.push(b("**Organizasyon dağılımı:** Birimlere göre sayılar. Bir birime tıklayarak içine inilir."));
 C.push(b("**Bu ay:** Doğum günleri ve işe giriş yıldönümleri."));
+C.push(b("**Kartları yeniden sıralama:** Büyük kartların (Dikkat edilecekler, Organizasyon dağılımı, Bu ay, MSB takip listesi vb.) sağ üst köşesindeki ⠿ tutamacından tutup başka bir kartın üzerine bırakın; klavyeyle tutamaçta Alt+↑/↓ kullanılır. Sıra bu bilgisayarda hatırlanır; “Kart sırasını sıfırla” varsayılana döner."));
 C.push(b("**MSB takip listesi:** MSB numarası olmayan, tarihi yok ya da süresi dolmuş/yakın kişiler."));
 C.push(...img("01_genel","Genel analiz ekranı."));
 
@@ -72,6 +73,7 @@ C.push(b("**Sıralama:** Sütun başlığına tıklayın; tekrar tıklayınca te
 C.push(b("**Filtreler:** Bölüm, Unvan, Durum, Masraf yeri. Seçimler sırayla daralır; “Kayıtlı filtreler” sık kullandığınız bileşimi saklar."));
 C.push(b("**Ayrılanlar:** Ayrılan personel varsayılan olarak sayaç ve analizin dışındadır; filtreden görülebilir."));
 C.push(b("**Sütunlar:** “Sütunlar” düğmesiyle hangi sütunların görüneceğini seçersiniz."));
+C.push(b("**Sütun başlığı menüsü (Excel tarzı):** Her başlıktaki ▾ düğmesi menü açar. Yazı sütunlarında A → Z / Z → A, sayı sütunlarında küçükten büyüğe / büyükten küçüğe, tarih sütunlarında eskiden yeniye / yeniden eskiye sıralayabilirsiniz. Altındaki değer listesinden istediklerinizi işaretleyip “Uygula” dersiniz (üstteki kutuyla değerlerde arama yapılır; “(Boş)” boş kayıtları seçer). Filtreli sütunun düğmesi sarı olur ve listenin üstünde bir çip görünür; çipe tıklayınca filtre kalkar. Diğer filtreler ve arama değer listesine yansır. Hassas alanlar maskeliyken değer listesi gösterilmez, yalnız sıralama yapılır."));
 C.push(b("**Sayfa boyutu:** Alt kısımdan seçilir (ör. 50); sayfalar arasında geçiş aynı yerdedir."));
 C.push(b("**Seçim ve toplu işlem:** Soldaki kutularla birden çok kişi seçilir; yetkiniz varsa toplu bilgi talebi gönderilebilir."));
 C.push(b("**Kişiyi açmak:** Satıra tıklayın; özlük kartı açılır."));

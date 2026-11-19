@@ -33,6 +33,7 @@
       if (f.org != null) p.push("Bölüm: " + (f.org === "none" ? "şemaya bağlı olmayanlar" : org.get(f.org) ? org.pathText(f.org) : "(silinmiş birim)"));
       if (f.bolum) p.push("Bölüm: " + f.bolum);
       if (f.unvan) p.push("Unvan: " + f.unvan);
+      for (const [k, h] of Object.entries(f.hf || {})) p.push(`${FIELD_MAP[k]?.l || k}: ${(h.list || []).length + (h.bos ? 1 : 0)} değer`);
       if (f.masrafYeri) p.push("Masraf yeri: " + f.masrafYeri);
       if (f.klerans) p.push("Klerans sahibi");
       if (f.kayit) p.push(f.kayit === "bekliyor" ? "Bilgi bekleniyor" : "Kayıt tamamlanmış");

@@ -312,6 +312,17 @@
           p.push(f[key]);
         }
       }
+      // Sütun başlığı filtresi (Dilim 29): {sütun: {list:[değerler], bos:true|false}}; değerler kırpılmış metin olarak eşleşir
+      for (const [col, h] of Object.entries(f.hf || {})) {
+        if (!Object.hasOwn(FIELD_MAP, col) || FIELD_MAP[col].k === "foto" || FIELD_MAP[col].t === "blob" || !h) continue;
+        const list = (h.list || []).map(String), parts = [];
+        if (list.length) {
+          parts.push(`TRIM(${col}) IN (${list.map(() => "?").join(",")})`);
+          p.push(...list);
+        }
+        if (h.bos) parts.push(`(${col} IS NULL OR TRIM(${col})='')`);
+        w.push(parts.length ? "(" + parts.join(" OR ") + ")" : "0");
+      }
       for (const c of f.adv || []) {
         const fd = FIELD_MAP[c.k];
         if (!fd || fd.k === "foto") continue;
@@ -415,6 +426,17 @@
     distinct(col) {
       if (!FIELD_MAP[col]) return [];
       return this.d.all(`SELECT DISTINCT ${col} v FROM personeller WHERE ${col} IS NOT NULL AND TRIM(${col})<>'' ORDER BY TRFOLD(${col})`).map((r) => r.v);
+    }
+    // Sütun filtresi menüsü için değerler ve adetler; diğer filtreler/arama geçerli, sütunun kendi filtresi hariç
+    distinctN(col, f = {}) {
+      if (!Object.hasOwn(FIELD_MAP, col) || FIELD_MAP[col].k === "foto" || FIELD_MAP[col].t === "blob") return [];
+      const g = { ...f };
+      if (g.hf) {
+        g.hf = { ...g.hf };
+        delete g.hf[col];
+      }
+      const W = this._where(g);
+      return this.d.all(`SELECT TRIM(${col}) v, COUNT(*) n FROM personeller ${W.sql} GROUP BY TRIM(${col})`, W.p).map((r) => ({ v: r.v == null ? "" : String(r.v), n: r.n }));
     }
     validate(d, id = null) {
       const errors = [], warnings = [];
