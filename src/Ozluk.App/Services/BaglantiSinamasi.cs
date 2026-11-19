@@ -60,6 +60,45 @@ public static class BaglantiSinamasi
         catch (Exception ex) { return (false, sw.ElapsedMilliseconds, ex.GetType().Name); }
     }
 
+    public static bool SqlZamanAsimiMi(string ayrinti) =>
+        ayrinti.Contains("Hata 258", StringComparison.Ordinal) || ayrinti.Contains("Hata -2:", StringComparison.Ordinal)
+        || ayrinti.Contains("wait operation timed out", StringComparison.OrdinalIgnoreCase) || ayrinti.Contains("pre-login", StringComparison.OrdinalIgnoreCase)
+        || ayrinti.Contains("Timeout", StringComparison.OrdinalIgnoreCase) || ayrinti.Contains("zaman aşımı", StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>MTU ölçümü yorumu: bayt (ICMP yükü) → başarılı mı. 1400 yük (≈1428 MTU) geçmiyorsa oturum el sıkışması sorun çıkarır.</summary>
+    public static (string Durum, string Metin) MtuYorumla(IReadOnlyDictionary<int, bool> sonuc)
+    {
+        var satirlar = string.Join(" · ", sonuc.OrderByDescending(x => x.Key).Select(x => $"{x.Key} B {(x.Value ? "✔" : "✖")}"));
+        var oklar = sonuc.Where(x => x.Value).Select(x => x.Key).ToList();
+        if (oklar.Count == 0) return ("atlandi", "ICMP engelli veya sunucu ping yanıtlamıyor; yol MTU'su ölçülemedi.\n" + satirlar);
+        var enBuyuk = oklar.Max();
+        if (enBuyuk >= 1400) return ("tamam", $"Büyük paketler geçiyor (en az {enBuyuk + 28} bayt MTU).\n" + satirlar);
+        return ("uyari", $"Yol MTU'su düşük: parçalanmadan en çok {enBuyuk} B yük geçiyor (≈{enBuyuk + 28} MTU); 1400 B geçmiyor. VPN/WAN hattında oturum açılışı (TLS) zaman aşımına uğrayabilir.\n" + satirlar);
+    }
+
+    private static async Task<Adim> MtuOlcAsync(IPAddress hedef)
+    {
+        var sw = System.Diagnostics.Stopwatch.StartNew();
+        try
+        {
+            var boyutlar = new[] { 1472, 1452, 1400, 1372, 1300, 1200, 1000, 500 };
+            var gorevler = boyutlar.Select(async b =>
+            {
+                try
+                {
+                    using var p = new Ping();
+                    var r = await p.SendPingAsync(hedef, 1500, new byte[b], new PingOptions(128, true));
+                    return (b, r.Status == IPStatus.Success);
+                }
+                catch { return (b, false); }
+            });
+            var sonuc = (await Task.WhenAll(gorevler)).ToDictionary(x => x.b, x => x.Item2);
+            var (d, m) = MtuYorumla(sonuc);
+            return new Adim("Paket boyutu (MTU)", d, m, sw.ElapsedMilliseconds);
+        }
+        catch (Exception ex) { return new Adim("Paket boyutu (MTU)", "atlandi", "Ölçülemedi: " + ex.Message, sw.ElapsedMilliseconds); }
+    }
+
     /// <summary>Adımlardan insan okunur karar üretir (yalnız ağ bilgisine bakar; SQL'siz sınanır).</summary>
     public static (string Karar, string Seviye) KararVer(IReadOnlyList<Adim> a, string host, int port, string yerelIp)
     {
@@ -76,6 +115,11 @@ public static class BaglantiSinamasi
         }
         if (tcp is { Durum: "uyari" } && tcp.Ayrinti.Contains("kararsız", StringComparison.OrdinalIgnoreCase))
             return ($"{host}:{port} bağlantısı KARARSIZ (bazı denemeler başarısız). Ağ hattı/güvenlik duvarı aralıklı kesiyor olabilir; BT'ye bu raporu iletin.", "uyari");
+        var mtu = Bul("Paket boyutu (MTU)");
+        if (sql is { Durum: "hata" } && SqlZamanAsimiMi(sql.Ayrinti))
+            return (mtu is { Durum: "uyari" }
+                ? $"{host}:{port} portu açık ama SQL oturum el sıkışması ZAMAN AŞIMINA uğruyor ve yol MTU'su düşük: büyük paketler bu bilgisayar ile sunucu arasında geçmiyor (VPN/WAN/metro hat, MTU/MSS ayarı). Bu, bildirilen \"wait operation timed out\" hatasının tipik nedenidir. BT'ye iletin: {yerelIp} ↔ {host} yolunda MTU en az 1428 olmalı (veya MSS clamping)."
+                : $"{host}:{port} portu açık ama SQL oturum el sıkışması (pre-login/TLS) ZAMAN AŞIMINA uğruyor — bildirilen \"wait operation timed out\" hatası budur. Ağ erişimi var; en sık neden yolda büyük paketlerin düşmesi (MTU), ardından güvenlik duvarı/IPS'in TLS/TDS trafiğini geciktirmesi. MTU ölçülemediyse (ICMP engelli) BT'ye bu raporu iletin; çalışan bilgisayarla karşılaştırılsın.", "hata");
         if (sql is { Durum: "hata" })
             return ("Ağ bağlantısı sağlam, fakat SQL Server oturumu açılamadı: " + sql.Ayrinti + " (Ağ sorunu değil; sunucu tarafı/şifreleme/kimlik ayarı.)", "hata");
         if (tcp is { Durum: "uyari" } || sql is { Durum: "uyari" })
@@ -175,8 +219,9 @@ public static class BaglantiSinamasi
                 var metin = string.Join("\n", tum) + (kararsiz ? "\nBağlantı kararsız." : yavas ? "\nYanıt yavaş." : "");
                 adimlar.Add(new Adim("Port bağlantısı", durum, metin, 0));
 
-                // 4) Yol izleme: yalnız port erişilemiyorsa (nerede kesildiğini gösterir)
+                // 4) Yol izleme: yalnız port erişilemiyorsa (nerede kesildiğini gösterir); port açıksa paket boyutu (MTU) ölçülür
                 if (!herhangiBasarili) adimlar.Add(await YolIzleAsync(v4));
+                else if (v4.AddressFamily == AddressFamily.InterNetwork && !IPAddress.IsLoopback(v4)) adimlar.Add(await MtuOlcAsync(v4));
             }
         }
 

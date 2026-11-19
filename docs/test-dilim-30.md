@@ -6,4 +6,5 @@ Hedef: İstanbul'daki, "wait operation timed out" alan bilgisayarlarla Ankara'da
 4. **Karşılaştır:** iki bilgisayarın raporunda şunlara bak: IP/alt ağ (aynı VLAN mı), VPN, Wi-Fi/kablo, DNS sunucuları, "Ad çözümleme" çıktısı (aynı IP mi?). Raporu BT'ye gönder; istenecek: "<PC IP'si> → TOKA03:50959 TCP erişimi açılsın".
 5. Ad çözümleme hatası çıkarsa: formda sunucu adını IP ile (ör. `10.x.x.x,50959`) yazıp tekrar sına; IP ile çalışıyorsa sorun DNS'tedir.
 6. "Yeniden sına" ve "Kapat" düğmeleri çalışmalı; sınama sırasında "Sınanıyor…" görünmeli (hata varsa 30 sn'ye kadar sürebilir).
+6b. **MTU (asıl şüpheli):** Port ✔ ama "SQL oturumu" zaman aşımı veriyorsa ve "Paket boyutu (MTU)" ⚠ ise sorun hat MTU'sudur (kılavuz §14: `ping -f -l 1400 <sunucu>`). Rapordaki B/✔/✖ satırlarını BT'ye ilet.
 7. Port açık ama SQL ✖ ise karar "Ağ bağlantısı sağlam…" demeli ve SQL hata numarasını göstermeli (ağ sorunu değil).

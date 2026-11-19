@@ -85,6 +85,40 @@ public class BaglantiSinamasiTests
     }
 
     [Fact]
+    public void Karar_port_acik_sql_zaman_asimi_mtu_dusukse_mtuyu_soyler()
+    {
+        var (k, s) = BaglantiSinamasi.KararVer([A("Port bağlantısı", "tamam"), A("Paket boyutu (MTU)", "uyari", "Yol MTU'su düşük"), A("SQL oturumu", "hata", "Hata 258: The wait operation timed out")], "TOKA03", 50959, "10.0.0.5");
+        Assert.Equal("hata", s);
+        Assert.Contains("MTU", k);
+        Assert.Contains("ZAMAN AŞIMINA", k);
+    }
+
+    [Fact]
+    public void Karar_port_acik_sql_zaman_asimi_mtu_normalse_el_sikisma_der()
+    {
+        var (k, _) = BaglantiSinamasi.KararVer([A("Port bağlantısı", "tamam"), A("Paket boyutu (MTU)", "tamam"), A("SQL oturumu", "hata", "Hata -2: Connection Timeout Expired. pre-login handshake")], "TOKA03", 50959, "x");
+        Assert.Contains("el sıkışması", k);
+        Assert.DoesNotContain("Ağ bağlantısı sağlam", k);
+    }
+
+    [Fact]
+    public void Mtu_yorumu()
+    {
+        Assert.Equal("tamam", BaglantiSinamasi.MtuYorumla(new Dictionary<int, bool> { [1472] = true, [1400] = true, [500] = true }).Durum);
+        Assert.Equal("tamam", BaglantiSinamasi.MtuYorumla(new Dictionary<int, bool> { [1472] = false, [1400] = true, [500] = true }).Durum);
+        Assert.Equal("uyari", BaglantiSinamasi.MtuYorumla(new Dictionary<int, bool> { [1472] = false, [1400] = false, [1300] = true, [500] = true }).Durum);
+        Assert.Equal("atlandi", BaglantiSinamasi.MtuYorumla(new Dictionary<int, bool> { [1472] = false, [500] = false }).Durum);
+    }
+
+    [Fact]
+    public void Sql_zaman_asimi_tanima()
+    {
+        Assert.True(BaglantiSinamasi.SqlZamanAsimiMi("Hata 258: Unable to complete login process due to delay in opening server connection"));
+        Assert.True(BaglantiSinamasi.SqlZamanAsimiMi("Hata -2: Connection Timeout Expired"));
+        Assert.False(BaglantiSinamasi.SqlZamanAsimiMi("Hata 18456: Login failed for user"));
+    }
+
+    [Fact]
     public void Karar_kararsiz_yavas_ve_saglam()
     {
         Assert.Equal("uyari", BaglantiSinamasi.KararVer([A("Port bağlantısı", "uyari", "Bağlantı kararsız.")], "h", 1, "x").Seviye);
