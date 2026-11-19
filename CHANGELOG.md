@@ -3,6 +3,12 @@
 Biçim: dilim bazlı, en yeni üstte. Sürüm numarası `0.1.<Actions çalışma no>`.
 
 ## [Yayınlanmadı]
+### Dilim 29 — Excel tarzı sütun menüsü, kart sürükle-bırak
+- Personel listesinde her sütun başlığına ▾ menüsü: yazı A→Z/Z→A, sayı küçükten büyüğe/büyükten küçüğe, tarih eskiden yeniye/yeniden eskiye sıralama; değer listesiyle (arama kutusu, "(Boş)", adetler) filtre. Durum sütunu Aktif/Ayrılan süzer. Filtreli başlık sarı, listenin üstünde çip; kayıtlı filtre, dışa aktarma ve toplu işlemler aynı süzgeci kullanır. Başlığa tıklayınca sıralama eskisi gibi çalışır.
+- Genel analiz: büyük kartlar (Süre takibi, Dikkat edilecekler, Organizasyon dağılımı, Bu ay, ek alan dağılımları, MSB listesi) ⠿ tutamacıyla sürüklenip bırakılır veya Alt+↑/↓ ile taşınır; sıra bu bilgisayarda saklanır, "Kart sırasını sıfırla" düğmesi vardır.
+- Hassas alan maskeliyken değer listesi gösterilmez. SQL tarafı değişmedi; mantık istemcideki bellek kopyasında çalışır.
+- Test: `ui-src/tests/t_sutunfiltre.py` (CI'ya eklendi). docs/test-dilim-29.md.
+- Not: `head.txt` içinde ham `\r` karakterleri vardır; Python'la düzenlerken `newline=''` kullanılmalı ve CSS ilk `</style>` öncesine eklenmelidir (jsPDF dizgesinin içinde de `</style>` geçer).
 ### Dilim 28 — Telefon rehberi: Google uyumu, isim ön eki, exe simgesi
 - .vcf (özellikle 3.0) Google Kişiler'de okunamıyordu (CSV sorunsuzdu). Olası nedenler giderildi: satır katlama karakter yerine **bayt** (75 bayt, Türkçe harfler bölünmez); "Google Kişiler uyumlu" seçeneği (varsayılan açık): dahili virgülle birleştirilmez, ayrı iş telefonu satırı olur (CSV'deki yapı gibi); ad boşsa N görünen adla doldurulur; denetim ve sıfır genişlikli karakterler değerlerden atılır. **Google'ın kendisiyle sınanmadı** (CI'da yalnız biçim denetimi).
 - "Ada başa ekle" kutusu: ön ek (örn. Asel KYD) tüm çıktılarda (vCard, Outlook ve Google CSV) ad ve görünen adın önüne eklenir; yalnız o oturumda tutulur.

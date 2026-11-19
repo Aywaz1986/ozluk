@@ -30,3 +30,4 @@ jobs:
           python t_smoke25.py
           python t_vcard.py
           python t_listcheck.py
+          python t_sutunfiltre.py

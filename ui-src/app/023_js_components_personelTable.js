@@ -39,6 +39,7 @@
       el.addEventListener("click", (e) => this.onClick(e));
       el.addEventListener("change", (e) => this.onChange(e));
       this.saved = new SavedFilters(this.c, { onApply: () => this.adv.sync(), onChange: () => this.renderBar() });
+      this.cf = new ColumnFilter(this.c);
       this.adv = new AdvancedFilter(this.c, el.querySelector("#advp"), { onSave: () => this.saved.saveCurrent() });
       this.refresh(true);
     }
@@ -98,6 +99,10 @@
       const map = { msb: (v) => ({ dolan: "MSB süresi dolmuş", yakin: `MSB süresi ${RULES.msbGun} gün içinde dolacak`, eksik: "MSB tarihi girilmemiş", noyok: "MSB numarası girilmemiş" })[v], klerans: () => "Klerans sahibi", kayit: (v) => ({ bekliyor: "Bilgi bekleniyor", tamam: "Kayıt tamamlanmış" })[v], vize: () => "Aktif vize kaydı olan", kalite: (v) => ({ tcyok: "TC kimlik no girilmemiş", tcgecersiz: "TC kimlik no geçersiz", fotoyok: "Fotoğrafı yok", nedenyok: "Ayrılış nedeni girilmemiş" })[v] };
       for (const k of Object.keys(map)) if (f[k]) chips.push(`<button class="chip" data-act="rmchip" data-k="${k}" type="button">${map[k](f[k])} ×</button>`);
       const { org } = this.c;
+      for (const [k, h] of Object.entries(f.hf || {})) {
+        const n = (h.list || []).length, ad = (h.list || []).slice(0, 2).join(", ") + (n > 2 ? ` +${n - 2}` : "") + (h.bos ? (n ? ", " : "") + "(Boş)" : "");
+        chips.push(`<button class="chip" data-act="rmhf" data-k="${esc(k)}" type="button">${esc(FIELD_MAP[k]?.l || k)}: ${esc(ad)} ×</button>`);
+      }
       (f.adv || []).filter(advActive).forEach((c, i) => chips.push(`<button class="chip" data-act="rmadv" data-i="${i}" type="button">${esc(opLabel(c))} ×</button>`));
       if (f.tk && FIELD_MAP[f.tk]) chips.push(`<button class="chip" data-act="rmchip" data-k="tk" type="button">${esc(FIELD_MAP[f.tk].l)}: ${f.tkm === "dolan" ? "süresi dolmuş" : (TAKIP[f.tk] || "") + " gün içinde dolacak"} ×</button>`);
       if (f.ek && FIELD_MAP[f.ek]) chips.push(`<button class="chip" data-act="rmchip" data-k="ek" type="button">${esc(FIELD_MAP[f.ek].l)}: ${esc(f.ekv)} ×</button>`);
@@ -139,6 +144,7 @@
     }
     renderTable() {
       const { store, repo } = this.c;
+      this.cf.close();
       const q = { filters: { ...store.get("filters"), q: store.get("query") }, sort: store.get("sort"), page: store.get("page"), pageSize: store.get("pageSize") };
       let res = repo.list(q);
       const pages = Math.max(1, Math.ceil(res.total / q.pageSize));
@@ -160,7 +166,7 @@
         const empty2 = repo.d.count() === 0;
         wrap.innerHTML = `<div class="empty">${empty2 ? '<p class="ft-baslik">Henüz personel kaydı yok</p><p>Excel, CSV veya başka bir SQLite dosyasından içe aktarabilir ya da tek tek ekleyebilirsiniz.</p><div class="flex gap-2 justify-center mt-3"><button class="btn btn-primary" data-act="import" data-need="import" type="button">İçe aktar</button><button class="btn" data-act="new" data-need="edit" type="button">Yeni personel</button></div>' : '<p class="ft-baslik">Eşleşen kayıt yok</p><p>Arama veya filtreleri değiştirin.</p><button class="btn mt-3" data-act="clear" type="button">Filtreleri temizle</button>'}</div>`;
       } else {
-        wrap.innerHTML = `<table class="grid-t pt-c"><thead><tr><th class="selc" data-need="bulk"><input type="checkbox" data-selpage aria-label="Bu sayfadaki tümünü seç" ${res.rows.length && res.rows.every((r) => this.sel.has(r.id)) ? "checked" : ""}></th>${cols.map((c) => `<th data-sort="${c.k}" aria-sort="${sort.col === c.k ? sort.dir === "desc" ? "descending" : "ascending" : "none"}" tabindex="0">${esc(c.l)}<span class="sortmark">${sort.col === c.k ? sort.dir === "desc" ? "▼" : "▲" : ""}</span></th>`).join("")}</tr></thead>
+        wrap.innerHTML = `<table class="grid-t pt-c"><thead><tr><th class="selc" data-need="bulk"><input type="checkbox" data-selpage aria-label="Bu sayfadaki tümünü seç" ${res.rows.length && res.rows.every((r) => this.sel.has(r.id)) ? "checked" : ""}></th>${cols.map((c) => `<th data-sort="${c.k}" aria-sort="${sort.col === c.k ? sort.dir === "desc" ? "descending" : "ascending" : "none"}" tabindex="0">${esc(c.l)}<span class="sortmark">${sort.col === c.k ? sort.dir === "desc" ? "▼" : "▲" : ""}</span>${this.cf.menuVar(c.k) ? `<button class="hfb${this.cf.aktif(c.k) ? " on" : ""}" type="button" data-hf="${c.k}" aria-haspopup="true" aria-label="${esc(c.l)}: sırala ve filtrele" title="${this.cf.aktif(c.k) ? "Filtre uygulanmış — " : ""}Sırala ve filtrele">▾</button>` : ""}</th>`).join("")}</tr></thead>
         <tbody>${res.rows.map((r) => `<tr data-id="${r.id}" tabindex="0" class="${this.sel.has(r.id) ? "sel" : ""}"><td class="selc" data-need="bulk"><input type="checkbox" data-sel="${r.id}" aria-label="Seç" ${this.sel.has(r.id) ? "checked" : ""}></td>${cols.map((c) => `<td class="${kind[c.k]}">${this.cell(c.k, r)}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
       }
       const from = res.total ? (q.page - 1) * q.pageSize + 1 : 0, to = Math.min(res.total, q.page * q.pageSize);
@@ -190,6 +196,11 @@
     onClick(e) {
       const { store, bus } = this.c;
       const t = e.target;
+      const hb = t.closest("[data-hf]");
+      if (hb) {
+        this.cf.open(hb.dataset.hf, hb, this.allColumns().find((c) => c.k === hb.dataset.hf)?.l);
+        return;
+      }
       const th = t.closest("[data-sort]");
       if (th) {
         const s = store.get("sort");
@@ -249,6 +260,11 @@
         delete f[a.dataset.k];
         if (a.dataset.k === "ek") delete f.ekv;
         if (a.dataset.k === "tk") delete f.tkm;
+        store.set({ filters: f, page: 1 });
+      } else if (act === "rmhf") {
+        const f = { ...store.get("filters"), hf: { ...store.get("filters").hf } };
+        delete f.hf[a.dataset.k];
+        if (!Object.keys(f.hf).length) delete f.hf;
         store.set({ filters: f, page: 1 });
       } else if (act === "rmadv") {
         const f = { ...store.get("filters") };
