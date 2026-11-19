@@ -39,6 +39,14 @@ if pg.query_selector("#srvDen"):
     if n<4: sorun.append("sunucu denetimi penceresi boş")
     pg.click("#srvDenKapat"); bekle(200)
 else: sorun.append("Sunucu denetimi düğmesi yok")
+# 4b) Bağlantı sınaması penceresi (Dilim 30): sonuç, karar, rapor düğmeleri
+pg.evaluate("__ozlukApp.ctx.server._sinama({})"); bekle(700)
+st=pg.evaluate("({n:document.querySelectorAll('#srvSinB b').length, k:!!document.querySelector('#srvSinK:not([disabled])'), txt:document.querySelector('#srvSinB')?.textContent||''})")
+print("sınama:",st['n'],st['k'])
+if "ULAŞILAMIYOR" not in st['txt'] or not st['k'] or st['n']<4: sorun.append("bağlantı sınaması penceresi eksik: "+str(st)[:120])
+pg.click("#srvSinK"); bekle(300)
+pg.click("#srvSinX"); bekle(200)
+if pg.query_selector("#srvSinOv"): sorun.append("sınama penceresi kapanmadı")
 # 5) Bağlantı kutusu: aç/daralt birkaç kez, daraltılmışken iğnele, aç -> kutu yeterince yüksek olmalı (takılma hatası)
 pg.evaluate("localStorage.removeItem('ozluk_srvbar_pin');localStorage.removeItem('ozluk_srvbar_pos')")
 for _ in range(3):

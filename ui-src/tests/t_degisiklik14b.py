@@ -14,6 +14,7 @@ MOCK='''
    const s=all.filter(r=>r[0]>m.args.sonId).slice(0,m.args.adet);return R({kolonlar:cols,satirlar:s,rvler:s.map(r=>'00000000000'+String(r[0]).padStart(5,'0')),son:s.length?s[s.length-1][0]:m.args.sonId,bitti:s.length<m.args.adet});}
  window.__posted=(window.__posted||[]).concat([m]);
  if(m.cmd==="personelGecmis")return R({satirlar:[[1,"2024-01-01 10:00:00",5,"S5","Kişi 5","güncelleme","Bölüm","a","b",null,"ASELSAN-x"]],son:1,bitti:true});
+ if(m.cmd==="baglantiSinama")return R({karar:"TOKA03:50959 portuna ULAŞILAMIYOR (zaman aşımı). BT'ye iletin.",seviye:"hata",adimlar:[{ad:"Bu bilgisayar",durum:"tamam",ayrinti:"PC1\\nAğ: Wi-Fi",ms:0},{ad:"Ad çözümleme",durum:"tamam",ayrinti:"TOKA03 → 10.1.1.1",ms:12},{ad:"Port bağlantısı",durum:"hata",ayrinti:"10.1.1.1:50959 → 0/1 başarılı (zaman aşımı)",ms:5001},{ad:"SQL oturumu",durum:"atlandi",ayrinti:"Port erişilemediği için denenmedi.",ms:0}],rapor:"ÖZLÜK BAĞLANTI SINAMASI\\nSONUÇ: x\\n"});
  if(m.cmd==="sunucuDenetimi")return R({sonuc:[{ad:"Veritabanı harmanlaması",durum:"tamam",ayrinti:"Turkish_CI_AS"},{ad:"Geçici tablo harmanlaması",durum:"uyari",ayrinti:"tempdb farklı"}],ozet:{tamam:1,uyari:1,hata:0}});
  if(m.cmd==="personelEkle")return R({id:9999,rv:"00000000000000FF"});
  if(m.cmd==="personelYaz"){if(window.__fail)return E("cakisma","Kayıt başka biri tarafından değiştirilmiş");return R({sonuc:m.args.ops.filter(o=>o.t==="u").map(o=>({id:o.id,rv:"0000000000000AAA"})),guncellenen:1,silinen:0});}

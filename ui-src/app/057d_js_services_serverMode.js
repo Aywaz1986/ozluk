@@ -676,12 +676,13 @@ body.srv #banner,body.srv #b_connect,body.srv #b_backups,body.srv #pill,body.srv
 <div class="chk"><input type="checkbox" id="srvT" ${saved?.Trust ? "checked" : ""}><label for="srvT" style="margin:0">Sertifikaya güven</label>
 <input type="checkbox" id="srvR" checked style="margin-left:12px"><label for="srvR" style="margin:0">Hatırla (sonraki açılışta otomatik bağlan)</label></div>
 <div class="chk" id="srvVW"><input type="checkbox" id="srvV"><label for="srvV" style="margin:0">Yönetici: bu bilgileri exe'nin klasöründe <b>varsayılan</b> olarak kaydet (herkes bağlantı penceresi görmeden otomatik bağlanır)</label></div>
-<button id="srvGo">Bağlan</button>${this.me ? '<button id="srvX" style="background:#64748b;margin-left:8px">Vazgeç</button>' : ""}<div class="err" id="srvE">${esc(mesaj)}</div><div class="inf" id="srvI"></div></div></div>`);
+<button id="srvGo">Bağlan</button> <button id="srvSin" type="button" style="background:#334155;margin-left:8px">Bağlantıyı sına</button>${this.me ? '<button id="srvX" style="background:#64748b;margin-left:8px">Vazgeç</button>' : ""}<div class="err" id="srvE">${esc(mesaj)}</div><div class="inf" id="srvI"></div></div></div>`);
       const q = (id) => document.getElementById(id);
       const sync = () => { q("srvSql").style.display = q("srvW").checked ? "none" : "block"; q("srvVW").style.display = q("srvW").checked ? "" : "none"; };
       q("srvW").onchange = sync;
       sync();
       if (q("srvX")) q("srvX").onclick = () => q("srvOv").remove();
+      q("srvSin").onclick = () => this._sinama({ server: q("srvS").value.trim(), database: q("srvD").value.trim(), windowsAuth: q("srvW").checked, user: q("srvU").value.trim(), password: q("srvP").value, encrypt: true, trust: q("srvT").checked });
       q("srvGo").onclick = () => this._connect({
         server: q("srvS").value.trim(), database: q("srvD").value.trim(), windowsAuth: q("srvW").checked,
         user: q("srvU").value.trim(), password: q("srvP").value, encrypt: true, trust: q("srvT").checked, remember: q("srvR").checked,
@@ -709,10 +710,11 @@ body.srv #banner,body.srv #b_connect,body.srv #b_backups,body.srv #pill,body.srv
 <h2>${yok ? "Bağlantı ayarı yapılmamış" : this._kapali ? "Uygulama kullanıma kapalı" : this._yetkisiz ? "Erişim yetkiniz yok" : "Sunucuya bağlanılamadı"}</h2>
 <p>${yok ? "Bu bilgisayar için sunucu bağlantısı tanımlı değil. Lütfen yöneticinize başvurun." : this._kapali ? "Çalışmanızı kaydedip bu pencereyi kapatın. Uygulama yeniden açıldığında bu ekran kalkar; sorun sürerse yöneticinize başvurun." : "Bağlantı kurulamadı. Ağ bağlantınızı kontrol edip yeniden deneyin; sorun sürerse yöneticinize başvurun."}</p>
 ${mesaj && !yok ? `<div class="err" id="srvE">${esc(mesaj)}</div>` : ""}
-${yok ? "" : '<button id="srvRe">Yeniden dene</button>'}
+${yok ? "" : '<button id="srvRe">Yeniden dene</button> <button id="srvSin" type="button" style="background:#334155;margin-left:6px" title="Bu bilgisayardan sunucuya ağ yolunu sınar; sonucu BT\'ye iletebilirsiniz">Bağlantıyı sına</button>'}
 <p style="margin-top:14px;font-size:11px"><a href="#" id="srvAdm" style="color:#94a3b8">Yönetici: bağlantı ayarları</a></p></div></div>`);
       const q = (id) => document.getElementById(id);
       if (q("srvRe")) q("srvRe").onclick = () => { q("srvOv").remove(); this._otoBaglan(saved); };
+      if (q("srvSin")) q("srvSin").onclick = () => this._sinama({});
       q("srvAdm").onclick = (ev) => { ev.preventDefault(); this._formIste = true; this.open(mesaj); };
     }
     _barBagl(t) {
@@ -930,6 +932,33 @@ ${yok ? "" : '<button id="srvRe">Yeniden dene</button>'}
       } finally {
         btn.disabled = false;
         btn.textContent = eski;
+      }
+    }
+    // Bağlantı sınaması (Dilim 30): SQL'e bağlı olmadan ad çözümleme → ping → TCP port → (yol izleme) → SQL oturumu; raporu BT'ye iletilebilir
+    async _sinama(args) {
+      document.getElementById("srvSinOv")?.remove();
+      document.body.insertAdjacentHTML("beforeend", `<div id="srvSinOv" role="dialog" aria-label="Bağlantı sınaması" style="position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center"><div style="background:#fff;color:#0f172a;border-radius:12px;padding:16px 18px;width:min(720px,94vw);max-height:88vh;display:flex;flex-direction:column"><b style="font-size:16px">Bağlantı sınaması</b><div id="srvSinB" style="overflow:auto;margin:10px 0;flex:1">Sınanıyor… (hata varsa 30 saniyeye kadar sürebilir)</div><div style="display:flex;gap:8px;justify-content:flex-end"><button id="srvSinK" type="button" disabled style="padding:6px 12px">Raporu kopyala</button><button id="srvSinD" type="button" disabled style="padding:6px 12px">Dosyaya kaydet</button><button id="srvSinY" type="button" disabled style="padding:6px 12px">Yeniden sına</button><button id="srvSinX" type="button" style="padding:6px 12px">Kapat</button></div></div></div>`);
+      const q = (id) => document.getElementById(id), kapat = () => q("srvSinOv")?.remove();
+      q("srvSinX").onclick = kapat;
+      try {
+        const r = await this.b.call("baglantiSinama", args);
+        const ikon = { tamam: "✔", uyari: "⚠", hata: "✖", atlandi: "–" }, renk = { tamam: "#047857", uyari: "#b45309", hata: "#b91c1c", atlandi: "#64748b" };
+        const satir = (x) => `<div style="display:flex;gap:8px;padding:6px 0;border-bottom:1px solid #e2e8f0"><b style="color:${renk[x.durum] || "#000"};width:18px">${ikon[x.durum] || "?"}</b><div style="min-width:0"><b>${esc(x.ad)}</b>${x.ms ? ` <span style="color:#64748b;font-size:12px">${x.ms} ms</span>` : ""}<div style="font-size:12px;color:#334155;white-space:pre-wrap;word-break:break-word;font-family:Consolas,monospace">${esc(x.ayrinti || "")}</div></div></div>`;
+        q("srvSinB").innerHTML = `<div style="padding:10px 12px;border-radius:8px;background:${r.seviye === "tamam" ? "#ecfdf5" : r.seviye === "uyari" ? "#fffbeb" : "#fef2f2"};border:1px solid ${renk[r.seviye] || "#999"};margin-bottom:8px"><b>${r.seviye === "tamam" ? "Sorun görünmüyor" : r.seviye === "uyari" ? "Dikkat" : "Bağlantı sorunu bulundu"}</b><div style="margin-top:4px">${esc(r.karar)}</div></div>${r.adimlar.map(satir).join("")}<p style="font-size:12px;color:#64748b;margin-top:8px">Bu sonucu "Raporu kopyala" ile BT'ye gönderin. Rapora parola yazılmaz.</p>`;
+        q("srvSinK").disabled = q("srvSinD").disabled = q("srvSinY").disabled = false;
+        q("srvSinK").onclick = async () => {
+          try { await navigator.clipboard.writeText(r.rapor); toast("Rapor panoya kopyalandı", "ok"); }
+          catch {
+            const t = document.createElement("textarea");
+            t.value = r.rapor; document.body.appendChild(t); t.select();
+            try { document.execCommand("copy"); toast("Rapor panoya kopyalandı", "ok"); } catch { toast("Kopyalanamadı; 'Dosyaya kaydet' deneyin", "err"); }
+            t.remove();
+          }
+        };
+        q("srvSinD").onclick = () => download(new Blob(["\uFEFF" + r.rapor.replace(/\n/g, "\r\n")], { type: "text/plain;charset=utf-8" }), `baglanti_sinamasi_${new Date().toISOString().slice(0, 16).replace(/[-:T]/g, "")}.txt`);
+        q("srvSinY").onclick = () => { kapat(); this._sinama(args); };
+      } catch (e) {
+        q("srvSinB").innerHTML = `<div style="color:#b91c1c">Sınama çalıştırılamadı: ${esc(e?.message || String(e))}</div>`;
       }
     }
     _kartBosluk() {
