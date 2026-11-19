@@ -51,6 +51,9 @@ Dilim 23: `srvbar_konum` ayarı = {x,y,w,h} (yönetici iğnesi; kişisel: localS
 ## Liste kontrolü (Dilim 27)
 `services/listCheck.js` (sicil/ad normalleştirme, sütun tahmini, `lkKarsilastir`: yok/benzer/ayrıldı/listede yok/ad-birim farkı) ve `components/listCheck.js` (pencere, hızlı kayıt köprüsü, Excel). Kaynak fikir Liste_karsilastirma deposu; sicile göre eşleşir, A listesi Özlük kayıtlarının bellek kopyasıdır.
 
+## Bağlantı sınaması (Dilim 30)
+`Services/BaglantiSinamasi.cs`: SQL'e bağlı olmadan sırayla bu bilgisayarın ağ bilgisi (arayüz, VPN/sanal, IP, geçit, DNS) → ad çözümleme (5 sn) → SQL Browser (adlandırılmış örnekse) → ping → TCP port (3 deneme; aralıklı kopmayı yakalar) → yol izleme (yalnız port erişilemezse, TTL ile paralel) → SQL oturumu (yalnız port açıksa; havuzsuz, 10 sn). `KararVer` adımlardan karar üretir (DNS / port zaman aşımı / reddedildi / kararsız / yavaş / SQL hatası / sağlam). Rapor düz metin; parola yazılmaz. Arayüz: bilgi ekranındaki ve yönetici formundaki "Bağlantıyı sına" düğmesi (`ServerMode._sinama`). Testler: `BaglantiSinamasiTests` (SQL'siz; yerel dinleyici).
+
 ## Sütun menüsü ve kart sıralama (Dilim 29)
 `ColumnFilter` (`023b`): başlık ▾ düğmesi → sıralama + değer listesi. Filtre `filters.hf = {sütun:{list,bos}}` olarak tutulur; `_where` yalnız `FIELD_MAP`'te olan sütunları kabul eder (`Object.hasOwn`), değerler parametredir. `repo.distinctN(sütun, filtreler)` değer/adet verir (sütunun kendi filtresi hariç). Çip, kayıtlı filtre açıklaması ve dışa aktarma aynı `filters` üzerinden çalışır. Genel analizde kartlar `.dblk` sarmalayıcıda; sıra `localStorage['ozluk_analiz_sira']` (kullanıcıya özel, yoksa varsayılan sıra). Sunucu tarafında değişiklik yok.
 

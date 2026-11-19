@@ -69,4 +69,5 @@ Her yeni komut bu tabloya eklenir (dilim bitiş şartı).
 | `ayarYukle` | – | ayarlar: [anahtar, deger, kisisel][] | kayıtlı kullanıcı | 6a |
 | `ayarYaz` | anahtar, deger (null=sil), kisisel | tamam | kişisel: kayıtlı kullanıcı; ortak: yönetici | 6a |
 | `personelGecmis` | sonId, adet | satirlar, son, bitti (yetkili değişiklik geçmişi) | bağlanabilen kişi | 5 |
+| `baglantiSinama` | server?, database?, windowsAuth?, user?, password?, encrypt?, trust? (verilmezse kayıtlı/ortak bağlantı) | karar, seviye (tamam/uyari/hata), adimlar: [{ad, durum, ayrinti, ms}], rapor (düz metin; parola içermez) | herkes (bağlıyken gerekmez; hiçbir veri okumaz/yazmaz) | 30 |
 | `sunucuDenetimi` | – | sonuc: [{ad, durum (tamam/uyari/hata/atlandi), ayrinti}], ozet {tamam, uyari, hata} | yönetici (arayüzde düğme); yan etkisiz, işlem geri alınır | 25 |

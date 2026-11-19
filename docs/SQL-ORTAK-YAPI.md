@@ -123,6 +123,7 @@ Roller (Özlük): `yonetici`, `ik` (düzenleyici), `goruntuleyici`, `personel`; 
 |---|---|---|---|
 | SQL'siz birim | xUnit (`tests/Ozluk.Tests`) | mantık, Surum, betik özetleri | `build.yml` |
 | Gerçek SQL | xUnit + `SqlFact` (`tests/Ozluk.SqlTests`) | betik uygulama, tekrar çalıştırma, tempdb≠DB harmanlaması, ana yordamlar | `sql-test.yml` (ubuntu + `mcr.microsoft.com/mssql/server:2019-latest`) |
+| Uygulama içi (ağ) | **Bağlantı sınaması** (`BaglantiSinamasi.cs`, komut `baglantiSinama`) | SQL'e bağlı olmadan DNS, ping, TCP port, yol izleme, SQL oturumu; "wait operation timed out" (ağ/güvenlik duvarı) ile kimlik hatasını ayırır; rapor BT'ye gider | hata ekranında / bağlantı formunda |
 | Uygulama içi | **Sunucu denetimi** (`SunucuDenetimi.cs`, komut `sunucuDenetimi`, yönetici düğmesi) | harmanlama, şema sürümü, tempdb farkı, yordamlar yan etkisiz | canlı sunucuda elle |
 | Arayüz | Playwright duman (`ui-src/tests/t_*.py`, sahte köprü) | ekranlar, pencereler, konsol hatası, yakalanmamış istisna | `arayuz-test.yml` |
 | Kullanıcı | `docs/test-dilim-N.md` | gerçek sunucu, gerçek kişi/rol | elle (kullanıcı) |
