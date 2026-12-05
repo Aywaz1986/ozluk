@@ -237,7 +237,7 @@
       try {
         this.list = JSON.parse(JSON.stringify(this.c.sgroups.save(this.list)));
         const f = this.c.store.get("filters");
-        if (f.durum === "grp:" + g.id) this.c.store.set({ filters: { ...f, durum: "hepsi" }, page: 1 });
+        if (f.durum === "grp:" + g.id) this.c.store.set({ filters: { ...f, durum: "aktif" }, page: 1 });
         this.c.bus.emit("db:changed", { lazy: true });
       } catch (err) {
         toast(err.message, "err");

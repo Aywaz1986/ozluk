@@ -17,7 +17,7 @@
       }
       const store = new Store(bus, {
         view: "analiz",
-        filters: { durum: "hepsi" },
+        filters: { durum: "aktif" },
         query: "",
         sort: { col: "sicil_no", dir: "asc" },
         page: 1,
@@ -218,7 +218,7 @@
       const cnt = () => store.set({ dbCount: repo.sayacCount() });
       bus.on("db:changed", cnt);
       bus.on("db:replaced", () => {
-        store.set({ page: 1, filters: { durum: "hepsi" }, query: "" });
+        store.set({ page: 1, filters: { durum: "aktif" }, query: "" });
         cnt();
       });
       cnt();

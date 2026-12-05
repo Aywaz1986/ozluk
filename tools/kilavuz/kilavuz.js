@@ -70,9 +70,9 @@ C.push(h1("4. Personel listesi"));
 C.push(p("Tüm personeli tablo olarak gösterir. Başlıklar ve tüm değerler ortalanmıştır."));
 C.push(...img("01b_liste","Personel listesi."));
 C.push(b("**Sıralama:** Sütun başlığına tıklayın; tekrar tıklayınca ters çevrilir (▲/▼)."));
-C.push(b("**Filtreler:** Bölüm, Unvan, Durum, Masraf yeri. Seçimler sırayla daralır; “Kayıtlı filtreler” sık kullandığınız bileşimi saklar."));
+C.push(b("**Filtreler:** Bölüm, Unvan, Durum, Masraf yeri. **Ayrılan personel varsayılan olarak hiçbir listede görünmez** (liste, albüm, analiz kısayolları, kayıtlı filtreler); görmek için Durum kutusundan “Ayrılan” veya “Tümü (ayrılanlar dahil)” seçilir. Seçimler sırayla daralır; “Kayıtlı filtreler” sık kullandığınız bileşimi saklar."));
 C.push(b("**Ayrılanlar:** Ayrılan personel varsayılan olarak sayaç ve analizin dışındadır; filtreden görülebilir."));
-C.push(b("**Sütunlar:** “Sütunlar” düğmesiyle hangi sütunların görüneceğini seçersiniz."));
+C.push(b("**Sütunlar:** “Sütunlar” düğmesiyle hangi sütunların görüneceğini seçersiniz; menü her işaretlemede açık ve kaydırma konumunda kalır."));
 C.push(b("**Sütun başlığı menüsü (Excel tarzı):** Her başlıktaki ▾ düğmesi menü açar. Yazı sütunlarında A → Z / Z → A, sayı sütunlarında küçükten büyüğe / büyükten küçüğe, tarih sütunlarında eskiden yeniye / yeniden eskiye sıralayabilirsiniz. Altındaki değer listesinden istediklerinizi işaretleyip “Uygula” dersiniz (üstteki kutuyla değerlerde arama yapılır; “(Boş)” boş kayıtları seçer). Filtreli sütunun düğmesi sarı olur ve listenin üstünde bir çip görünür; çipe tıklayınca filtre kalkar. Diğer filtreler ve arama değer listesine yansır. Hassas alanlar maskeliyken değer listesi gösterilmez, yalnız sıralama yapılır."));
 C.push(b("**Sayfa boyutu:** Alt kısımdan seçilir (ör. 50); sayfalar arasında geçiş aynı yerdedir."));
 C.push(b("**Seçim ve toplu işlem:** Soldaki kutularla birden çok kişi seçilir; yetkiniz varsa toplu bilgi talebi gönderilebilir."));
@@ -129,6 +129,7 @@ C.push(b("**Liste kontrolü:** “Veri sağlığı” penceresinin altındaki �
 C.push(b("**Telefon rehberi (yalnız yönetici):** Dışa aktar penceresinde “Telefon rehberi” biçimini ve kapsamı seçin. Ad, GSM, dahili, internet e-postası, adres, birim (müdürlük/birim), unvan sunucudan kendiliğinden gelir; iş telefonu (+90 312 592 10 00, dahiliyle birleşir) ve şehir (Ankara) hazır gelir. Ev telefonu, web, grup, not gibi sunucuda olmayan alanları tablonun üst satırına (tüm kişilere) ya da satırdaki kutuya (yalnız o kişiye) yazın; yazdıklarınız yalnız o oturumda tutulur. Sonra “.vcf indir”, “Outlook CSV” veya “Google CSV” düğmesine basın. “Ada başa ekle” kutusuna yazdığınız ön ek (örn. Asel KYD) tüm adların önüne eklenir (Asel KYD Murat ÜNAL). “Google Kişiler uyumlu” seçeneği (varsayılan açık) dahiliyi ana numaraya virgülle birleştirmez, ayrı iş telefonu satırı yazar; Google Kişiler’e .vcf yüklerken açık bırakın. Denetim satırı eksik/hatalı telefon ve e-postaları gösterir."));
 C.push(b("**Toplu çıktı:** Seçilen kişiler için toplu çıktı hazırlar."));
 C.push(b("**Toplu belge yükleme:** Dosya adından kişi ve belge türünü eşleştirir (ör. sicil + tür numarası); önizlemeyi onaylayınca yükler. Ayarlar › Belge kontrol listesi ve kartın Belgeler sekmesinden açılır."));
+C.push(b("**Kişi bazlı belge indirme:** Personel kartı › Belgeler sekmesindeki “⬇ Belgeleri indir (.zip)” düğmesi yalnız o kişinin belgelerini tek zip olarak indirir (dosyalar `Tür.pdf` biçiminde, zip adı kişinin adı ve siciliyle). Liste ekranında işaretlediğiniz kişiler için “Belgeleri indir (.zip)”, ya da Toplu belge işlemleri › Toplu indirme penceresinde “Kişi seç” kutusuyla bir veya birden çok kişi eklenir; kişi seçilmezse kapsamdaki herkesin belgeleri indirilir (Birim/Ad Soyad (sicil)/Tür düzeninde)."));
 C.push(note("İçe aktarma ve toplu işlemler geri alınmaz. Önemli bir toplu işlemden önce Yedekler menüsünden yedek alın."));
 
 C.push(h1("9. Veri sağlığı, yedekler, işlem günlüğü"));
