@@ -29,6 +29,13 @@ if pg.evaluate(S+".get('sort').dir")!="asc": sorun.append("başlık tıklaması 
 pg.click(f"[data-hf={col}]"); bekle(200)
 vals=pg.evaluate("[...document.querySelectorAll('.hfmenu [data-hv]')].map(i=>i.dataset.hv)")
 print("değer sayısı:",len(vals),vals[:3])
+# genişlik: değerler kesilmez, menü sürüklenerek genişler ve hatırlanır
+g=pg.evaluate("(()=>{const m=document.querySelector('.hfmenu'),l=m.querySelector('.hflist');return {w:m.offsetWidth,tasma:l.scrollWidth>l.clientWidth+1,rs:getComputedStyle(m).resize}})()")
+if g["w"]<270 or g["tasma"] or g["rs"]!="horizontal": sorun.append("menü genişliği/yeniden boyutlama bozuk "+str(g))
+bb=pg.locator(".hfmenu").bounding_box(); x=bb["x"]+bb["width"]-4; y=bb["y"]+bb["height"]-4
+pg.mouse.move(x,y); pg.mouse.down(); pg.mouse.move(x+90,y,steps=4); pg.mouse.up(); bekle(200)
+w2=pg.evaluate("document.querySelector('.hfmenu').offsetWidth")
+if w2<g["w"]+60 or pg.evaluate("localStorage.getItem('ozluk_hf_w')")!=str(w2): sorun.append("sürükleyerek genişletme/hatırlama çalışmadı "+str(w2))
 if len(vals)<2: sorun.append("değer listesi boş/az")
 hedef=[v for v in vals if v][0]
 pg.click(".hfmenu [data-hall]"); bekle(100)   # hepsini kaldır
