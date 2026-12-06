@@ -55,7 +55,7 @@
         const p = e.target.closest("[data-open]");
         if (p) return this.c.bus.emit("personel:open", { id: +p.dataset.open });
         if (!b) return;
-        this.c.store.set({ view: "liste", filters: { durum: "hepsi", ...JSON.parse(b.dataset.go) }, query: "", page: 1 });
+        this.c.store.set({ view: "liste", filters: { durum: "aktif", ...JSON.parse(b.dataset.go) }, query: "", page: 1 });
       });
       // Sayaç kartlarını sürükle-bırak (kartı tutup bırakın) ve klavye (Alt+←/→)
       el.addEventListener("dragstart", (e) => {
@@ -155,7 +155,7 @@
         ["amb", H2.msb_st ? a.msbYakin : 0, `MSB süresi ${RULES.msbGun} gün içinde dolacak`, { durum: "aktif", msb: "yakin", analiz: 1 }],
         ["amb", H2.msb_no ? a.msbNoYok : 0, "MSB numarası girilmemiş", { durum: "aktif", msb: "noyok", analiz: 1 }],
         ["amb", H2.msb_st ? a.msbEksik : 0, "MSB tarihi girilmemiş", { durum: "aktif", msb: "eksik", analiz: 1 }],
-        ["amb", k.tcgecersiz, "TC kimlik numarası doğrulamaya uymuyor", { durum: "hepsi", kalite: "tcgecersiz", analiz: 1 }],
+        ["amb", k.tcgecersiz, "TC kimlik numarası doğrulamaya uymuyor", { durum: "aktif", kalite: "tcgecersiz", analiz: 1 }],
         ["amb", k.tcyok, "TC kimlik numarası girilmemiş (aktif)", { durum: "aktif", kalite: "tcyok", analiz: 1 }],
         ["amb", org.size > 0 ? k.bagsiz : 0, "Organizasyon şemasına bağlı olmayan (aktif)", { org: "none", durum: "aktif" }],
         ["amb", k.vesikalik, "Profil fotoğrafı yok ama belgelerinde vesikalık var — fotoğraf olarak ata", "vesik"],
@@ -240,7 +240,7 @@
         ["talep", (() => { const q = this.c.requests.counts(); return `<button class="kpi" type="button" data-kid="talep" draggable="true" data-view="talep"><span class="kn">${q.bekleyen}</span><span class="kl">Ek bilgi talebi</span><span class="ks">${q.gec} süresi geçti · ${q.yanit} yanıt işlenmeyi bekliyor</span></button>`; })()],
       ])}
       </div>
-      ${a.haric.ayrilan ? '<p class="muted sm excl-note">Ayrılan personel analize dahil edilmiyor; personel listesinde görünmeye devam ediyor (Ayarlar › Organizasyon ve sayaç).</p>' : ""}
+      ${a.haric.ayrilan ? '<p class="muted sm excl-note">Ayrılan personel analize dahil edilmiyor; personel listesinde yalnızca Durum seçicisinden "Ayrılan" veya "Tümü" seçilirse görünür (Ayarlar › Organizasyon ve sayaç).</p>' : ""}
       ${this.takipSection(a)}
       ${this.attention(a)}
       <div class="cols2">

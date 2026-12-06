@@ -27,7 +27,7 @@
     }
     aktif(col) {
       const f = this.c.store.get("filters");
-      return col === "durum" ? f.durum === "aktif" || f.durum === "ayrilan" : !!f.hf?.[col];
+      return col === "durum" ? f.durum === "ayrilan" || f.durum === "hepsi" : !!f.hf?.[col];
     }
     kind(col) {
       const t = FIELD_MAP[col]?.t;
@@ -62,7 +62,7 @@
       this.all = this.items(col);
       const f = store.get("filters");
       if (this.all) {
-        if (col === "durum") this.chk = new Set(f.durum === "aktif" ? ["aktif"] : f.durum === "ayrilan" ? ["ayrilan"] : ["aktif", "ayrilan"]);
+        if (col === "durum") this.chk = new Set(f.durum === "ayrilan" ? ["ayrilan"] : f.durum === "hepsi" ? ["aktif", "ayrilan"] : ["aktif"]);
         else if (f.hf?.[col]) this.chk = new Set([...(f.hf[col].list || []).map(String), ...(f.hf[col].bos ? [""] : [])]);
         else this.chk = new Set(this.all.map((i) => i.v));
       }

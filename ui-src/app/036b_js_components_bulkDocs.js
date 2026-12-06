@@ -110,12 +110,21 @@
       this.dlTur = this.dlTur || new Set(turler);
       const ids = this.ids || this.people.map((p) => p.id), qs = ids.map(() => "?").join(",");
       const sayim = ids.length && ids.length < 900 ? this.c.database.get(`SELECT COUNT(*) n, COALESCE(SUM(boyut),0) b FROM belgeler WHERE personel_id IN (${qs})`, ids) : this.c.database.get("SELECT COUNT(*) n, COALESCE(SUM(boyut),0) b FROM belgeler");
-      return `<p><b>${kisi}</b> kişi (${this.ids ? "seçili" : "kapsamdaki tüm"}) · yaklaşık <b>${sayim.n}</b> belge, <b>${fmtBytes(sayim.b)}</b>. Zip düzeni: <code>Birim/Ad Soyad (sicil)/Tür.pdf</code></p>
+      const dlist = `<datalist id="bdPL">${this.people.map((p) => `<option value="${esc(this.label(p))}">`).join("")}</datalist>`;
+      const chips = (this.ids || []).map((id) => { const p = this.people.find((x) => x.id === id); return p ? `<span class="tag t-ok" style="margin:2px 4px 2px 0">${esc(this.label(p))} <button type="button" class="lnk" data-bdx="${id}" title="Kişiyi çıkar" aria-label="Kişiyi çıkar">✕</button></span>` : ""; }).join("");
+      const secici = `${dlist}<div class="flex gap-2 items-center" style="margin-bottom:6px;flex-wrap:wrap"><label class="muted sm">Kişi seç:</label><input class="inp ft-form" list="bdPL" id="bdAdd" placeholder="Ad, soyad veya sicil yazın; birden çok kişi ekleyebilirsiniz" style="width:360px">${this.ids ? '<button class="btn btn-sm" type="button" data-a="hepsi">Seçimi temizle (kapsamdaki tüm kişiler)</button>' : ""}</div>${chips ? `<div style="margin-bottom:8px">${chips}</div>` : ""}`;
+      return `${secici}<p><b>${kisi}</b> kişi (${this.ids ? "seçili" : "kişi seçilmedi: kapsamdaki tüm kişiler"}) · yaklaşık <b>${sayim.n}</b> belge, <b>${fmtBytes(sayim.b)}</b>. Zip düzeni: <code>Birim/Ad Soyad (sicil)/Tür.pdf</code></p>
       <p class="muted sm">İndirilecek belge türleri:</p><div class="flex gap-2" style="flex-wrap:wrap">${turler.map((t, i) => `<label class="opt"><input type="checkbox" data-dt="${esc(t)}" ${this.dlTur.has(t) ? "checked" : ""}> ${esc(t)}</label>`).join("")}</div>
       <div class="flex gap-2 items-center" style="margin-top:12px"><button class="btn btn-primary" data-a="zip" type="button">Zip oluştur ve indir</button><span id="bdProg" class="muted sm"></span></div>
       <p class="muted xs">Her belgenin açılışı işlem günlüğüne yazılır. Seçim yapılmadıysa liste ekranında kişileri işaretleyip “Belgeleri indir (.zip)” de kullanılabilir.</p>`;
     }
     onClick(e) {
+      const kx = e.target.closest("[data-bdx]");
+      if (kx) {
+        this.ids = this.ids.filter((i) => i !== +kx.dataset.bdx);
+        if (!this.ids.length) this.ids = null;
+        return this.draw();
+      }
       const t = e.target.closest("[data-t],[data-a],[data-bx]");
       if (!t) return;
       if (t.dataset.t) {
@@ -128,6 +137,10 @@
       }
       if (t.dataset.a === "clear") {
         this.rows = [];
+        return this.draw();
+      }
+      if (t.dataset.a === "hepsi") {
+        this.ids = null;
         return this.draw();
       }
       if (t.dataset.a === "go") return this.upload();
@@ -156,6 +169,11 @@
           r.pid = p.id;
           r.how = "varsayılan";
         }
+        this.draw();
+      } else if (t.id === "bdAdd") {
+        const p = this.byLabel.get(t.value);
+        if (p) this.ids = [...new Set([...(this.ids || []), p.id])];
+        else if (t.value.trim()) toast("Listeden bir kişi seçin", "warn");
         this.draw();
       } else if (t.dataset.dt != null) {
         t.checked ? this.dlTur.add(t.dataset.dt) : this.dlTur.delete(t.dataset.dt);
@@ -198,13 +216,13 @@
       const ids = new Set(this.ids || this.people.map((p) => p.id)), sel = this.dlTur;
       const list = this.people.filter((p) => ids.has(p.id)).flatMap((p) => docs.list(p.id).filter((b) => sel.has(b.tur)).map((b) => ({ p, b })));
       if (!list.length) return toast("İndirilecek belge yok", "warn");
-      const zip = new globalThis.JSZip(), used = /* @__PURE__ */ new Set();
+      const zip = new globalThis.JSZip(), used = /* @__PURE__ */ new Set(), tek = new Set(list.map((x) => x.p.id)).size === 1;
       let n = 0;
       try {
         for (const { p, b } of list) {
           prog.textContent = `${++n} / ${list.length} belge hazırlanıyor…`;
           const d = await docs.blob(b.id), ext = (d.name.match(/\.[^.]+$/) || [".bin"])[0], birim = safe(p.org_id ? org.pathNames(p.org_id).slice(-1)[0] : "Birimsiz");
-          let ad = `${birim}/${safe(p.adi_soyadi)} (${safe(p.sicil_no || "sicilsiz")})/${safe(b.tur)}`, yol = ad + ext, k = 2;
+          let ad = tek ? safe(b.tur) : `${birim}/${safe(p.adi_soyadi)} (${safe(p.sicil_no || "sicilsiz")})/${safe(b.tur)}`, yol = ad + ext, k = 2;
           while (used.has(yol)) yol = `${ad}_${k++}${ext}`;
           used.add(yol);
           zip.file(yol, d.bytes);
@@ -212,7 +230,7 @@
         }
         prog.textContent = "Zip sıkıştırılıyor…";
         const blob = await zip.generateAsync({ type: "blob", compression: "STORE" });
-        download(blob, `Ozluk-Belgeler_${(/* @__PURE__ */ new Date()).toISOString().slice(0, 10)}.zip`);
+        download(blob, tek ? `Belgeler_${safe(list[0].p.adi_soyadi)}_${safe(list[0].p.sicil_no || "sicilsiz")}.zip` : `Ozluk-Belgeler_${(/* @__PURE__ */ new Date()).toISOString().slice(0, 10)}.zip`);
         audit.log("Toplu belge indirme", `${list.length} belge, ${new Set(list.map((x) => x.p.id)).size} kişi`);
         prog.textContent = `${list.length} belge indirildi.`;
       } catch (e) {

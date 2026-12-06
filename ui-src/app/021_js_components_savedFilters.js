@@ -25,11 +25,11 @@
       return { f, q: store.get("query") || "" };
     }
     isEmpty({ f, q }) {
-      return !q && Object.keys(f).every((k) => k === "durum" ? (f.durum || "hepsi") === "hepsi" : f[k] == null || f[k] === "" || k === "adv" && !f.adv.some(advActive));
+      return !q && Object.keys(f).every((k) => k === "durum" ? (f.durum || "aktif") === "aktif" : f[k] == null || f[k] === "" || k === "adv" && !f.adv.some(advActive));
     }
     describe({ f, q }) {
       const { org } = this.c, p = [];
-      if (f.durum && f.durum !== "hepsi") p.push(f.durum === "aktif" ? "Aktif" : f.durum === "ayrilan" ? "Ayrılan" : this.c.sgroups.label(f.durum) || f.durum);
+      if (f.durum && f.durum !== "aktif") p.push(f.durum === "hepsi" ? "Ayrılanlar dahil" : f.durum === "ayrilan" ? "Ayrılan" : this.c.sgroups.label(f.durum) || f.durum);
       if (f.org != null) p.push("Bölüm: " + (f.org === "none" ? "şemaya bağlı olmayanlar" : org.get(f.org) ? org.pathText(f.org) : "(silinmiş birim)"));
       if (f.bolum) p.push("Bölüm: " + f.bolum);
       if (f.unvan) p.push("Unvan: " + f.unvan);
@@ -65,7 +65,7 @@
       this.m?.el.isConnected && this.render();
     }
     apply(item) {
-      const { store, org } = this.c, f = { durum: "hepsi", ...item.f };
+      const { store, org } = this.c, f = { durum: "aktif", ...item.f };
       if (f.org != null && f.org !== "none" && !org.get(f.org)) delete f.org;
       for (const k of ["ek", "tk"]) if (f[k] && !FIELD_MAP[f[k]]) {
         delete f[k];
