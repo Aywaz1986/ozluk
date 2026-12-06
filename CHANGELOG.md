@@ -3,6 +3,8 @@
 Biçim: dilim bazlı, en yeni üstte. Sürüm numarası `0.1.<Actions çalışma no>`.
 
 ## [Yayınlanmadı]
+### Dilim 33 — SAT (Satın Alma Takip) mimari çalışması (yalnız belge)
+- `docs/SAT-MIMARI.md`: SAT'ın Özlük içine sekme olarak taşınması için seçenekler, `sat.*` şeması, yetki yalıtımı, port planı, dilimler (S1–S6), riskler ve karar listesi. Kod yazılmadı; karar bekleniyor.
 ### Dilim 32 — Düzeltmeler (sütun menüsü, ayrılanlar, kişi bazlı belge zip)
 - **Sütunlar menüsü:** her sütunu işaretleyince menü ve tablo kaydırması başa atlıyordu; konum artık korunur.
 - **Ayrılanlar:** varsayılan Durum filtresi “Aktif”. Ayrılan personel liste, albüm, analiz kısayolları, kayıtlı filtre ve temizleme sonrası hiçbir yerde görünmez; yalnız Durum kutusundan “Ayrılan” veya “Tümü (ayrılanlar dahil)” seçilince gelir. Sütun menüsündeki Durum öğesi buna uyarlandı.
