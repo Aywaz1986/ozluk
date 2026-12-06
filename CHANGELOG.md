@@ -3,6 +3,10 @@
 Biçim: dilim bazlı, en yeni üstte. Sürüm numarası `0.1.<Actions çalışma no>`.
 
 ## [Yayınlanmadı]
+### Dilim 32 — Düzeltmeler (sütun menüsü, ayrılanlar, kişi bazlı belge zip)
+- **Sütunlar menüsü:** her sütunu işaretleyince menü ve tablo kaydırması başa atlıyordu; konum artık korunur.
+- **Ayrılanlar:** varsayılan Durum filtresi “Aktif”. Ayrılan personel liste, albüm, analiz kısayolları, kayıtlı filtre ve temizleme sonrası hiçbir yerde görünmez; yalnız Durum kutusundan “Ayrılan” veya “Tümü (ayrılanlar dahil)” seçilince gelir. Sütun menüsündeki Durum öğesi buna uyarlandı.
+- **Belge indirme (zip):** Personel kartı › Belgeler’de “⬇ Belgeleri indir (.zip)” (yalnız o kişi); Toplu indirme penceresinde “Kişi seç” (birden çok kişi eklenir/çıkarılır). Tek kişide zip düz yapıdadır ve kişi adıyla adlanır.
 ### Düzeltme — kişiye özel “Değişiklik onaylama” yetkisi kaydedilemiyordu
 - Kullanıcılar ve yetkiler ekranında bir kullanıcıya (ör. İK/Düzenleyici veya Görüntüleyici) **Personel değişikliklerini onaylama** (`onay`) yetkisi verilince “Bilinmeyen yetki kodu: onay” hatası çıkıyordu: C# yetki kodu listesi (`Yetki.Kodlar`) bu kodu içermiyordu. Eklendi.
 - Yeni test (`YetkiKodTests`): C# kod listesi, SQL `yetki_kod` kayıtları ve arayüz yetki listesi aynı olmak zorunda; biri eksik kalırsa CI kırılır.

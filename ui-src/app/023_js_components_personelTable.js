@@ -18,7 +18,7 @@
       });
       bus.on("state", ({ keys }) => {
         if (keys.some((k) => ["filters", "query"].includes(k))) this.sel.clear();
-        if (this.active && keys.some((k) => ["filters", "query", "sort", "page", "pageSize", "cols"].includes(k))) this.refresh(keys.some((k) => ["filters", "cols"].includes(k)));
+        if (this.active && keys.some((k) => ["filters", "query", "sort", "page", "pageSize", "cols"].includes(k))) this.refresh(keys.some((k) => ["filters", "cols"].includes(k)), keys.includes("cols") && !keys.some((k) => ["filters", "query", "sort", "page", "pageSize"].includes(k)));
       });
       document.addEventListener("click", (e) => {
         // İşaretleme sonrası araç çubuğu yeniden çizilir; hedef DOM'dan düşmüş olabilir, bu "dışarı tıklama" sayılmaz
@@ -51,15 +51,24 @@
     allColumns() {
       return [...COLUMNS, ...orgColumns(this.c.org)];
     }
-    refresh(toolbar = true) {
+    refresh(toolbar = true, koru = false) {
       const { store, org } = this.c, fo = store.get("filters").org;
       if (typeof fo === "number" && !org.get(fo)) {
         store.set({ filters: { ...store.get("filters"), org: void 0 } });
         return;
       }
+      // Sütunlar menüsünde işaretleme yapınca araç çubuğu yeniden çizilir; menünün ve tablonun kaydırma konumu başa atlamasın
+      const cm = this.root.querySelector(".colmenu"), tw = this.root.querySelector("#twrap");
+      const kon = { cm: cm?.scrollTop || 0, ty: tw?.scrollTop || 0, tx: tw?.scrollLeft || 0 };
       if (toolbar) this.renderBar();
       this.renderChips();
       this.renderTable();
+      const cm2 = this.root.querySelector(".colmenu"), tw2 = this.root.querySelector("#twrap");
+      if (cm2 && !cm2.classList.contains("hidden")) cm2.scrollTop = kon.cm;
+      if (tw2) {
+        tw2.scrollLeft = kon.tx;
+        if (koru) tw2.scrollTop = kon.ty;
+      }
     }
     renderBar() {
       const { store, repo, org } = this.c;
@@ -71,7 +80,7 @@
       ${tree ? '<div class="fl2 ft-form">Bölüm<div id="orgFilter"></div></div>' : `<label class="fl2 ft-form">Bölüm <select class="sel ft-form" data-f="bolum">${opt([...repo.distinct("bolum"), NONE_BOLUM], f.bolum, "Tümü")}</select></label>`}
       ${FIELD_MAP.unvan ? `<label class="fl2 ft-form">Unvan <select class="sel ft-form" data-f="unvan">${opt([...repo.distinct("unvan"), NONE_BOLUM], f.unvan, "Tümü")}</select></label>` : ""}
       <label class="fl2 ft-form">Durum <select class="sel ft-form" data-f="durum">
-        ${[["hepsi", "Tümü"], ["aktif", "Aktif"], ["ayrilan", "Ayrılan"], ...this.c.sgroups.list().map((g) => ["grp:" + g.id, g.ad])].map(([v, l]) => `<option value="${esc(v)}" ${(f.durum || "hepsi") === v ? "selected" : ""}>${esc(l)}</option>`).join("")}</select></label>
+        ${[["aktif", "Aktif (varsayılan)"], ["ayrilan", "Ayrılan"], ["hepsi", "Tümü (ayrılanlar dahil)"], ...this.c.sgroups.list().map((g) => ["grp:" + g.id, g.ad])].map(([v, l]) => `<option value="${esc(v)}" ${(f.durum || "aktif") === v ? "selected" : ""}>${esc(l)}</option>`).join("")}</select></label>
       ${FIELD_MAP.masraf_yeri ? `<label class="fl2 ft-form">Masraf yeri <select class="sel ft-form" data-f="masrafYeri">${opt([...repo.distinct("masraf_yeri"), NONE_BOLUM], f.masrafYeri, "Tümü")}</select></label>` : ""}
       <div class="grow"></div>
       <button class="btn" data-act="savedf" type="button">Kayıtlı filtreler${this.saved.list().length ? ` (${this.saved.list().length})` : ""}</button>
@@ -253,7 +262,7 @@
       else if (act === "album") store.set({ albumIds: [...this.sel], view: "album" });
       else if (act === "import") bus.emit("import:open");
       else if (act === "clear") {
-        store.set({ filters: { durum: "hepsi" }, query: "", page: 1 });
+        store.set({ filters: { durum: "aktif" }, query: "", page: 1 });
         this.adv.sync();
       } else if (act === "rmchip") {
         const f = { ...store.get("filters") };
