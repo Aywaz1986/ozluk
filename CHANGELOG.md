@@ -3,6 +3,9 @@
 Biçim: dilim bazlı, en yeni üstte. Sürüm numarası `0.1.<Actions çalışma no>`.
 
 ## [Yayınlanmadı]
+### Dilim 31 — Sütun menüsü genişliği
+- Sütun başlığı menüsü (Excel tarzı filtre) dardı; uzun bölüm adları okunmuyordu. Menü artık en uzun değere göre **otomatik genişler** (270–560 px), uzun değerler kesilmek yerine alt satıra sarılır.
+- Menünün sağ kenarı/alt köşesi **sürüklenerek** genişletilebilir; seçilen genişlik bu bilgisayarda hatırlanır (`ozluk_hf_w`).
 ### Dilim 30 — Bağlantı sınaması
 - Bazı bilgisayarlarda "error: 0 – The wait operation timed out" (TCP zaman aşımı) alınıyor. "Sunucuya bağlanılamadı" ekranına ve yönetici bağlantı formuna **Bağlantıyı sına** düğmesi eklendi; SQL'e bağlı olmadan sırayla: bilgisayar/ağ bilgisi (Wi-Fi/kablo, VPN, IP, ağ geçidi, DNS), ad çözümleme, ping, TCP port (3 deneme), port erişilemezse yol izleme, port açıksa SQL oturumu denenir. Sonuç kararla özetlenir (DNS / güvenlik duvarı-VLAN-VPN / port reddi / kararsız / yavaş / SQL hatası) ve **rapor kopyalanıp BT'ye iletilebilir** veya .txt kaydedilir. Hiçbir veri okunmaz/yazılmaz; parola rapora yazılmaz.
 - Port açıkken **paket boyutu (MTU)** ölçülür; "wait operation timed out" + düşük MTU (kılavuzdaki bilinen pre-login/MTU sorunu) ayrı kararla bildirilir.
