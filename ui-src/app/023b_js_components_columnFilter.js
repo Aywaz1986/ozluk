@@ -78,10 +78,34 @@
       });
       this.draw();
       document.body.appendChild(el);
+      this.genislik();
       const r = anchor.getBoundingClientRect();
       el.style.left = Math.max(8, Math.min(r.left, innerWidth - el.offsetWidth - 8)) + "px";
       el.style.top = Math.min(r.bottom + 4, Math.max(8, innerHeight - el.offsetHeight - 8)) + "px";
       (el.querySelector(".hfq") || el.querySelector("button"))?.focus();
+    }
+    // Genişlik: kullanıcının daha önce sürükleyip ayarladığı değer, yoksa en uzun değere göre otomatik (270–560 px)
+    genislik() {
+      const el = this.el, max = Math.min(innerWidth - 16, 560);
+      let w = 0;
+      try { w = Number(localStorage.getItem("ozluk_hf_w")) || 0; } catch { w = 0; }
+      if (!w) {
+        el.classList.add("hfolc");
+        el.style.width = "max-content";
+        w = Math.max(270, Math.ceil(el.offsetWidth) + 18);
+        el.classList.remove("hfolc");
+      }
+      w = Math.max(240, Math.min(w, max));
+      el.style.width = w + "px";
+      this.w0 = w;
+      // Kenardan sürüklenerek genişletilirse değer hatırlanır
+      el.addEventListener("pointerup", () => {
+        const n = Math.round(el.getBoundingClientRect().width);
+        if (Math.abs(n - this.w0) > 3) {
+          this.w0 = n;
+          try { localStorage.setItem("ozluk_hf_w", String(n)); } catch {}
+        }
+      });
     }
     close() {
       this.el?.remove();

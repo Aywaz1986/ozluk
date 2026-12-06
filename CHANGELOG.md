@@ -7,6 +7,9 @@ Biçim: dilim bazlı, en yeni üstte. Sürüm numarası `0.1.<Actions çalışma
 - **Sütunlar menüsü:** her sütunu işaretleyince menü ve tablo kaydırması başa atlıyordu; konum artık korunur.
 - **Ayrılanlar:** varsayılan Durum filtresi “Aktif”. Ayrılan personel liste, albüm, analiz kısayolları, kayıtlı filtre ve temizleme sonrası hiçbir yerde görünmez; yalnız Durum kutusundan “Ayrılan” veya “Tümü (ayrılanlar dahil)” seçilince gelir. Sütun menüsündeki Durum öğesi buna uyarlandı.
 - **Belge indirme (zip):** Personel kartı › Belgeler’de “⬇ Belgeleri indir (.zip)” (yalnız o kişi); Toplu indirme penceresinde “Kişi seç” (birden çok kişi eklenir/çıkarılır). Tek kişide zip düz yapıdadır ve kişi adıyla adlanır.
+### Dilim 31 — Sütun menüsü genişliği
+- Sütun başlığı menüsü (Excel tarzı filtre) dardı; uzun bölüm adları okunmuyordu. Menü artık en uzun değere göre **otomatik genişler** (270–560 px), uzun değerler kesilmek yerine alt satıra sarılır.
+- Menünün sağ kenarı/alt köşesi **sürüklenerek** genişletilebilir; seçilen genişlik bu bilgisayarda hatırlanır (`ozluk_hf_w`).
 ### Dilim 30 — Bağlantı sınaması
 - Bazı bilgisayarlarda "error: 0 – The wait operation timed out" (TCP zaman aşımı) alınıyor. "Sunucuya bağlanılamadı" ekranına ve yönetici bağlantı formuna **Bağlantıyı sına** düğmesi eklendi; SQL'e bağlı olmadan sırayla: bilgisayar/ağ bilgisi (Wi-Fi/kablo, VPN, IP, ağ geçidi, DNS), ad çözümleme, ping, TCP port (3 deneme), port erişilemezse yol izleme, port açıksa SQL oturumu denenir. Sonuç kararla özetlenir (DNS / güvenlik duvarı-VLAN-VPN / port reddi / kararsız / yavaş / SQL hatası) ve **rapor kopyalanıp BT'ye iletilebilir** veya .txt kaydedilir. Hiçbir veri okunmaz/yazılmaz; parola rapora yazılmaz.
 - Port açıkken **paket boyutu (MTU)** ölçülür; "wait operation timed out" + düşük MTU (kılavuzdaki bilinen pre-login/MTU sorunu) ayrı kararla bildirilir.

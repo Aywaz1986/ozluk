@@ -59,6 +59,7 @@ Ayrıntı: [`docs/PLAN.md`](docs/PLAN.md). Değişiklik geçmişi: [`CHANGELOG.m
 | 28 | Telefon rehberi: Google uyumlu .vcf (bayt katlama, dahili ayrı satır), isim ön eki; exe simgesi | sınandı (kullanıcı, 19.11.2026); docs/test-dilim-28.md |
 | 29 | Sütun başlığı menüsü (Excel tarzı sırala/filtrele); Genel analiz kartlarını sürükle-bırak sıralama | sınandı (kullanıcı, 19.11.2026); docs/test-dilim-29.md |
 | 30 | Bağlantı sınaması (ad çözümleme, ping, TCP port, yol izleme, SQL oturumu; BT raporu) | kodlandı; docs/test-dilim-30.md |
+| 31 | Sütun menüsü genişliği (otomatik + sürükleyerek, hatırlanır) | kodlandı; docs/test-dilim-31.md |
 | 32 | Düzeltmeler: sütun menüsü kaydırma, ayrılanlar varsayılan gizli, kişi bazlı belge zip | kodlandı; docs/test-dilim-32.md |
 | 26 | Telefon rehberi: Dışa aktar › .vcf / Outlook CSV / Google CSV (sunucu verisi + elle alanlar) | sınandı (kullanıcı, 19.11.2026); docs/test-dilim-26.md |
 | 25 | Otomatik test: CI'da gerçek SQL Server testi, arayüz duman testi, uygulama içi "Sunucu denetimi" | sınandı (kullanıcı, 19.11.2026); docs/test-dilim-25.md |
