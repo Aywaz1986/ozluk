@@ -23,14 +23,7 @@ public class KullaniciYetkiTests
         Assert.Equal("dogrulama", e.Code);
     }
 
-    [Fact]
-    public void Sql_kodlari_csharp_listesiyle_ayni()
-    {
-        var sql = Betik();
-        var tablo = sql[sql.IndexOf("INSERT dbo.yetki_kod", StringComparison.Ordinal)..sql.IndexOf("INSERT dbo.rol_yetki", StringComparison.Ordinal)];
-        var kodlar = Regex.Matches(tablo, @"\(N'(\w+)', N'").Select(m => m.Groups[1].Value).OrderBy(x => x).ToArray();
-        Assert.Equal(Yetki.Kodlar.OrderBy(x => x).ToArray(), kodlar);
-    }
+    // SQL/C#/arayüz yetki kodu eşleşmesi tüm betikleri tarayan YetkiKodTests içinde (onay kodu 018 betiğinde eklendi)
 
     [Fact]
     public void Rol_varsayilanlari_YETKI_belgesiyle_uyumlu()
