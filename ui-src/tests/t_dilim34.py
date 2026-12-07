@@ -14,6 +14,8 @@ SAT='''
  if(m.cmd==="satSil"){const s=window.__sat;s.rows=s.rows.filter(r=>r.id!==m.args.id);return R({tamam:true})}
  if(m.cmd==="satHavuzYaz"){const s=window.__sat;for(const o of m.args.ops){if(o.t==="e")s.havuz.push({kategori:o.kategori,deger:o.deger});else s.havuz=s.havuz.filter(h=>!(h.kategori===o.kategori&&h.deger===o.deger))}return R({tamam:true})}
  E("komut","bilinmiyor "+m.cmd)}}};})();'''
+import re as _re
+MOCK=_re.sub(r'/\*SATVARSAYILAN\*/.*?/\*SATSON\*/','',MOCK,flags=_re.S)
 MOCK=MOCK.replace(' E("komut","bilinmiyor "+m.cmd)}}};})();',SAT)
 sorun=[]
 def bekle(pg,ms=300): pg.wait_for_timeout(ms)

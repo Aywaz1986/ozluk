@@ -68,7 +68,7 @@ BEGIN
               sehir, sat_aciklamasi, sat_firma, sat_tutari, para_birimi, masraf_yeri, pyp, ana_hesap, sorumlu_muhendis, sat_emri,
               sas_emri, ek_sat_emri, red_nedeni, cep_tel, e_mail, duzenleme_gcm,
               CONVERT(NVARCHAR(30), created_at, 126) AS created_at, CONVERT(NVARCHAR(30), updated_at, 126) AS updated_at,
-              CONVERT(NVARCHAR(40), rv, 1) AS rv
+              CONVERT(VARCHAR(40), CONVERT(VARBINARY(8), rv), 1) AS rv
        FROM dbo.satinalma WHERE silindi_zaman IS NULL ORDER BY id FOR JSON PATH) AS satirlar,
       (SELECT kategori, deger FROM dbo.sat_havuz ORDER BY kategori, deger FOR JSON PATH) AS havuz,
       @rol AS rol
@@ -139,7 +139,7 @@ BEGIN
     WHERE LTRIM(RTRIM(ISNULL(v.d, N''))) <> N''
       AND NOT EXISTS (SELECT 1 FROM dbo.sat_havuz h WHERE h.kategori = v.k AND h.deger = LTRIM(RTRIM(v.d)));
     COMMIT;
-    SELECT @id AS id, CONVERT(NVARCHAR(40), rv, 1) AS rv FROM dbo.satinalma WHERE id = @id;
+    SELECT @id AS id, CONVERT(VARCHAR(40), CONVERT(VARBINARY(8), rv), 1) AS rv FROM dbo.satinalma WHERE id = @id;
 END;
 GO
 

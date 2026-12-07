@@ -48,6 +48,7 @@ MOCK='''
  if(m.cmd==="outlookTaslak"){window.__ol=(window.__ol||[]);window.__ol.push({to:m.args.to,kaydet:m.args.kaydet,ek:m.args.ek.map(e=>[e.ad,e.veri.length])});if(window.__olfail)return E("outlook","Klasik Outlook bulunamadı.");return R({tamam:true})}
  if(m.cmd==="asgariSurumOku")return R({asgari:"0.1.5",uygulama:"0.1.30",sema:14});
  if(m.cmd==="asgariSurumAyarla"){window.__asg=m.args.surum;if(window.__asgfail)return E("dogrulama","Asgari sürüm çalışan sürümden (0.1.30) büyük olamaz; kendinizi kilitlersiniz.");return R(true)}
+ /*SATVARSAYILAN*/if(m.cmd==="satYukle")return R({satirlar:[],havuz:[],rol:"yonetici"});/*SATSON*/
  E("komut","bilinmiyor "+m.cmd)}}};})();
 '''
 P=sync_playwright().start()

@@ -32,7 +32,7 @@
       { title: "Görev ve Mali Bilgiler", fields: ["sat_tarihi", "sat_adeti", "olcu_birimi", "sehir", "sat_firma", "sat_tutari", "para_birimi", "masraf_yeri", "pyp", "ana_hesap"] },
       { title: "SAT Emri", fields: ["sat_emri", "sas_emri", "ek_sat_emri", "red_nedeni"] }
     ];
-    let rows = [], pools = {}, root = null, overlay = null, active = false, loading = false;
+    let rows = [], pools = {}, root = null, overlay = null, active = false;
     let expandedId = null, searchTerm = "", poolActiveTab = "bolge", modalGuard = false;
     let filterState = { tarihBas: "", tarihBit: "", bolge: "", personel: "", onayci: "", sadeceEksikEmri: false, kart: "" };
     let sortState = { col: "id", dir: "desc" };
@@ -130,13 +130,12 @@
       return m || null;
     }
     async function load() {
-      loading = true;
-      try {
+      {
         const d = await call("satYukle");
         rows = d.satirlar || [];
         pools = {};
         (d.havuz || []).forEach((h) => { (pools[h.kategori] = pools[h.kategori] || []).push(h.deger); });
-      } finally { loading = false; }
+      }
     }
     function toast2(msg, kind) { toast(msg, kind === "err" ? "err" : "ok"); }
 
