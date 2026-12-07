@@ -3,6 +3,15 @@
 Biçim: dilim bazlı, en yeni üstte. Sürüm numarası `0.1.<Actions çalışma no>`.
 
 ## [Yayınlanmadı]
+### Dilim 33 — SAT (Satın Alma Takip) mimari çalışması
+- `docs/SAT-MIMARI.md`: SAT'ın Özlük içine sekme olarak taşınması (aynı exe, `dbo` içinde, mevcut roller/personel ortak).
+### Dilim 34 — Satın Almalar sekmesi (SAT arayüzü Özlük'e taşındı; S1–S3)
+- **Yeni sol menü: "Satın Almalar"** (yalnız yönetici ve İK görür; Görüntüleyici/Personel görmez). SAT takip aracının arayüzü birebir taşındı: arama (Türkçe katlamalı), gelişmiş filtre, özet kartları (kayıt, para birimi toplamları, SAT emri eksik, reddedilen), sütun sıralama, açılır detay paneli, yazdırma (düzenleme geçmişi seçenekli).
+- **Yalnız yönetici** ekler, düzenler, **kopyalayıp yeni kayıt** yapar, siler, havuzları yönetir. İK yalnız görür.
+- Her düzenlemede değişen alanlar "Düzenleme Geçmişi"ne satır satır yazılır (kullanıcı adıyla). Başka biri aynı kaydı değiştirmişse (`rv`) kayıt reddedilir, liste yenilenir.
+- Sorumlu Personel/Onaycı listesi Özlük personelinden gelir (ayrılanlar hariç); seçilince sicil, telefon, e-posta, masraf yeri, ana hesap otomatik dolar. Listede olmayan kişi elle yazılabilir.
+- SQL **026** (`dbo.satinalma`, `dbo.sat_havuz`, `sp_sat_yukle/kaydet/sil/havuz_yaz`; SINANMADI). Köprü: `satYukle`, `satKaydet`, `satSil`, `satHavuzYaz`. Yeni sunucu yetki kodu yok (rol denetimi yordamda).
+- Sonraki dilimler: havuz/personel ince ayar, Excel/SQLite içe aktarma, mükerrer SAT, Excel dışa aktarma, günlük görüntüleyici, `satinalma.db` taşıma.
 ### Dilim 32 — Düzeltmeler (sütun menüsü, ayrılanlar, kişi bazlı belge zip)
 - **Sütunlar menüsü:** her sütunu işaretleyince menü ve tablo kaydırması başa atlıyordu; konum artık korunur.
 - **Ayrılanlar:** varsayılan Durum filtresi “Aktif”. Ayrılan personel liste, albüm, analiz kısayolları, kayıtlı filtre ve temizleme sonrası hiçbir yerde görünmez; yalnız Durum kutusundan “Ayrılan” veya “Tümü (ayrılanlar dahil)” seçilince gelir. Sütun menüsündeki Durum öğesi buna uyarlandı.

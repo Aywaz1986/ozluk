@@ -73,6 +73,8 @@ SQL gerektirmeyen dilimler sunucudan bağımsız yazılır. Tahmin haftadır, te
 | 30 | Bağlantı sınaması (ad çözümleme, ping, TCP port, yol izleme, SQL oturumu; BT raporu) | kodlandı; docs/test-dilim-30.md |
 | 31 | Sütun menüsü genişliği (otomatik + sürükleyerek, hatırlanır) | kodlandı; docs/test-dilim-31.md |
 | 32 | Düzeltmeler: sütun menüsü kaydırma, ayrılanlar varsayılan gizli, kişi bazlı belge zip | kodlandı; docs/test-dilim-32.md |
+| 33 | SAT mimari çalışması | belge: docs/SAT-MIMARI.md |
+| 34 | Satın Almalar sekmesi (SAT arayüzü; ekle/düzenle/kopyala/sil yalnız yönetici, İK görür; SQL 026) | kodlandı; SQL sınanmadı; docs/test-dilim-34.md |
 | 26 | Telefon rehberi: Dışa aktar › .vcf / Outlook CSV / Google CSV (sunucu verisi + elle alanlar) | sınandı (kullanıcı, 19.11.2026); docs/test-dilim-26.md |
 | 25 | Otomatik test: CI'da gerçek SQL Server testi, arayüz duman testi, uygulama içi "Sunucu denetimi" | sınandı (kullanıcı, 19.11.2026); docs/test-dilim-25.md |
 | 24 | Cam temalar: Buzul, Gece Camı, Gün Batımı, Okyanus + alan stilleri (menü, buton, tablo, kart, modal) | kodlandı; docs/test-dilim-24.md |

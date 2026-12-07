@@ -117,6 +117,7 @@
       this.dash = new DashboardView(ctx);
       this.album = new AlbumView(ctx);
       this.reqView = new RequestsView(ctx);
+      this.sat = new SatView(ctx);
       this.selfCard = new SelfCard(ctx);
       this.inbox = ctx.inbox = new ChangeInbox(ctx);
       this.reqDlg = new InfoRequestDialog(ctx);
@@ -254,7 +255,7 @@
       const show = () => {
         const v = store.get("view");
         document.body.classList.toggle("no-wm", v === "album");
-        const comp = v === "kendi" ? this.selfCard : v === "liste" ? this.table : v === "album" ? this.album : v === "talep" ? this.reqView : this.dash;
+        const comp = v === "kendi" ? this.selfCard : v === "liste" ? this.table : v === "album" ? this.album : v === "talep" ? this.reqView : v === "sat" ? this.sat : this.dash;
         if (cur && cur !== comp) cur.unmount();
         if (cur === comp) return;
         cur = comp;

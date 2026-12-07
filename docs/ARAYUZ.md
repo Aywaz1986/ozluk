@@ -51,6 +51,10 @@ Her yeni komut bu tabloya eklenir (dilim bitiş şartı).
 | `ben` | — | …, yetkiler (etkin yetki JSON) | kayıtlı | 9a |
 | `talepYukle` | son, adet | satirlar, son, bitti | kayıtlı kullanıcı; yanıt yalnızca yönetici/İK | 8c |
 | `talepYaz` | ops[] (`a` ekle, `u` güncelle) | harita [[n,id]] | yönetici/İK + yazma kapsamı, en çok 500 işlem | 8c |
+| `satYukle` | — | {satirlar[], havuz[], rol} | yönetici/İK (Satın Almalar, Dilim 34) | 34 |
+| `satKaydet` | id?, rv?, alanlar{} | {id, rv} | yalnız yönetici; `id` yoksa yeni; rv uyuşmazsa çakışma hatası; kullanılan havuz değerleri havuza eklenir | 34 |
+| `satSil` | id | {tamam} | yalnız yönetici; yumuşak silme | 34 |
+| `satHavuzYaz` | ops[] (`t`: e/s, kategori, deger) | {tamam} | yalnız yönetici, en çok 500 işlem | 34 |
 | `belgeTasi` | kaynak, hedef | tasinan | yalnızca yönetici, iki kayıt kapsamda | 8b |
 | `personelEkleToplu` | kayitlar [{alanlar, foto}] (≤200) | sonuc: [{id, rv}] | yazma kapsamı; tek işlemde, hata varsa hiçbiri yazılmaz | 8a |
 | `gunlukYaz` | tur, aciklama, ilgili | tamam | yalnızca beyaz liste türleri (Dışa aktarma, İçe aktarma, Mükerrer, Birleştirme, Erişim) | 8a |

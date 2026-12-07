@@ -899,6 +899,7 @@ ${yok ? "" : '<button id="srvRe">Yeniden dene</button> <button id="srvSin" type=
       document.body.classList.add("srv");
       document.body.classList.toggle("personel", this.me.rol === "personel");
       if (this.me.rol === "personel") store.set({ view: "kendi" });
+      { const sb = document.querySelector('[data-nav="sat"]'); if (sb) sb.style.display = SatView.gorebilir(this.me) ? "" : "none"; }
       this._wire();
       store.set({ readOnly: false, folderName: this._yonetici() ? this._host() : "SQL Server" });
       access.apply();

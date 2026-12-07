@@ -111,6 +111,7 @@ public class MainForm : Form
             SchemaCommands.Register(reg);
             KimlikCommands.Register(reg);
             PersonelCommands.Register(reg);
+            SatCommands.Register(reg);
             SaglikCommands.Register(reg);
             var state = new AppState(loc);
             var zoomDosya = Path.Combine(userData, "zoom.txt");
