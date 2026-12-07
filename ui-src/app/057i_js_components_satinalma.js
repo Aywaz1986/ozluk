@@ -122,7 +122,7 @@
         return ctx.database.all("SELECT adi_soyadi AS ad_soyad, sicil_no, gsm_no AS cep_tel, e_mail, masraf_yeri, ana_hesap FROM personeller WHERE ayrilis_tarihi IS NULL OR ayrilis_tarihi='' ORDER BY adi_soyadi COLLATE NOCASE");
       } catch (e) { return []; }
     }
-    const findPersonel = (ad) => getPersonelList().find((p) => p.ad_soyad === (ad || "").trim()) || null;
+    const findPersonel = (ad) => { const t = normName(ad); return t ? getPersonelList().find((p) => normName(p.ad_soyad) === t) || null : null; };
     function findSimilarPersonel(ad) {
       const target = normName(ad);
       if (!target) return null;
@@ -410,9 +410,10 @@
     // ---------- kayıt formu (SAT 15) ----------
     function personelOptionsHtml(selected) {
       const list = getPersonelList();
+      const eslesen = selected ? findPersonel(selected) : null;   // büyük/küçük harf ve boşluk farkı yok sayılır (UMUT SEYHAN = Umut Seyhan)
       let html = `<option value="">Seçiniz...</option>`;
-      list.forEach((p) => { html += `<option value="${esc(p.ad_soyad)}" ${p.ad_soyad === selected ? "selected" : ""}>${esc(p.ad_soyad)}</option>`; });
-      if (selected && !list.some((p) => p.ad_soyad === selected)) html += `<option value="${esc(selected)}" selected>${esc(selected)} (listede yok)</option>`;
+      list.forEach((p) => { html += `<option value="${esc(p.ad_soyad)}" ${eslesen && p.ad_soyad === eslesen.ad_soyad ? "selected" : ""}>${esc(p.ad_soyad)}</option>`; });
+      if (selected && !eslesen) html += `<option value="${esc(selected)}" selected>${esc(selected)} (listede yok)</option>`;
       return html + `<option value="__new__">+ Listede olmayan kişi yaz...</option>`;
     }
     function poolOptionsHtml(kategori, selected) {

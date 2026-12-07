@@ -62,6 +62,13 @@ elif "birleştirmede elenen değer \"Acme Kopya\"" not in bk[0]["alanlar"]["duze
 if pg.evaluate("document.querySelectorAll('#satTableBody > tr:not(.detail-row)').length")!=3: sorun.append("birleştirme sonrası 3 satır değil")
 pg.click("#satDup"); bekle(pg,300)
 if pg.query_selector("#dupGo"): sorun.append("mükerrer kalmamasına rağmen pencere açıldı")
+# büyük/küçük harf farkı: "KİŞİ 1" kaydı personel listesindeki "Kişi 1" ile eşleşmeli
+pg.evaluate("(()=>{const r=window.__sat.rows.reduce((a,b)=>b.id>a.id?b:a);r.sorumlu_personel='KİŞİ 1'})()")
+pg.click("[data-nav=liste]"); bekle(pg,300); pg.click("[data-nav=sat]"); pg.wait_for_selector("#satTable tbody tr"); bekle(pg,500)
+pg.click("#satTableBody tr:not(.detail-row) >> nth=0 >> .row-actions button >> nth=0"); pg.wait_for_selector("#f_sorumlu_personel"); bekle(pg,200)
+sv=pg.evaluate("document.getElementById('f_sorumlu_personel').value"); st=pg.evaluate("document.querySelector('#f_sorumlu_personel option:checked').textContent")
+if sv!="Kişi 1" or "listede yok" in st: sorun.append(f"büyük/küçük harf eşleşmedi: {sv!r} {st!r}")
+pg.keyboard.press("Escape"); bekle(pg,200)
 # İK: yeni düğmeler yok, Excel var
 pg2,_=run("ik",'[{"kod":"edit"}]'); pg2.click("[data-nav=sat]"); pg2.wait_for_selector("#satTable tbody tr"); bekle(pg2,300)
 if pg2.query_selector("#satImport") or pg2.query_selector("#satDup"): sorun.append("İK için içe aktar/mükerrer görünüyor")
