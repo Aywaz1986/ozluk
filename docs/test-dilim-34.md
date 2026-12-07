@@ -1,6 +1,6 @@
 # Dilim 34 sınama listesi — Satın Almalar (SQL 026 sunucuda sınanmadı)
 
-Önkoşul: yeni exe açılınca şema 026 otomatik uygulanır. Yönetici ve İK hesabıyla denenir.
+Önkoşul: db_owner hesabıyla `OzlukDemo.exe --sqltest` › Bağlan › **Şema kurulumu** (uygulama şemayı kendiliğinden kurmaz; 026 bekleyen olarak görünür). Yönetici ve İK hesabıyla denenir.
 
 | # | Kim | Ne yapar | Beklenen |
 |---|---|---|---|

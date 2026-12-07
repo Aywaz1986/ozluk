@@ -199,6 +199,11 @@ C.push(n("Başka yönetici aynı kaydı değiştirmişse kaydetme reddedilir; li
 C.push(h2("12A.2 Havuzlar"));
 C.push(p("**Havuzları Yönet** SAT Bölgesi, SAT Türü, Ölçü Birimi, Şehir, Para Birimi ve Merkezi Satınalma SRM listelerini düzenler. Havuzdan değer silmek mevcut kayıtları değiştirmez. Personel listesi Özlük personelinden gelir, burada yönetilmez."));
 
+C.push(h2("12A.3 Excel, içe aktarma ve mükerrer SAT"));
+C.push(b("**⬇ Excel'e Aktar:** listede görünen (süzülmüş) kayıtları Excel dosyası olarak indirir; yönetici ve İK kullanır."));
+C.push(b("**İçe Aktar (yönetici):** eski `satinalma.db` dosyasını (kayıtlar, düzenleme geçmişi, havuzlar) ya da Excel/CSV dosyasını seçin. Önizlemede kaç kayıt bulunduğu ve kaçının sunucuda zaten olduğu görünür; aynısı olanlar varsayılan atlanır. **Aktar**’a basmadan hiçbir şey yazılmaz."));
+C.push(b("**Mükerrer SAT (yönetici):** aynı SAT emri birden fazla kayıtta geçiyorsa gruplar. Her grupta ana kaydı ve farklı değerli alanlardan hangisinin kalacağını seçip **Birleştir** deyin; diğer kayıtlar silinir, elenen değerler düzenleme geçmişine yazılır."));
+
 C.push(h1("13. Sık sorulan sorular"));
 C.push(tbl([3300,6060],[["Sorun","Çözüm"],["“Bağlantı ayarı yapılmamış”","Sunucu tanımı bu bilgisayarda yok; yöneticinize başvurun."],["Açıldı ama hiçbir kişi görünmüyor","Kullanıcılar listesinde kaydınız yok ya da kapsamınız dışındasınız. Yöneticiden kayıt isteyin."],["Personel hesabında düzenleme yok","Yönetici ilgili alanlara Onaylı/Onaysız hak vermemiş olabilir; Ayarlar › Özel alanlar."],["Kartta bir alan görünmüyor","Alanın görünürlüğü bu birim/duruma kapalı ya da personel hakkı Gizli olabilir."],["Ayar değişikliğim diğerlerinde yok","Diğer kullanıcılar yaklaşık 20 saniye içinde alır."],["Sonuç tablosunda kayıt eksik","Filtreler ve “ayrılan” dışlaması açık olabilir; filtreleri temizleyin."],["Outlook açılmıyor","Talep yine kaydolur; indirilen .eml/Excel ile elle gönderin."]]));
 

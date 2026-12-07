@@ -55,6 +55,8 @@ Her yeni komut bu tabloya eklenir (dilim bitiş şartı).
 | `satKaydet` | id?, rv?, alanlar{} | {id, rv} | yalnız yönetici; `id` yoksa yeni; rv uyuşmazsa çakışma hatası; kullanılan havuz değerleri havuza eklenir | 34 |
 | `satSil` | id | {tamam} | yalnız yönetici; yumuşak silme | 34 |
 | `satHavuzYaz` | ops[] (`t`: e/s, kategori, deger) | {tamam} | yalnız yönetici, en çok 500 işlem | 34 |
+| `satTopluEkle` | satirlar[] (≤1000), havuz[]?, kaynak? | {eklenen} | yalnız yönetici; içe aktarma, tek işlem | 35 |
+| `satBirlestir` | ops[] ({ana, sil[], alanlar{}, etiket}) | {grup, silinen} | yalnız yönetici; mükerrer SAT birleştirme, tek işlem | 35 |
 | `belgeTasi` | kaynak, hedef | tasinan | yalnızca yönetici, iki kayıt kapsamda | 8b |
 | `personelEkleToplu` | kayitlar [{alanlar, foto}] (≤200) | sonuc: [{id, rv}] | yazma kapsamı; tek işlemde, hata varsa hiçbiri yazılmaz | 8a |
 | `gunlukYaz` | tur, aciklama, ilgili | tamam | yalnızca beyaz liste türleri (Dışa aktarma, İçe aktarma, Mükerrer, Birleştirme, Erişim) | 8a |

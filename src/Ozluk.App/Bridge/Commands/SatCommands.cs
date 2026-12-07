@@ -13,5 +13,10 @@ public static class SatCommands
             a.GetProperty("alanlar")));
         r.Register("satSil", async (st, a) => await new SatService(st.RequireSql).SilAsync(Args.I(a, "id")));
         r.Register("satHavuzYaz", async (st, a) => await new SatService(st.RequireSql).HavuzYazAsync(a.GetProperty("ops")));
+        r.Register("satTopluEkle", async (st, a) => await new SatService(st.RequireSql).TopluEkleAsync(
+            a.GetProperty("satirlar"),
+            a.TryGetProperty("havuz", out var h) ? h : null,
+            a.TryGetProperty("kaynak", out var k) && k.ValueKind == JsonValueKind.String ? k.GetString() : null));
+        r.Register("satBirlestir", async (st, a) => await new SatService(st.RequireSql).BirlestirAsync(a.GetProperty("ops")));
     }
 }
