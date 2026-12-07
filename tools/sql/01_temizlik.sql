@@ -54,6 +54,8 @@ BEGIN TRY
     DELETE FROM dbo.belgeler;
     DELETE FROM dbo.personel_degisiklik;
     DELETE FROM dbo.islem_log;
+    DELETE FROM dbo.satinalma;
+    DELETE FROM dbo.sat_havuz;
     DELETE FROM dbo.personeller;
     UPDATE dbo.kullanicilar SET kapsam_org_id = NULL WHERE kapsam_org_id IS NOT NULL;   -- pasif oldukları için erişim yok
     DELETE FROM dbo.organizasyon;

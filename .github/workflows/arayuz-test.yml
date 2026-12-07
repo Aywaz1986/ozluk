@@ -32,3 +32,4 @@ jobs:
           python t_listcheck.py
           python t_sutunfiltre.py
           python t_dilim32.py
+          python t_dilim34.py

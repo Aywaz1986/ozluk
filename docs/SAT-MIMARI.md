@@ -1,6 +1,6 @@
 # Satın Alma Takip (SAT) — Özlük içine sekme olarak taşıma: mimari
 
-Durum: **onaylanan yön, kod yok** (6.12.2026, 2. sürüm). Kaynak: `Aywaz1986/satinalma-takip-araci` (v16, tek dosya HTML + SQLite, ≈ 500 satır gerçek veri).
+Durum: **S1–S3 kodlandı (Dilim 34)**: tablolar, liste/form/detay/havuz/yazdır; kalan: içe/dışa aktarma, mükerrer SAT, günlük, taşıma. Kararlar 6.12.2026. Uygulamada değişenler: görme yalnız yönetici + İK (Görüntüleyici/Personel görmez); alanlar SAT v16 gibi METİN tutuldu (tipli sütun değil); `satinalma_gecmis` tablosu yok, geçmiş SAT'taki gibi `duzenleme_gcm` metninde; ayrı yetki kodu yok (rol yordamda denetlenir). Kaynak: `Aywaz1986/satinalma-takip-araci` (v16, tek dosya HTML + SQLite, ≈ 500 satır gerçek veri).
 
 ## 1. Kararlar (kullanıcı onayladı 6.12.2026)
 - SAT, Özlük exe içinde yeni **"Satın Alma" sekmesi**. Ayrı şema, ayrı kullanıcı tablosu, ayrı kimlik akışı **yok**.

@@ -105,3 +105,8 @@ Yeni komut/yordam eklendiğinde bu tabloya ve `docs/ARAYUZ.md` komut tablosuna y
 - **Onay yetkisi (`onay`)**: yönetici rolünden; Düzenleyici ve diğerlerine Ayarlar › Kullanıcılar'da kişiye özel verilir. Yalnızca kapsamındaki kişilerin talepleri görünür/onaylanır. Uygulamak için Düzenleme (`edit`) yetkisi de gerekir.
 - Onayda değer, mevcut `personelYaz` yoluyla (doğrulama, günlük, sürüm denetimi) kayda yazılır, ardından `sp_degisiklik_karar` talebi kapatır. Kayıt talepten sonra değiştiyse satırda "çakışma" çıkar, "Yine de onayla" gerekir.
 - İki göz: kişi kendi talebini yalnızca yönetici onaylar (tek yönetici); Düzenleyici/İK onaylayamaz.
+
+## Satın Almalar (Dilim 34)
+- Görme: yalnız `yonetici` ve `ik` rolü (aktif kayıt). Görüntüleyici ve Personel göremez; menü gizlenir, yordam da reddeder (`fn_sat_rol`).
+- Yazma (ekle, düzenle, kopyala, sil, havuz): yalnız `yonetici` (`sp_sat_kaydet/sil/havuz_yaz`). İK salt okunur. Ayrı yetki kodu yoktur (`YetkiKodTests` etkilenmez); kapsam (birim) uygulanmaz, kurum geneli.
+- Çakışma: `rv` (rowversion) ile iyimser kilit; silme yumuşaktır (`silindi_zaman`, `silen`).

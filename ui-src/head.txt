@@ -237,7 +237,7 @@ html[data-koyu="1"] .attn.fest{background:rgba(142,68,173,.2)}
 .hfact{display:flex;gap:6px;justify-content:flex-end;margin-top:6px}.hfnote{padding:6px}
 html[data-koyu="1"] .hfmenu{background:#1b2735;color:#e6edf5;border-color:#34475c}html[data-koyu="1"] .hfi:hover:not(:disabled),html[data-koyu="1"] .hfi:focus-visible{background:#26384b}
 .kpi[draggable=true]{cursor:grab}.kpi.dsur{opacity:.45}.kpi.dover-b{box-shadow:-5px 0 0 0 #e0a93b}.kpi.dover-a{box-shadow:5px 0 0 0 #e0a93b}.dsif{align-self:center;margin-left:8px}
-</style>
+/*@SAT_CSS@*/</style>
 </head>
 <body>
 <div id="splash" hidden><div class="sp-in"><svg viewBox="0 0 96 96" width="88" height="88" aria-hidden="true"><defs><linearGradient id="spg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2563eb"/><stop offset="1" stop-color="#0f766e"/></linearGradient></defs><rect width="96" height="96" rx="22" fill="url(#spg)"/><circle cx="48" cy="36" r="13" fill="#fff"/><path d="M22 76c2-15 13-24 26-24s24 9 26 24z" fill="#fff"/></svg><h1>Özlük</h1><p>Personel bilgi sistemi</p><div class="sp-bar"><i></i></div><small>Sunucuya bağlanılıyor…</small></div></div>
@@ -251,6 +251,7 @@ html[data-koyu="1"] .hfmenu{background:#1b2735;color:#e6edf5;border-color:#34475
       <button class="nav" data-nav="liste" type="button">Personel listesi <span class="navcount" id="navcount"></span></button>
       <button class="nav" data-nav="album" type="button">Personel albümü</button>
       <button class="nav" data-nav="talep" type="button">Bilgi talepleri ve güncelleme <span class="navcount navbadge" id="talepcount" hidden></span></button>
+      <button class="nav" data-nav="sat" type="button" style="display:none">Satın Almalar</button>
       
       <div class="navsep" role="separator"></div>
       <button class="nav" id="b_import" data-need="import" type="button">İçe aktar</button>

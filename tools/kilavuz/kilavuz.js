@@ -38,7 +38,7 @@ C.push(n("İlk açılışta veritabanı şeması eskiyse yönetici hesabıyla a�
 C.push(...img("00_baglan","Bağlantı tanımlanmamışsa uyarı. Bu iletiyi görürseniz yöneticinize başvurun."));
 C.push(p("Bağlantı yavaşsa ya da “zaman aşımı” hatası verirse ağ yolunda paket boyutu sorunu olabilir; BT birimine bildirin (bkz. Bölüm 14)."));
 C.push(h2("2.2 Ekran düzeni"));
-C.push(b("**Sol menü:** Genel analiz, Personel listesi, Personel albümü, Bilgi talepleri ve güncelleme, İçe aktar, Dışa aktar, Toplu çıktı, Yedekler, Veri sağlığı, İşlem günlüğü, Ayarlar. Yetkinize göre bazıları görünmez."));
+C.push(b("**Sol menü:** Genel analiz, Personel listesi, Personel albümü, Bilgi talepleri ve güncelleme, Satın Almalar (yalnız yönetici ve İK), İçe aktar, Dışa aktar, Toplu çıktı, Yedekler, Veri sağlığı, İşlem günlüğü, Ayarlar. Yetkinize göre bazıları görünmez."));
 C.push(b("**Üst çubuk:** Arama kutusu (sicil, ad, TC, bölüm, kullanıcı adı, SAP, PC kodu ile arar)."));
 C.push(b("**Sol alt:** Sunucu durumu. Yeşil “Bağlandı” sunucuya erişildiğini gösterir; sürüm numarası yanında yazar."));
 C.push(b("**Sunucu denetimi (yönetici):** Sol alttaki bağlantı panelini genişletip “Sunucu denetimi” düğmesine basın; şema, harmanlama ve ana işlemler yan etkisiz sınanır. ✔ tamam, ⚠ uyarı, ✖ hata. ✖ görürseniz satırı BT'ye iletin."));
@@ -186,6 +186,19 @@ C.push(n("**Gönder**’e basın. Gönderilen ve doğrudan kaydedilen alan sayı
 C.push(n("Yönetici onaylayınca ya da reddedince talebin sonucu güncellenir.","n5"));
 C.push(p("Yönetici sizden fotoğraf ya da belge istediyse karttaki ilgili talep kutusundan dosyayı yükleyin; onaya gider."));
 
+C.push(h1("12A. Satın Almalar (yönetici ve İK)"));
+C.push(p("Satın alma kayıtları (SAT) soldaki **Satın Almalar** menüsündedir. Menüyü yalnız yönetici ve İK görür; **ekleme, düzenleme, kopyalama, silme ve havuz yönetimini yalnız yönetici** yapar, İK yalnız görür ve yazdırır."));
+C.push(b("**Liste:** üstteki kutu tüm sütunlarda arar (Türkçe harf duyarsız). **Gelişmiş Filtre** tarih aralığı, bölge, sorumlu personel, onaycı ve “SAT emri boş” süzgeçleri verir. Üstteki kartlar (kayıt, para birimi toplamları, SAT emri eksik, reddedilen) tıklanınca listeyi süzer. Sütun başlığına basınca sıralanır."));
+C.push(b("**Detay:** satıra basınca açılır; açıklama, tüm alanlar ve düzenleme geçmişi görünür. **Yazdır** çıktıya düzenleme geçmişini isteğe bağlı ekler."));
+C.push(h2("12A.1 Yeni satın alma, düzenleme, kopyalama"));
+C.push(n("**+ Yeni Satın Alma**’ya basın; Sorumlu Personel (Özlük personel listesinden) ve Firma zorunludur. Personel seçilince sicil, telefon, e-posta, masraf yeri ve ana hesap dolar.","n6"));
+C.push(n("Listede olmayan bölge, tür, şehir gibi değerler “+ Yeni ekle…” ile yazılır ve havuza eklenir.","n6"));
+C.push(n("Kaydı değiştirmek için satırdaki **✎**’ya basın; kaydederken isterseniz not yazın. Değişen her alan düzenleme geçmişine satır satır işlenir.","n6"));
+C.push(n("Eski bir satın almadan yenisi için **⧉ Kopyala ve Düzenle**: tarihler bugüne alınır, SAT/SAS/Ek SAT emri ve red nedeni boşaltılır; **Ekle** ile yeni kayıt olur, eskisi değişmez.","n6"));
+C.push(n("Başka yönetici aynı kaydı değiştirmişse kaydetme reddedilir; liste yenilenir, değişikliği yeniden yapın.","n6"));
+C.push(h2("12A.2 Havuzlar"));
+C.push(p("**Havuzları Yönet** SAT Bölgesi, SAT Türü, Ölçü Birimi, Şehir, Para Birimi ve Merkezi Satınalma SRM listelerini düzenler. Havuzdan değer silmek mevcut kayıtları değiştirmez. Personel listesi Özlük personelinden gelir, burada yönetilmez."));
+
 C.push(h1("13. Sık sorulan sorular"));
 C.push(tbl([3300,6060],[["Sorun","Çözüm"],["“Bağlantı ayarı yapılmamış”","Sunucu tanımı bu bilgisayarda yok; yöneticinize başvurun."],["Açıldı ama hiçbir kişi görünmüyor","Kullanıcılar listesinde kaydınız yok ya da kapsamınız dışındasınız. Yöneticiden kayıt isteyin."],["Personel hesabında düzenleme yok","Yönetici ilgili alanlara Onaylı/Onaysız hak vermemiş olabilir; Ayarlar › Özel alanlar."],["Kartta bir alan görünmüyor","Alanın görünürlüğü bu birim/duruma kapalı ya da personel hakkı Gizli olabilir."],["Ayar değişikliğim diğerlerinde yok","Diğer kullanıcılar yaklaşık 20 saniye içinde alır."],["Sonuç tablosunda kayıt eksik","Filtreler ve “ayrılan” dışlaması açık olabilir; filtreleri temizleyin."],["Outlook açılmıyor","Talep yine kaydolur; indirilen .eml/Excel ile elle gönderin."]]));
 
@@ -203,7 +216,7 @@ const doc=new Document({
   {id:"Heading1",name:"Heading 1",basedOn:"Normal",next:"Normal",quickFormat:true,run:{font:FONT,size:34,bold:true,color:"1F3A5F"},paragraph:{spacing:{before:360,after:160},keepNext:true,outlineLevel:0}},
   {id:"Heading2",name:"Heading 2",basedOn:"Normal",next:"Normal",quickFormat:true,run:{font:FONT,size:26,bold:true,color:"2D5B8C"},paragraph:{spacing:{before:240,after:100},keepNext:true,outlineLevel:1}}]},
  numbering:{config:[{reference:"bul",levels:[{level:0,format:LevelFormat.BULLET,text:"•",alignment:AlignmentType.LEFT,style:{paragraph:{indent:{left:720,hanging:360}}}}]},
-  ...["num1","n2","n3","n4","n5"].map(r=>({reference:r,levels:[{level:0,format:LevelFormat.DECIMAL,text:"%1.",alignment:AlignmentType.LEFT,style:{paragraph:{indent:{left:720,hanging:360}}}}]}))]},
+  ...["num1","n2","n3","n4","n5","n6"].map(r=>({reference:r,levels:[{level:0,format:LevelFormat.DECIMAL,text:"%1.",alignment:AlignmentType.LEFT,style:{paragraph:{indent:{left:720,hanging:360}}}}]}))]},
  sections:[{properties:{page:{size:{width:11906,height:16838},margin:{top:1300,right:1273,bottom:1300,left:1273}}},
   footers:{default:new Footer({children:[new Paragraph({alignment:AlignmentType.CENTER,children:[new TextRun({text:"Personel Özlük Bilgi Yönetimi – Kullanma Kılavuzu   |   Sayfa ",size:18,color:"777777"}),new TextRun({children:[PageNumber.CURRENT],size:18,color:"777777"})]})]})},
   children:C}]});
