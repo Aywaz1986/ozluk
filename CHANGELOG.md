@@ -3,6 +3,8 @@
 Biçim: dilim bazlı, en yeni üstte. Sürüm numarası `0.1.<Actions çalışma no>`.
 
 ## [Yayınlanmadı]
+### Dilim 36 — Satın Almalar: İsimleri Düzelt
+- **İsimleri Düzelt** (yalnız yönetici): Sorumlu Personel/Onaycı yazımı personel listesindekinden yalnız harf büyüklüğü/boşlukla farklı olan kayıtları önizler; işaretlenenler personel yazımına çevrilir, geçmişe `isim düzeltme` satırı düşer. Listede olmayan adlara dokunulmaz. Yeni SQL yok (mevcut `satKaydet`, kayıt başına, rv denetimli).
 ### Dilim 33 — SAT (Satın Alma Takip) mimari çalışması
 - `docs/SAT-MIMARI.md`: SAT'ın Özlük içine sekme olarak taşınması (aynı exe, `dbo` içinde, mevcut roller/personel ortak).
 ### Dilim 35 — Satın Almalar: içe aktarma, Excel, mükerrer SAT
