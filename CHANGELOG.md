@@ -5,6 +5,10 @@ Biçim: dilim bazlı, en yeni üstte. Sürüm numarası `0.1.<Actions çalışma
 ## [Yayınlanmadı]
 ### Dilim 33 — SAT (Satın Alma Takip) mimari çalışması
 - `docs/SAT-MIMARI.md`: SAT'ın Özlük içine sekme olarak taşınması (aynı exe, `dbo` içinde, mevcut roller/personel ortak).
+### Dilim 35 — Satın Almalar: içe aktarma, Excel, mükerrer SAT
+- **Excel'e Aktar** (süzülmüş liste; yönetici ve İK). **İçe Aktar** (yalnız yönetici): eski `satinalma.db` (kayıtlar, düzenleme geçmişi, oluşturma zamanı, seçenek havuzları) veya Excel/CSV (ilk satır sütun başlıkları; "Excel'e Aktar" çıktısı geri alınabilir). Önizleme gösterilir; sunucuda aynısı olan kayıtlar varsayılan atlanır (kutuyla eklenebilir); 500'lük parçalarla aktarılır.
+- **Mükerrer SAT** (yalnız yönetici): aynı SAT emri olan kayıtları gruplar, ana kayıt ve farklı alan değerleri seçilir; elenen değerler geçmişe yazılır; diğer kayıtlar yumuşak silinir. Hepsi tek işlemde.
+- SQL **027** (`sp_sat_toplu_ekle`, `sp_sat_birlestir`; SINANMADI). Köprü: `satTopluEkle`, `satBirlestir`.
 ### Dilim 34 — Satın Almalar sekmesi (SAT arayüzü Özlük'e taşındı; S1–S3)
 - **Yeni sol menü: "Satın Almalar"** (yalnız yönetici ve İK görür; Görüntüleyici/Personel görmez). SAT takip aracının arayüzü birebir taşındı: arama (Türkçe katlamalı), gelişmiş filtre, özet kartları (kayıt, para birimi toplamları, SAT emri eksik, reddedilen), sütun sıralama, açılır detay paneli, yazdırma (düzenleme geçmişi seçenekli).
 - **Yalnız yönetici** ekler, düzenler, **kopyalayıp yeni kayıt** yapar, siler, havuzları yönetir. İK yalnız görür.

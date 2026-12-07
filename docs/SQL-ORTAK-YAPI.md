@@ -104,7 +104,7 @@ Roller (Özlük): `yonetici`, `ik` (düzenleyici), `goruntuleyici`, `personel`; 
 9. Sürüm koruması: uygulama sürümü < `asgari_uygulama_surumu` veya şema sürümü uygulamadan yeni → bağlantı engellenir (kaza önleme).
 
 ## 8. Betik ve sürüm düzeni
-- `Sql/NNN_ad.sql` (Özlük: 001–026), exe'ye gömülü; numara benzersiz ve artan. `GO` ile bloklara bölünür; **her betik tek işlemde** uygulanır (hata = tümü geri alınır) ve `sema_surumleri`'ne işlenir.
+- `Sql/NNN_ad.sql` (Özlük: 001–027), exe'ye gömülü; numara benzersiz ve artan. `GO` ile bloklara bölünür; **her betik tek işlemde** uygulanır (hata = tümü geri alınır) ve `sema_surumleri`'ne işlenir.
 - **Uygulanmış betik asla değiştirilmez** (içerik özeti Migrator/testlerle korunur); düzeltme **yeni numaralı betik** (`CREATE OR ALTER`).
 - Eşzamanlı kurulum `sp_getapplock` (`Exclusive`, kaynak `<proje>_sema`) ile sıralanır.
 - `Migrator`: boş veritabanına 001'den, mevcutta yalnız eksik numaralara uygular.

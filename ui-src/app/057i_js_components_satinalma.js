@@ -1,7 +1,7 @@
   // src/js/components/satinalma.js  (Dilim 34)
   // "Satın Almalar" sekmesi: SAT takip aracı (v16) arayüzü birebir taşındı. Veri: sunucu (dbo.satinalma, dbo.sat_havuz), köprü komutları satYukle/satKaydet/satSil/satHavuzYaz.
   // Görme: yönetici + İK. Yazma (ekle/düzenle/kopyala/sil/havuz): yalnız yönetici (sunucu da denetler). Stiller: ui-src/sat.css (.sat altında).
-  // SAT'taki dosya/yedek/çakışma/yazı-logo kodları yoktur (sunucu: işlem, rv çakışma, günlük). Mükerrer SAT, içe aktarma, Excel, günlük: sonraki dilimler.
+  // SAT'taki dosya/yedek/çakışma/yazı-logo kodları yoktur (sunucu: işlem, rv çakışma, günlük). Excel/içe aktarma/mükerrer SAT: Dilim 35. Günlük görüntüleyici: ayrı (Özlük İşlem günlüğü kullanılır).
   var SatView = class {
     constructor(ctx) {
       this.c = ctx;
@@ -644,6 +644,312 @@
       });
     }
 
+    // ---------- Excel'e aktar (SAT 22) ----------
+    function exportExcel() {
+      const rs = getFilteredRecords().slice().reverse();
+      if (!rs.length) { toast2("Aktarılacak kayıt yok.", "err"); return; }
+      const XL = globalThis.XLSX;
+      if (!XL) { toast2("Excel kütüphanesi yüklenemedi.", "err"); return; }
+      const fields = IMPORT_TARGETS.filter((f) => f !== "duzenleme_gcm");
+      const aoa = [fields.map((f) => FIELD_LABELS[f])];
+      rs.forEach((r) => aoa.push(fields.map((f) => DATE_FIELDS.has(f) ? fmtTarihDisplay(r[f]) : r[f] == null ? "" : r[f])));
+      const ws = XL.utils.aoa_to_sheet(aoa);
+      const thin = { style: "thin", color: { rgb: "C9D8E8" } };
+      const border = { top: thin, bottom: thin, left: thin, right: thin };
+      aoa.forEach((row, ri) => row.forEach((_, ci) => {
+        const a = XL.utils.encode_cell({ r: ri, c: ci });
+        if (!ws[a]) ws[a] = { t: "s", v: "" };
+        ws[a].s = ri === 0 ? { font: { bold: true, color: { rgb: "FFFFFF" } }, fill: { fgColor: { rgb: "134072" } }, alignment: { vertical: "center" }, border }
+          : { fill: { fgColor: { rgb: ri % 2 === 0 ? "EAF2FB" : "FFFFFF" } }, border, alignment: { vertical: "center", wrapText: true } };
+      }));
+      ws["!cols"] = fields.map(() => ({ wch: 18 }));
+      ws["!autofilter"] = { ref: XL.utils.encode_range({ s: { r: 0, c: 0 }, e: { r: aoa.length - 1, c: fields.length - 1 } }) };
+      const wb = XL.utils.book_new();
+      XL.utils.book_append_sheet(wb, ws, "Satın Almalar");
+      const name = `SatinAlma_${todayISO()}.xlsx`;
+      download(new Blob([XL.write(wb, { bookType: "xlsx", type: "array" })], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }), name);
+      toast2(`${rs.length} kayıt Excel'e aktarıldı: ${name}`, "ok");
+    }
+
+    // ---------- içe aktar (satinalma.db / Excel / CSV) (SAT 24-26, sadeleştirilmiş) ----------
+    const foldKey = (v) => foldSearch(v).replace(/[^a-z0-9]/g, "");
+    const HEADER_ALIASES = {
+      sat_bolgesi: ["bolge"], seyahat_nedeni: ["sat turu", "seyahat nedeni"], sorumlu_muhendis: ["merkezi satinalma srm", "sorumlu muhendis", "srm"],
+      sat_firma: ["firma", "firma kurum kurulus"], sat_tutari: ["tutar"], sat_aciklamasi: ["aciklama", "sat aciklamasi"], sat_talep_tarihi: ["talep tarihi"],
+      sorumlu_personel: ["sorumlu personel", "personel"], cep_tel: ["cep telefonu", "telefon", "gsm"], e_mail: ["e posta", "eposta", "email", "e mail"]
+    };
+    function buildHeaderMap(headers) {
+      const idx = {};
+      IMPORT_TARGETS.forEach((f) => {
+        const keys = [f, FIELD_LABELS[f]].concat(HEADER_ALIASES[f] || []).map(foldKey);
+        const i = headers.findIndex((h) => keys.includes(foldKey(h)));
+        if (i >= 0) idx[f] = i;
+      });
+      return idx;
+    }
+    function cellToField(f, v) {
+      if (v == null) return "";
+      if (v instanceof Date) {
+        if (DATE_FIELDS.has(f)) return v.getFullYear() + "-" + z2(v.getMonth() + 1) + "-" + z2(v.getDate());
+        return v.toISOString();
+      }
+      if (typeof v === "number") return String(v);
+      const t = String(v).trim();
+      if (!t) return "";
+      if (DATE_FIELDS.has(f)) return normalizeImportDate(t);
+      if (f === "sat_tutari" || f === "sat_adeti") { const n = parseNumberTR(t); return n == null ? t : String(n); }
+      return t;
+    }
+    function recFromRow(headerIdx, row) {
+      const rec = {};
+      IMPORT_TARGETS.forEach((f) => { rec[f] = headerIdx[f] != null ? cellToField(f, row[headerIdx[f]]) : ""; });
+      return rec;
+    }
+    function fingerprint(r) {
+      const n = (x) => String(x == null ? "" : x).toLocaleLowerCase("tr-TR").replace(/\s+/g, " ").trim();
+      return [n(r.sat_talep_tarihi), n(r.sorumlu_personel), n(r.sat_firma), numOf(r.sat_tutari).toFixed(2), n(r.sat_emri), n(r.pyp), n(r.sat_aciklamasi).slice(0, 60)].join("|");
+    }
+    function flagDuplicates(recs) {
+      const have = new Map();
+      rows.forEach((r) => { const k = fingerprint(r); have.set(k, (have.get(k) || 0) + 1); });
+      const seen = new Map();
+      return recs.map((r) => { const k = fingerprint(r); const c = (seen.get(k) || 0) + 1; seen.set(k, c); return c <= (have.get(k) || 0); });
+    }
+    async function readImportFile(file) {
+      const ext = (file.name.split(".").pop() || "").toLowerCase();
+      const buf = new Uint8Array(await file.arrayBuffer());
+      if (["db", "sqlite", "sqlite3"].includes(ext)) {
+        const SQLc = ctx.database.SQL;
+        if (!SQLc) throw new Error("SQLite motoru hazır değil.");
+        const src = new SQLc.Database(buf);
+        try {
+          const tbl = src.exec("SELECT name FROM sqlite_master WHERE type='table' AND name='satinalmalar'");
+          if (!tbl.length) throw new Error("Dosyada 'satinalmalar' tablosu yok; satinalma.db dosyası seçin.");
+          const res = src.exec("SELECT * FROM satinalmalar ORDER BY id");
+          const cols = res.length ? res[0].columns : [], vals = res.length ? res[0].values : [];
+          const idx = {};
+          IMPORT_TARGETS.forEach((f) => { const i = cols.indexOf(f); if (i >= 0) idx[f] = i; });
+          const ci = cols.indexOf("created_at");
+          const recs = vals.map((row) => { const r = recFromRow(idx, row); r.created_at = ci >= 0 && row[ci] ? String(row[ci]) : ""; return r; });
+          const pool = [];
+          const hv = src.exec("SELECT name FROM sqlite_master WHERE type='table' AND name='secenek_havuzlari'");
+          if (hv.length) {
+            const r2 = src.exec("SELECT kategori, deger FROM secenek_havuzlari");
+            if (r2.length) r2[0].values.forEach(([k, d]) => { if (POOL_COLUMN_MAP[k] && d) pool.push({ kategori: k, deger: String(d) }); });
+          }
+          return { recs, pool, tur: "SQLite" };
+        } finally { src.close(); }
+      }
+      const XL = globalThis.XLSX;
+      if (!XL) throw new Error("Excel kütüphanesi yüklenemedi.");
+      const wb = XL.read(buf, { type: "array", cellDates: true });
+      const ws = wb.Sheets[wb.SheetNames[0]];
+      const aoa = XL.utils.sheet_to_json(ws, { header: 1, raw: true, defval: "" });
+      let hi = aoa.findIndex((r) => Object.keys(buildHeaderMap(r.map(String))).length >= 3);
+      if (hi < 0) throw new Error("Başlık satırı tanınamadı. İlk satırda 'Sorumlu Personel', 'Firma / Kurum / Kuruluş', 'Tutar' gibi sütun başlıkları olmalı (Excel'e Aktar çıktısı uygundur).");
+      const idx = buildHeaderMap(aoa[hi].map(String));
+      const recs = aoa.slice(hi + 1).filter((r) => r.some((c) => String(c).trim() !== "")).map((r) => recFromRow(idx, r));
+      return { recs, pool: [], tur: "Excel", eslesen: Object.keys(idx).length };
+    }
+    function openImport() {
+      if (!yazabilir()) return;
+      let st = null;
+      const modal = el("div", { class: "modal" });
+      modal.innerHTML = `
+        <div class="modal-head"><h2>İçe Aktar</h2><button class="btn btn-ghost btn-sm" id="mClose">✕</button></div>
+        <div class="modal-body">
+          <p class="field-hint" style="margin-bottom:10px;"><b>satinalma.db</b> (eski SAT dosyası) veya <b>Excel/CSV</b> (ilk satırda sütun başlıkları; "Excel'e Aktar" çıktısı uygundur) seçin. Önce önizleme gösterilir, aktarmadan hiçbir şey yazılmaz.</p>
+          <input type="file" id="impFile" accept=".db,.sqlite,.sqlite3,.xlsx,.xls,.csv">
+          <div id="impInfo" style="margin-top:12px;"></div>
+        </div>
+        <div class="modal-foot"><button class="btn" id="mCancel">Vazgeç</button><button class="btn btn-primary" id="impGo" disabled>Aktar</button></div>`;
+      showModal(modal, { disableBackdropClose: true });
+      $("#mClose").onclick = closeModal;
+      $("#mCancel").onclick = closeModal;
+      const info = $("#impInfo"), go = $("#impGo");
+      const recount = () => {
+        const inc = $("#impAll")?.checked;
+        const fresh = st.recs.filter((r, i) => inc || !st.flags[i]);
+        st.fresh = fresh;
+        go.textContent = `${fresh.length} kaydı aktar`;
+        go.disabled = !fresh.length;
+      };
+      $("#impFile").onchange = async (e) => {
+        const f = e.target.files[0];
+        if (!f) return;
+        info.textContent = "Okunuyor...";
+        go.disabled = true;
+        try {
+          const d = await readImportFile(f);
+          const flags = flagDuplicates(d.recs);
+          st = { ...d, flags, file: f.name };
+          const dup = flags.filter(Boolean).length;
+          const preview = d.recs.slice(0, 8).map((r) => `<tr><td>${esc(fmtTarihDisplay(r.sat_talep_tarihi))}</td><td>${esc(r.sorumlu_personel)}</td><td>${esc(r.sat_firma)}</td><td>${esc(r.sat_tutari)} ${esc(r.para_birimi)}</td><td>${esc(r.sat_emri)}</td></tr>`).join("");
+          info.innerHTML = `<div class="autofill-note">${esc(d.tur)} dosyasında <b>${d.recs.length}</b> kayıt bulundu${d.eslesen ? ` (${d.eslesen} sütun eşleşti)` : ""}${d.pool.length ? `, ${d.pool.length} havuz değeri` : ""}. Sunucuda zaten aynısı olan <b>${dup}</b> kayıt var.</div>
+            ${dup ? `<label style="display:flex;gap:6px;align-items:center;margin:8px 0;"><input type="checkbox" id="impAll"> Aynısı olanları da ekle (varsayılan: atla)</label>` : ""}
+            <div class="preview-scroll"><table class="preview-table"><thead><tr><th>Talep</th><th>Personel</th><th>Firma</th><th>Tutar</th><th>SAT Emri</th></tr></thead><tbody>${preview}</tbody></table></div>
+            ${d.recs.length > 8 ? `<div class="mini">İlk 8 kayıt gösterildi.</div>` : ""}`;
+          $("#impAll")?.addEventListener("change", recount);
+          recount();
+        } catch (err) {
+          info.innerHTML = `<div class="autofill-note" style="background:var(--red-bg);color:var(--red);">${esc(err.message)}</div>`;
+        }
+      };
+      go.onclick = async () => {
+        if (!st || !st.fresh.length) return;
+        go.disabled = true;
+        const stamp = nowStamp(), k = kim();
+        const list = st.fresh.map((r) => {
+          const o = {};
+          IMPORT_TARGETS.forEach((f) => { o[f] = r[f] || null; });
+          if (!o.duzenleme_gcm) o.duzenleme_gcm = `*${stamp} İçe aktarıldı (${st.file}) [${k}]`;
+          if (r.created_at) o.created_at = r.created_at;
+          return o;
+        });
+        try {
+          let toplam = 0;
+          for (let i = 0; i < list.length; i += 500) {
+            const r = await call("satTopluEkle", { satirlar: list.slice(i, i + 500), havuz: i === 0 ? st.pool : [], kaynak: st.file });
+            toplam += r.eklenen;
+            go.textContent = `${toplam}/${list.length} aktarıldı...`;
+          }
+          closeModal();
+          await load();
+          renderTable();
+          toast2(`${toplam} kayıt içe aktarıldı.`, "ok");
+        } catch (err) {
+          go.disabled = false;
+          toast2("İçe aktarma hatası: " + humanErr(err) + " (önceki parçalar eklenmiş olabilir; listeyi kontrol edin)", "err");
+          await load().catch(() => { }); renderTable();
+        }
+      };
+    }
+
+    // ---------- Mükerrer SAT tarama / birleştirme (SAT 27) ----------
+    let dupState = null;
+    const DUP_FIELDS = IMPORT_TARGETS.filter((f) => f !== "duzenleme_gcm");
+    const dupVal = (r, f) => r[f] == null ? "" : String(r[f]).trim();
+    const dupDisplay = (f, v) => DATE_FIELDS.has(f) ? fmtTarihDisplay(v) : v;
+    const satKey = (v) => String(v == null ? "" : v).toLocaleUpperCase("tr-TR").replace(/[\s ]+/g, "");
+    function findSatDuplicateGroups() {
+      const map = new Map();
+      rows.slice().sort((a, b) => a.id - b.id).forEach((r) => { const k = satKey(r.sat_emri); if (!k) return; if (!map.has(k)) map.set(k, []); map.get(k).push(r); });
+      return Array.from(map.entries()).filter(([, list]) => list.length > 1).map(([k, list]) => ({ key: k, label: list[0].sat_emri, recs: list }));
+    }
+    const dupFilledCount = (r) => DUP_FIELDS.filter((f) => dupVal(r, f)).length;
+    function dupComputeChoices(g) {
+      const main = g.recs.find((r) => r.id === g.mainId);
+      g.choices = {}; g.conflicts = []; g.options = {};
+      DUP_FIELDS.forEach((f) => {
+        const distinct = [];
+        g.recs.forEach((r) => { const v = dupVal(r, f); if (v && !distinct.some((d) => d.toLocaleLowerCase("tr-TR") === v.toLocaleLowerCase("tr-TR"))) distinct.push(v); });
+        g.options[f] = distinct;
+        g.choices[f] = dupVal(main, f) || distinct[0] || "";
+        if (distinct.length > 1) g.conflicts.push(f);
+      });
+    }
+    function dupInitGroup(g) {
+      g.mainId = g.recs.slice().sort((a, b) => dupFilledCount(b) - dupFilledCount(a) || a.id - b.id)[0].id;
+      dupComputeChoices(g);
+      g.include = g.conflicts.length === 0;
+      return g;
+    }
+    function openDupMerge() {
+      if (!yazabilir()) return;
+      const groups = findSatDuplicateGroups();
+      if (!groups.length) { toast2("SAT numarasına göre mükerrer kayıt bulunamadı.", "ok"); return; }
+      dupState = { groups: groups.map(dupInitGroup) };
+      renderDupModal();
+    }
+    const dupRecTitle = (r) => `#${r.id} — ${r.sat_firma || "(firma yok)"} — ${fmtTarihDisplay(r.sat_talep_tarihi) || "tarih yok"} — ${r.sat_tutari ? fmtTutar(r.sat_tutari) + " " + (r.para_birimi || "") : "tutar yok"}`;
+    function dupRenderCard(gi) {
+      const g = dupState.groups[gi];
+      const card = el("div", { class: "dup-card", style: "border:1px solid var(--line); border-radius:10px; padding:10px 12px; margin-bottom:12px; background:var(--panel);" });
+      const confl = g.conflicts.length;
+      const frows = DUP_FIELDS.filter((f) => g.recs.some((r) => dupVal(r, f)));
+      card.innerHTML = `
+        <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-bottom:8px;">
+          <label style="display:flex;gap:6px;align-items:center;font-weight:700;"><input type="checkbox" class="dup-inc" ${g.include ? "checked" : ""}> SAT No: ${esc(g.label)}</label>
+          <span class="mini">${g.recs.length} kayıt</span>
+          ${confl ? `<span style="background:var(--amber-bg);color:var(--amber);padding:2px 8px;border-radius:999px;font-size:12px;">⚠ ${confl} alanda farklı değer var — aşağıdan seçin</span>` : `<span style="color:var(--green);font-size:12px;">✓ Çakışma yok</span>`}
+          <span style="flex:1"></span>
+          <label class="mini">Ana kayıt: <select class="dup-main">${g.recs.map((r) => `<option value="${r.id}" ${r.id === g.mainId ? "selected" : ""}>${esc(dupRecTitle(r))}</option>`).join("")}</select></label>
+        </div>
+        <div class="preview-scroll" style="max-height:300px;"><table class="preview-table"><thead><tr><th>Alan</th>${g.recs.map((r) => `<th>#${r.id}${r.id === g.mainId ? " (ana)" : ""}</th>`).join("")}<th>Birleşik değer</th></tr></thead>
+        <tbody>${frows.map((f) => {
+          const isC = g.conflicts.includes(f);
+          const result = isC ? `<select class="dup-choice" data-f="${f}">${g.options[f].map((v) => `<option value="${esc(v)}" ${v === g.choices[f] ? "selected" : ""}>${esc(dupDisplay(f, v))}</option>`).join("")}</select>` : esc(dupDisplay(f, g.choices[f]));
+          return `<tr${isC ? ' style="background:var(--amber-bg)"' : ""}><td><b>${esc(FIELD_LABELS[f])}</b></td>${g.recs.map((r) => `<td>${esc(dupDisplay(f, dupVal(r, f)))}</td>`).join("")}<td>${result}</td></tr>`;
+        }).join("")}</tbody></table></div>`;
+      card.querySelector(".dup-inc").onchange = (e) => { g.include = e.target.checked; dupUpdateFoot(); };
+      card.querySelector(".dup-main").onchange = (e) => { g.mainId = Number(e.target.value); dupComputeChoices(g); card.replaceWith(dupRenderCard(gi)); dupUpdateFoot(); };
+      card.querySelectorAll(".dup-choice").forEach((sel) => { sel.onchange = () => { g.choices[sel.dataset.f] = sel.value; }; });
+      return card;
+    }
+    function dupUpdateFoot() {
+      const sel = dupState.groups.filter((g) => g.include);
+      const removed = sel.reduce((a, g) => a + g.recs.length - 1, 0);
+      const b = $("#dupGo");
+      if (b) { b.textContent = `Seçili ${sel.length} grubu birleştir (${removed} kayıt silinecek)`; b.disabled = !sel.length; }
+    }
+    function renderDupModal() {
+      const total = dupState.groups.reduce((a, g) => a + g.recs.length, 0);
+      const modal = el("div", { class: "modal wide" });
+      modal.innerHTML = `
+        <div class="modal-head"><h2>Mükerrer SAT Tarama</h2><button class="btn btn-ghost btn-sm" id="mClose">✕</button></div>
+        <div class="modal-body">
+          <p class="field-hint" style="margin-bottom:10px;"><b>${dupState.groups.length}</b> SAT numarasında toplam <b>${total}</b> kayıt mükerrer görünüyor. Her grupta bir <b>ana kayıt</b> seçilir; diğerleri ana kayıtta birleşir ve silinir (sunucuda işaretlenir). Farklı değerli alanlarda hangisinin kalacağını siz seçersiniz; elenen değerler Düzenleme Geçmişi'ne yazılır.</p>
+          <div style="display:flex; gap:8px; margin-bottom:10px;"><button class="btn btn-sm" id="dupAll">Tümünü seç</button><button class="btn btn-sm" id="dupNone">Hiçbirini seçme</button></div>
+          <div id="dupList"></div>
+        </div>
+        <div class="modal-foot"><button class="btn" id="dupCancel">Vazgeç</button><button class="btn btn-primary" id="dupGo"></button></div>`;
+      showModal(modal, { disableBackdropClose: true });
+      const list = $("#dupList");
+      dupState.groups.forEach((g, i) => list.appendChild(dupRenderCard(i)));
+      $("#mClose").onclick = () => { dupState = null; closeModal(); };
+      $("#dupCancel").onclick = () => { dupState = null; closeModal(); };
+      $("#dupAll").onclick = () => { dupState.groups.forEach((g) => g.include = true); list.querySelectorAll(".dup-inc").forEach((c) => c.checked = true); dupUpdateFoot(); };
+      $("#dupNone").onclick = () => { dupState.groups.forEach((g) => g.include = false); list.querySelectorAll(".dup-inc").forEach((c) => c.checked = false); dupUpdateFoot(); };
+      $("#dupGo").onclick = runDupMerge;
+      dupUpdateFoot();
+    }
+    async function runDupMerge() {
+      const sel = dupState.groups.filter((g) => g.include);
+      if (!sel.length) return;
+      const removed = sel.reduce((a, g) => a + g.recs.length - 1, 0);
+      const withConf = sel.filter((g) => g.conflicts.length).length;
+      if (!confirm(`${sel.length} grup birleştirilecek, ${removed} kayıt silinecek.` + (withConf ? `\n(${withConf} grupta farklı değerler vardı; seçtiğiniz değerler kalacak, elenenler Düzenleme Geçmişi'ne yazılacak.)` : "") + "\nDevam edilsin mi?")) return;
+      const btn = $("#dupGo"); if (btn) btn.disabled = true;
+      try {
+        const k = kim(), st = nowStamp();
+        const ops = sel.map((g) => {
+          const main = g.recs.find((r) => r.id === g.mainId);
+          const others = g.recs.filter((r) => r.id !== g.mainId);
+          const alanlar = {};
+          DUP_FIELDS.forEach((f) => { alanlar[f] = g.choices[f]; });
+          const seen = new Set(), lines = [];
+          [main].concat(others).forEach((r) => (r.duzenleme_gcm || "").split("\n").map((x) => x.trim()).filter(Boolean).forEach((l) => { if (!seen.has(l)) { seen.add(l); lines.push(l); } }));
+          lines.push(`*${st} Mükerrer SAT birleştirme (SAT ${g.label}): ${others.map((r) => "#" + r.id).join(", ")} kayıtları #${main.id} ile birleştirildi [${k}]`);
+          g.conflicts.forEach((f) => g.recs.forEach((r) => {
+            const v = dupVal(r, f);
+            if (v && v.toLocaleLowerCase("tr-TR") !== String(g.choices[f]).toLocaleLowerCase("tr-TR")) lines.push(`*${st} ${FIELD_LABELS[f]}: birleştirmede elenen değer "${dupDisplay(f, v)}" (#${r.id}) [${k}]`);
+          }));
+          alanlar.duzenleme_gcm = lines.join("\n");
+          return { ana: main.id, sil: others.map((r) => r.id), alanlar, etiket: String(g.label) };
+        });
+        const sonuc = await call("satBirlestir", { ops });
+        dupState = null; expandedId = null;
+        closeModal();
+        await load();
+        renderTable();
+        toast2(`${sonuc.grup} SAT grubu birleştirildi, ${sonuc.silinen} mükerrer kayıt silindi.`, "ok");
+      } catch (e) {
+        console.error(e);
+        toast2("Birleştirme hatası — hiçbir değişiklik yapılmadı: " + humanErr(e), "err");
+        if (btn) btn.disabled = false;
+      }
+    }
+
     // ---------- sayfa ----------
     function html() {
       const w = yazabilir();
@@ -655,8 +961,9 @@
           </div>
           <div class="toolbar-count" id="satResultCount"></div>
           <div class="toolbar-actions">
+            <button class="btn btn-ghost" id="satExport">⬇ Excel'e Aktar</button>
             <button class="btn btn-ghost" id="satToggleFilters">🔎 Gelişmiş Filtre</button>
-            ${w ? `<button class="btn" id="satManagePools">Havuzları Yönet</button><button class="btn btn-primary" id="satNew">+ Yeni Satın Alma</button>` : ""}
+            ${w ? `<button class="btn" id="satImport">İçe Aktar</button><button class="btn" id="satDup">Mükerrer SAT</button><button class="btn" id="satManagePools">Havuzları Yönet</button><button class="btn btn-primary" id="satNew">+ Yeni Satın Alma</button>` : ""}
           </div>
         </div>
         <div class="filter-bar hidden" id="satFilterBar">
@@ -689,6 +996,9 @@
       const on = (id, ev, fn) => { const e = gid(id); if (e) e.addEventListener(ev, fn); };
       on("satNew", "click", () => openRecordModal(null));
       on("satManagePools", "click", openPoolManager);
+      on("satImport", "click", openImport);
+      on("satDup", "click", openDupMerge);
+      on("satExport", "click", exportExcel);
       on("satSearch", "input", (e) => { searchTerm = e.target.value.trim(); renderTable(); });
       on("satToggleFilters", "click", () => gid("satFilterBar").classList.toggle("hidden"));
       on("satFiltTarihBas", "change", (e) => { filterState.tarihBas = e.target.value; renderTable(); });

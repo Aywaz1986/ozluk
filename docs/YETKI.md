@@ -109,4 +109,5 @@ Yeni komut/yordam eklendiğinde bu tabloya ve `docs/ARAYUZ.md` komut tablosuna y
 ## Satın Almalar (Dilim 34)
 - Görme: yalnız `yonetici` ve `ik` rolü (aktif kayıt). Görüntüleyici ve Personel göremez; menü gizlenir, yordam da reddeder (`fn_sat_rol`).
 - Yazma (ekle, düzenle, kopyala, sil, havuz): yalnız `yonetici` (`sp_sat_kaydet/sil/havuz_yaz`). İK salt okunur. Ayrı yetki kodu yoktur (`YetkiKodTests` etkilenmez); kapsam (birim) uygulanmaz, kurum geneli.
+- İçe aktarma ve mükerrer SAT birleştirme yalnız yönetici (`sp_sat_toplu_ekle`, `sp_sat_birlestir`); Excel'e aktarma görme yetkisi olan herkese (istemcide, sunucudan yalnız görme yetkisinin okuttuğu veri).
 - Çakışma: `rv` (rowversion) ile iyimser kilit; silme yumuşaktır (`silindi_zaman`, `silen`).
