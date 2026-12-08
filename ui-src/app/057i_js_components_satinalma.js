@@ -951,6 +951,66 @@
       }
     }
 
+    // ---------- İsimleri düzelt (Dilim 36): Sorumlu Personel / Onaycı yazımını personel listesindeki yazıma çevirir ----------
+    const NAME_FIELDS = ["sorumlu_personel", "onayci"];
+    function findNameFixes() {
+      const fixes = [];
+      let yok = 0;
+      rows.forEach((r) => {
+        const ch = [];
+        NAME_FIELDS.forEach((f) => {
+          const v = (r[f] || "").trim();
+          if (!v) return;
+          const p = findPersonel(v);
+          if (!p) { yok++; return; }
+          if (p.ad_soyad !== r[f]) ch.push({ f, eski: r[f], yeni: p.ad_soyad });
+        });
+        if (ch.length) fixes.push({ r, ch, include: true });
+      });
+      return { fixes, yok };
+    }
+    function openNameFix() {
+      if (!yazabilir()) return;
+      const { fixes, yok } = findNameFixes();
+      if (!fixes.length) { toast2("Düzeltilecek isim yok." + (yok ? ` (${yok} isim personel listesinde bulunamadı.)` : ""), "ok"); return; }
+      const modal = el("div", { class: "modal wide" });
+      const trs = fixes.map((x, i) => `<tr><td><input type="checkbox" class="nf-inc" data-i="${i}" checked></td><td>#${x.r.id}</td><td>${esc(x.r.sat_firma || "")}</td><td>${x.ch.map((c) => `${esc(FIELD_LABELS[c.f])}: <s>${esc(c.eski)}</s> → <b>${esc(c.yeni)}</b>`).join("<br>")}</td></tr>`).join("");
+      modal.innerHTML = `
+        <div class="modal-head"><h2>İsimleri Düzelt</h2><button class="btn btn-ghost btn-sm" id="mClose">✕</button></div>
+        <div class="modal-body">
+          <p class="field-hint" style="margin-bottom:10px;"><b>${fixes.length}</b> kayıtta Sorumlu Personel / Onaycı yazımı personel listesindekinden farklı (büyük-küçük harf, boşluk). İşaretli kayıtlar personel listesindeki yazıma çevrilir; her değişiklik Düzenleme Geçmişi'ne yazılır.${yok ? ` Ayrıca ${yok} isim listede hiç bulunamadı, onlara dokunulmaz.` : ""}</p>
+          <table class="sat-table"><thead><tr><th></th><th>Kayıt</th><th>Firma</th><th>Değişiklik</th></tr></thead><tbody>${trs}</tbody></table>
+        </div>
+        <div class="modal-foot"><button class="btn" id="nfCancel">Vazgeç</button><button class="btn btn-primary" id="nfGo">Uygula</button></div>`;
+      showModal(modal, { disableBackdropClose: true });
+      modal.querySelectorAll(".nf-inc").forEach((c) => { c.onchange = () => { fixes[+c.dataset.i].include = c.checked; }; });
+      $("#mClose").onclick = closeModal;
+      $("#nfCancel").onclick = closeModal;
+      $("#nfGo").onclick = () => runNameFix(fixes);
+    }
+    async function runNameFix(fixes) {
+      const sel = fixes.filter((x) => x.include);
+      if (!sel.length) return;
+      if (!confirm(`${sel.length} kaydın isim yazımı değiştirilecek. Devam edilsin mi?`)) return;
+      const btn = $("#nfGo"); if (btn) btn.disabled = true;
+      const k = kim(), st = nowStamp();
+      let ok = 0, hata = 0;
+      for (const x of sel) {
+        try {
+          const alanlar = {};
+          Object.keys(FIELD_LABELS).forEach((f) => { alanlar[f] = x.r[f] == null ? "" : x.r[f]; });
+          const lines = x.ch.map((c) => { alanlar[c.f] = c.yeni; return `*${st} ${FIELD_LABELS[c.f]}: "${c.eski}" → "${c.yeni}" (isim düzeltme) [${k}]`; });
+          alanlar.duzenleme_gcm = (x.r.duzenleme_gcm ? x.r.duzenleme_gcm + "\n" : "") + lines.join("\n");
+          await call("satKaydet", { id: x.r.id, rv: x.r.rv, alanlar });
+          ok++;
+        } catch (e) { console.error(e); hata++; }
+      }
+      closeModal();
+      await load();
+      renderTable();
+      toast2(`${ok} kayıt düzeltildi` + (hata ? `, ${hata} kayıt güncellenemedi (başkası değiştirmiş olabilir; tekrar deneyin).` : "."), hata ? "err" : "ok");
+    }
+
     // ---------- sayfa ----------
     function html() {
       const w = yazabilir();
@@ -964,7 +1024,7 @@
           <div class="toolbar-actions">
             <button class="btn btn-ghost" id="satExport">⬇ Excel'e Aktar</button>
             <button class="btn btn-ghost" id="satToggleFilters">🔎 Gelişmiş Filtre</button>
-            ${w ? `<button class="btn" id="satImport">İçe Aktar</button><button class="btn" id="satDup">Mükerrer SAT</button><button class="btn" id="satManagePools">Havuzları Yönet</button><button class="btn btn-primary" id="satNew">+ Yeni Satın Alma</button>` : ""}
+            ${w ? `<button class="btn" id="satImport">İçe Aktar</button><button class="btn" id="satDup">Mükerrer SAT</button><button class="btn" id="satNameFix">İsimleri Düzelt</button><button class="btn" id="satManagePools">Havuzları Yönet</button><button class="btn btn-primary" id="satNew">+ Yeni Satın Alma</button>` : ""}
           </div>
         </div>
         <div class="filter-bar hidden" id="satFilterBar">
@@ -999,6 +1059,7 @@
       on("satManagePools", "click", openPoolManager);
       on("satImport", "click", openImport);
       on("satDup", "click", openDupMerge);
+      on("satNameFix", "click", openNameFix);
       on("satExport", "click", exportExcel);
       on("satSearch", "input", (e) => { searchTerm = e.target.value.trim(); renderTable(); });
       on("satToggleFilters", "click", () => gid("satFilterBar").classList.toggle("hidden"));
