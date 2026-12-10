@@ -57,5 +57,24 @@ print("google kapalı virgüllü dahili var mı:", bool(re.search(r"TEL;TYPE=WOR
 t3,_=indir("[data-a=google]")
 if "Asel KYD" not in t3: sorun.append("ön ek Google CSV'de yok")
 pg.fill("#vcOnek",""); pg.dispatch_event("#vcOnek","input")
+# Dilim 37: bölüm bazlı ön ek
+bl=pg.evaluate("[...document.querySelectorAll('[data-bolum]')].map(i=>i.dataset.bolum)")
+print("bölümler:",bl)
+if not bl: sorun.append("bölüm listesi boş")
+else:
+    k0=[b for b in bl if b][0]
+    pg.evaluate("document.querySelector('#vcBolum details').open=true")
+    inp=f"[data-bolum='{k0}']"
+    pg.fill(inp,"ASEL ZZ"); pg.dispatch_event(inp,"input"); pg.dispatch_event(inp,"change"); bekle(200)
+    sv=pg.evaluate("window.__ayarSon||null")
+    t4,_=indir("[data-a=vcf]"); bekle(200)
+    ad_say=t4.count("FN:ASEL ZZ ")
+    if ad_say<1: sorun.append("bölüm ön eki FN'de yok")
+    if len(bl)>1 and ad_say>=t4.count("BEGIN:VCARD"): sorun.append("tüm kişilere uygulandı, yalnız bölüme olmalı")
+    if t4.count("BEGIN:VCARD")<n: sorun.append("tek dosyada kişi sayısı tablo ile aynı değil")
+    sv=pg.evaluate("document.querySelector('#vcTablo tbody tr:first-child td:last-child').textContent")
+    ki=pg.evaluate("JSON.parse(__ozlukApp.ctx.database.get(\"SELECT deger FROM ayarlar WHERE anahtar='rehber_bolum_onek'\").deger)")
+    if ki.get(k0)!="ASEL ZZ": sorun.append("ön ek ayara yazılmadı: "+str(ki))
+    pg.fill(inp,""); pg.dispatch_event(inp,"input"); pg.dispatch_event(inp,"change"); bekle(100)
 print("sorunlar:",sorun,"errs:",errs)
 assert not sorun and not errs, (sorun,errs)

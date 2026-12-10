@@ -64,6 +64,7 @@ Ayrıntı: [`docs/PLAN.md`](docs/PLAN.md). Değişiklik geçmişi: [`CHANGELOG.m
 | 33 | SAT (Satın Alma Takip) mimari çalışması | belge: docs/SAT-MIMARI.md |
 | 35 | Satın Almalar: satinalma.db/Excel içe aktar, Excel'e aktar, mükerrer SAT birleştirme (SQL 027) | kodlandı; SQL sınanmadı; docs/test-dilim-35.md |
 | 36 | Satın Almalar: İsimleri Düzelt (personel yazımına toplu çevirme; yeni SQL yok) | kodlandı; docs/test-dilim-36.md |
+| 37 | Telefon rehberi: bölüm bazlı ad ön eki (ayar `rehber_bolum_onek`; yeni SQL yok) | kodlandı; docs/test-dilim-37.md |
 | 34 | Satın Almalar sekmesi: SAT arayüzü, ekle/düzenle/kopyala/sil (yalnız yönetici), İK görür (SQL 026) | kodlandı; SQL sınanmadı; docs/test-dilim-34.md |
 | 26 | Telefon rehberi: Dışa aktar › .vcf / Outlook CSV / Google CSV (sunucu verisi + elle alanlar) | sınandı (kullanıcı, 19.11.2026); docs/test-dilim-26.md |
 | 25 | Otomatik test: CI'da gerçek SQL Server testi, arayüz duman testi, uygulama içi "Sunucu denetimi" | sınandı (kullanıcı, 19.11.2026); docs/test-dilim-25.md |
