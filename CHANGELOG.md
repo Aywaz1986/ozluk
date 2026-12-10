@@ -6,6 +6,7 @@ Biçim: dilim bazlı, en yeni üstte. Sürüm numarası `0.1.<Actions çalışma
 ### Dilim 37 — Telefon rehberi: bölüm bazlı ön ek (ağaç, devralma, tik)
 - Rehber penceresine **Bölüm ön ekleri** ağacı: organizasyon şeması açılır listeli (birim seçici gibi: düzey etiketi, kişi sayısı). Her düğümün sağında ön ek kutusu: üst birime yazılan ön ek alt birimlere geçer (ipucu "Devralınan: …"); alt birime başka ön ek yazılırsa o birim ve altı onu kullanır. Çıktıda `ASEL KYD MURAT ÜNAL` biçimi; tek dosya, tek grup.
 - Soldaki **tik**: işaretsiz birimin (ve altının) kişileri rehbere hiç eklenmez; tablo, denetim ve çıktı bunu izler. Üst tik alt dalları toplu değiştirir, karışık durumda yarım işaret. Şemaya bağlı olmayanlar için ayrı satır.
+- **Ayrılanları dahil et** onay kutusu (Seçenekler; varsayılan kapalı): işaretsizken işten ayrılmış personel rehbere eklenmez, tablo, denetim, ağaç sayıları ve çıktı bunu izler.
 - Ön eki olmayan bölümde "Ada başa ekle" ortak ön eki geçerli. Tabloya **Rehberdeki ad** önizleme sütunu.
 - Ayarlar ortak `rehber_bolum_onek` anahtarında (JSON `{onek:{düğümId:ön ek}, haric:[düğümId]}`); yeni SQL yok. Test: `t_vcard.py`.
 ### Dilim 36 — Satın Almalar: İsimleri Düzelt

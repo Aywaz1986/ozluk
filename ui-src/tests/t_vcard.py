@@ -86,5 +86,15 @@ else:
 sonuc=pg.evaluate("""(()=>{const d=__ozlukApp.ctx.vcard;d.c={org:{get:(id)=>({1:{id:1,ust_id:null},2:{id:2,ust_id:1},3:{id:3,ust_id:2}})[id]||null}};const sakla=d.oturum.bolum;
 d.oturum.bolum={onek:{1:"A",3:"C"},haric:new Set()};const r=[d.onekDevral("1"),d.onekDevral("2"),d.onekDevral("3"),d.onekDevral("none")];d.oturum.bolum=sakla;d.c=__ozlukApp.ctx;return r})()""")
 if sonuc!=["A","A","C",""]: sorun.append("devralma: "+str(sonuc))
+# ayrılanlar: varsayılan dahil değil, işaretlenince gelir
+sayi0=pg.evaluate("__ozlukApp.ctx.vcard.dahil().length")
+pg.evaluate("__ozlukApp.ctx.vcard.rows[0].ayrildi=true")
+pg.uncheck("#vcAyrilan"); pg.dispatch_event("#vcAyrilan","change"); bekle(200)
+if pg.evaluate("__ozlukApp.ctx.vcard.dahil().length")!=sayi0-1: sorun.append("ayrılan hariç tutulmadı")
+if pg.is_checked("#vcAyrilan"): sorun.append("ayrılanları dahil et varsayılan işaretli olmamalı")
+pg.check("#vcAyrilan"); pg.dispatch_event("#vcAyrilan","change"); bekle(200)
+if pg.evaluate("__ozlukApp.ctx.vcard.dahil().length")!=sayi0: sorun.append("ayrılan dahil edilince sayı dönmedi")
+pg.uncheck("#vcAyrilan"); pg.dispatch_event("#vcAyrilan","change"); bekle(100)
+pg.evaluate("__ozlukApp.ctx.vcard.rows[0].ayrildi=false")
 print("sorunlar:",sorun,"errs:",errs)
 assert not sorun and not errs, (sorun,errs)

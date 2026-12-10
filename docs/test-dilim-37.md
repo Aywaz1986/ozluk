@@ -7,3 +7,4 @@ Yeni SQL yok.
 5. `.vcf`, Outlook ve Google CSV indir: tek dosya; her kartın `FN` satırı kendi biriminin (devralınan) ön ekiyle başlar; tiksiz birimler yok.
 6. "Ada başa ekle" kutusuna `GENEL` yaz: ön eki hiç olmayan birimler `GENEL` alır.
 7. Pencereyi kapat/aç: ön ekler ve tikler hazır gelir; başka yönetici de aynısını görür.
+8. **Ayrılanları dahil et** (Seçenekler): varsayılan işaretsiz; ayrılmış personel tabloda, ağaç sayılarında ve çıktıda yoktur. İşaretleyince gelirler, kişi sayıları artar.

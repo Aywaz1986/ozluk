@@ -15,7 +15,7 @@
       // Birim: yalnız son iki düzey (müdürlük > birim)
       const yol = rec.org_id != null && org.get(rec.org_id) ? org.pathNames(rec.org_id).slice(-2).join(" > ") : vcT(rec.bolum);
       const d = vcT(rec.dogum_tarihi), b8 = /^\d{4}-\d{2}-\d{2}/.test(d) && d > "1000-01-01" && d < "9998-01-01" ? d.slice(0, 10).replace(/-/g, "") : "";
-      return { id: rec.id, name: vcT(rec.adi_soyadi), disp: vcT(rec.adi_soyadi), cell: vcT(rec.gsm_no), ext: vcT(rec.dahili), mail: vcT(rec.e_mail), mail2: "", org_id: rec.org_id, addr: vcT(rec.ev_adresi), org: yol, title: vcT(rec.unvan), bday: b8 };
+      return { id: rec.id, name: vcT(rec.adi_soyadi), disp: vcT(rec.adi_soyadi), cell: vcT(rec.gsm_no), ext: vcT(rec.dahili), mail: vcT(rec.e_mail), mail2: "", org_id: rec.org_id, ayrildi: !!vcT(rec.ayrilis_tarihi), addr: vcT(rec.ev_adresi), org: yol, title: vcT(rec.unvan), bday: b8 };
     }
     // Bölüm ağacı (Dilim 37/38): ön ek düğümde tanımlanır, alt dallar devralır (en yakın dolu üst düğüm geçerli); soldaki tik kalkarsa o birimin kişileri rehbere girmez.
     // Ortak ayar "rehber_bolum_onek" = JSON {onek: {düğümId|"none": ön ek}, haric: [düğümId|"none"]}
@@ -53,15 +53,17 @@
       return this.onekDevral(this.bolumKey(r)) || vcT(opt.onek);
     }
     dahil() {
-      return this.rows.filter((r) => !this.oturum.bolum.haric.has(this.bolumKey(r)));
+      const ay = !!this.m?.el.querySelector("#vcAyrilan")?.checked;
+      return this.rows.filter((r) => (ay || !r.ayrildi) && !this.oturum.bolum.haric.has(this.bolumKey(r)));
     }
     bolumOzet() {
-      const n = this.rows.length - this.dahil().length, dolu = Object.values(this.oturum.bolum.onek).filter((v) => vcT(v)).length;
+      const n = this.rows.filter((r) => (this.m?.el.querySelector("#vcAyrilan")?.checked || !r.ayrildi) && this.oturum.bolum.haric.has(this.bolumKey(r))).length, dolu = Object.values(this.oturum.bolum.onek).filter((v) => vcT(v)).length;
       return `${dolu} bölümde ön ek tanımlı${n ? ` · ${n} kişi rehber dışında` : ""} (alt birimler üst birimin ön ekini devralır; boşsa "Ada başa ekle" geçerli)`;
     }
     bolumPanel(m) {
       const org = this.c.org, b = this.oturum.bolum, say = new Map(), own = new Map();
-      this.rows.forEach((r) => {
+      const ay = !!this.m?.el.querySelector("#vcAyrilan")?.checked;
+      this.rows.filter((r) => ay || !r.ayrildi).forEach((r) => {
         const k = this.bolumKey(r);
         own.set(k, (own.get(k) || 0) + 1);
         say.set(k, (say.get(k) || 0) + 1);
@@ -161,6 +163,7 @@
           <label class="opt"><input type="checkbox" id="vcTel" checked> Telefonları +90 biçimine düzelt</label>
           <label class="opt"><input type="checkbox" id="vcOrgB" checked> Birim yolunu kurum;müdürlük;birim olarak yaz</label>
           <label class="opt"><input type="checkbox" id="vcFoto"> Fotoğrafları ekle (200×200)</label>
+          <label class="opt" title="İşaretli değilse işten ayrılmış personel rehbere eklenmez"><input type="checkbox" id="vcAyrilan"> Ayrılanları dahil et</label>
           <label class="opt" title="${canBday ? "" : "Hassas alan görme yetkiniz yok"}"><input type="checkbox" id="vcBday" ${canBday ? "" : "disabled"}> Doğum tarihini ekle</label></fieldset></div>
       <div id="vcBolum" class="mt-2"></div>
       <div id="vcDenetim" class="mt-2"></div>
@@ -182,6 +185,7 @@
         else if (t.dataset.k) (this.oturum.kisi[t.dataset.id] = this.oturum.kisi[t.dataset.id] || {})[t.dataset.k] = t.value;
       });
       m.el.addEventListener("change", (e) => {
+        if (e.target.id === "vcAyrilan") { this.pg = 0; this.bolumPanel(m); ciz(); den(); return; }
         if (e.target.dataset.bolum !== undefined) { this.bolumKaydet(); const sm = m.el.querySelector("#vcBolum summary b + span"); if (sm) sm.textContent = this.bolumOzet(); this.bolumIpucu(m); ciz(); den(); return; }
         if (e.target.dataset.chk !== undefined) {
           const k = e.target.dataset.chk, ids = k === "none" ? ["none"] : this.c.org.subtreeIds(+k).map(String);
