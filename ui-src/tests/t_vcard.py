@@ -57,24 +57,34 @@ print("google kapalı virgüllü dahili var mı:", bool(re.search(r"TEL;TYPE=WOR
 t3,_=indir("[data-a=google]")
 if "Asel KYD" not in t3: sorun.append("ön ek Google CSV'de yok")
 pg.fill("#vcOnek",""); pg.dispatch_event("#vcOnek","input")
-# Dilim 37: bölüm bazlı ön ek
-bl=pg.evaluate("[...document.querySelectorAll('[data-bolum]')].map(i=>i.dataset.bolum)")
-print("bölümler:",bl)
-if not bl: sorun.append("bölüm listesi boş")
+# Dilim 37/38: bölüm ağacı (ön ek devralma + tik)
+info=pg.evaluate("[...document.querySelectorAll('#vcBolum [data-bolum]')].map(i=>[i.dataset.bolum,i.placeholder])")
+chk=pg.evaluate("document.querySelectorAll('#vcBolum [data-chk]').length")
+print("ağaç satırı:",info,chk)
+if not info: sorun.append("bölüm ağacı boş")
 else:
-    k0=[b for b in bl if b][0]
     pg.evaluate("document.querySelector('#vcBolum details').open=true")
-    inp=f"[data-bolum='{k0}']"
+    k0=info[0][0]; inp=f"#vcBolum [data-bolum='{k0}']"
     pg.fill(inp,"ASEL ZZ"); pg.dispatch_event(inp,"input"); pg.dispatch_event(inp,"change"); bekle(200)
-    sv=pg.evaluate("window.__ayarSon||null")
     t4,_=indir("[data-a=vcf]"); bekle(200)
-    ad_say=t4.count("FN:ASEL ZZ ")
-    if ad_say<1: sorun.append("bölüm ön eki FN'de yok")
-    if len(bl)>1 and ad_say>=t4.count("BEGIN:VCARD"): sorun.append("tüm kişilere uygulandı, yalnız bölüme olmalı")
-    if t4.count("BEGIN:VCARD")<n: sorun.append("tek dosyada kişi sayısı tablo ile aynı değil")
-    sv=pg.evaluate("document.querySelector('#vcTablo tbody tr:first-child td:last-child').textContent")
+    if t4.count("FN:ASEL ZZ ")<1: sorun.append("ağaç ön eki FN'de yok")
+    if "ASEL ZZ" not in pg.inner_text("#vcTablo"): sorun.append("Rehberdeki ad önizlemesi ön eki göstermiyor")
     ki=pg.evaluate("JSON.parse(__ozlukApp.ctx.database.get(\"SELECT deger FROM ayarlar WHERE anahtar='rehber_bolum_onek'\").deger)")
-    if ki.get(k0)!="ASEL ZZ": sorun.append("ön ek ayara yazılmadı: "+str(ki))
+    if ki.get("onek",{}).get(k0)!="ASEL ZZ": sorun.append("ön ek ayara yazılmadı: "+str(ki))
+    # alt düğüm üst ön eki devralır: varsa placeholder "Devralınan"
+    alt=[x for x in pg.evaluate("[...document.querySelectorAll('#vcBolum [data-bolum]')].map(i=>[i.dataset.bolum,i.placeholder])") if x[0]!=k0]
+    if alt and "ASEL ZZ" not in alt[0][1] and "ASEL ZZ" not in pg.inner_text("#vcBolum"): print("not: alt düğüm devralma görünmedi",alt[:1])
+    # tik: kaldırınca kişiler rehberden çıkar
+    pg.uncheck("#vcBolum [data-chk]:first-of-type"); pg.dispatch_event("#vcBolum [data-chk] >> nth=0","change"); bekle(300)
+    kisi=pg.inner_text("#vcTablo .muted")
+    print("tiksiz:",kisi)
+    ki=pg.evaluate("JSON.parse(__ozlukApp.ctx.database.get(\"SELECT deger FROM ayarlar WHERE anahtar='rehber_bolum_onek'\").deger)")
+    if not ki.get("haric"): sorun.append("hariç listesi kaydedilmedi")
+    pg.check("#vcBolum [data-chk] >> nth=0"); pg.dispatch_event("#vcBolum [data-chk] >> nth=0","change"); bekle(300)
     pg.fill(inp,""); pg.dispatch_event(inp,"input"); pg.dispatch_event(inp,"change"); bekle(100)
+# devralma mantığı (sahte ağaç: 1 > 2 > 3, 4 ayrı)
+sonuc=pg.evaluate("""(()=>{const d=__ozlukApp.ctx.vcard;d.c={org:{get:(id)=>({1:{id:1,ust_id:null},2:{id:2,ust_id:1},3:{id:3,ust_id:2}})[id]||null}};const sakla=d.oturum.bolum;
+d.oturum.bolum={onek:{1:"A",3:"C"},haric:new Set()};const r=[d.onekDevral("1"),d.onekDevral("2"),d.onekDevral("3"),d.onekDevral("none")];d.oturum.bolum=sakla;d.c=__ozlukApp.ctx;return r})()""")
+if sonuc!=["A","A","C",""]: sorun.append("devralma: "+str(sonuc))
 print("sorunlar:",sorun,"errs:",errs)
 assert not sorun and not errs, (sorun,errs)

@@ -3,9 +3,11 @@
 Biçim: dilim bazlı, en yeni üstte. Sürüm numarası `0.1.<Actions çalışma no>`.
 
 ## [Yayınlanmadı]
-### Dilim 37 — Telefon rehberi: bölüm bazlı ön ek
-- Rehber penceresine **Bölüm ön ekleri** listesi: her müdürlük/birim için ad ön eki girilir (`ASEL KYD`, `ASEL PTKYM`…); çıktıda `ASEL KYD MURAT ÜNAL` biçiminde ad/görünen ad önüne eklenir. Tek dosya, tek grup. Ön eki boş bölümde "Ada başa ekle" ortak ön eki geçerli. **Bölüm düzeyi** seçici (müdürlük / müdürlük > birim). Tabloya **Rehberdeki ad** önizleme sütunu.
-- Ön ekler ortak ayar `rehber_bolum_onek` (JSON) olarak saklanır; yeni SQL yok. Test: `t_vcard.py`.
+### Dilim 37 — Telefon rehberi: bölüm bazlı ön ek (ağaç, devralma, tik)
+- Rehber penceresine **Bölüm ön ekleri** ağacı: organizasyon şeması açılır listeli (birim seçici gibi: düzey etiketi, kişi sayısı). Her düğümün sağında ön ek kutusu: üst birime yazılan ön ek alt birimlere geçer (ipucu "Devralınan: …"); alt birime başka ön ek yazılırsa o birim ve altı onu kullanır. Çıktıda `ASEL KYD MURAT ÜNAL` biçimi; tek dosya, tek grup.
+- Soldaki **tik**: işaretsiz birimin (ve altının) kişileri rehbere hiç eklenmez; tablo, denetim ve çıktı bunu izler. Üst tik alt dalları toplu değiştirir, karışık durumda yarım işaret. Şemaya bağlı olmayanlar için ayrı satır.
+- Ön eki olmayan bölümde "Ada başa ekle" ortak ön eki geçerli. Tabloya **Rehberdeki ad** önizleme sütunu.
+- Ayarlar ortak `rehber_bolum_onek` anahtarında (JSON `{onek:{düğümId:ön ek}, haric:[düğümId]}`); yeni SQL yok. Test: `t_vcard.py`.
 ### Dilim 36 — Satın Almalar: İsimleri Düzelt
 - **İsimleri Düzelt** (yalnız yönetici): Sorumlu Personel/Onaycı yazımı personel listesindekinden yalnız harf büyüklüğü/boşlukla farklı olan kayıtları önizler; işaretlenenler personel yazımına çevrilir, geçmişe `isim düzeltme` satırı düşer. Listede olmayan adlara dokunulmaz. Yeni SQL yok (mevcut `satKaydet`, kayıt başına, rv denetimli).
 ### Dilim 33 — SAT (Satın Alma Takip) mimari çalışması
