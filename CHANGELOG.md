@@ -3,6 +3,8 @@
 Biçim: dilim bazlı, en yeni üstte. Sürüm numarası `0.1.<Actions çalışma no>`.
 
 ## [Yayınlanmadı]
+### Dilim 38 — Satın Almalar: kaydırma düzeltmesi
+- Hata: Satın Almalar ekranı çok kayıtta aşağı/yukarı kaydırılamıyordu (pencere `overflow:hidden`, ekranın kendi kaydırma alanı yoktu). `.sat` artık kendi dikey kaydırma alanıdır. Test: `t_dilim38.py`.
 ### Dilim 37 — Telefon rehberi: bölüm bazlı ön ek (ağaç, devralma, tik)
 - Rehber penceresine **Bölüm ön ekleri** ağacı: organizasyon şeması açılır listeli (birim seçici gibi: düzey etiketi, kişi sayısı). Her düğümün sağında ön ek kutusu: üst birime yazılan ön ek alt birimlere geçer (ipucu "Devralınan: …"); alt birime başka ön ek yazılırsa o birim ve altı onu kullanır. Çıktıda `ASEL KYD MURAT ÜNAL` biçimi; tek dosya, tek grup.
 - Soldaki **tik**: işaretsiz birimin (ve altının) kişileri rehbere hiç eklenmez; tablo, denetim ve çıktı bunu izler. Üst tik alt dalları toplu değiştirir, karışık durumda yarım işaret. Şemaya bağlı olmayanlar için ayrı satır.
