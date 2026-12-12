@@ -58,7 +58,7 @@
 .sat .shell{padding:0 22px 40px;}
 .sat .panel{background:var(--panel); border:1px solid var(--line-soft); border-radius:var(--radius);
   box-shadow:var(--shadow);}
-.sat .table-wrap{overflow-x:auto; border-radius:var(--radius);}
+.sat .table-wrap{overflow:auto; border-radius:var(--radius); max-height:calc(100vh - 230px);}
 .sat table.sat-table{width:100%; border-collapse:collapse; font-family:var(--ff-tablo); font-size:var(--fs-tablo); min-width:980px;}
 .sat table.sat-table thead th{position:sticky; top:0; z-index:5;
   background:var(--accent-dark); color:#fff;

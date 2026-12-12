@@ -1011,6 +1011,35 @@
       toast2(`${ok} kayıt düzeltildi` + (hata ? `, ${hata} kayıt güncellenemedi (başkası değiştirmiş olabilir; tekrar deneyin).` : "."), hata ? "err" : "ok");
     }
 
+    // ---------- Silinenler / geri al (Dilim 40) ----------
+    async function openSilinenler() {
+      if (!yazabilir()) return;
+      let liste;
+      try { liste = (await call("satSilinenler", {})).silinenler || []; } catch (e) { toast2(humanErr(e), "err"); return; }
+      const modal = el("div", { class: "modal wide" });
+      const trs = liste.map((x) => `<tr><td>#${x.id}</td><td>${esc(x.sat_firma || "")}</td><td>${esc(x.sorumlu_personel || "")}</td><td>${esc(fmtTarihDisplay(x.sat_tarihi) || "")}</td><td style="text-align:right">${esc(fmtTutar(x.sat_tutari))} ${esc(x.para_birimi || "")}</td><td>${esc((x.silindi_zaman || "").replace("T", " "))}<br><span class="muted">${esc(x.silen || "")}</span></td><td><button class="btn btn-sm" data-geri="${x.id}">Geri al</button></td></tr>`).join("");
+      modal.innerHTML = `
+        <div class="modal-head"><h2>Silinen Satın Almalar</h2><button class="btn btn-ghost btn-sm" id="mClose">✕</button></div>
+        <div class="modal-body">${liste.length ? `<table class="sat-table"><thead><tr><th>Kayıt</th><th>Firma</th><th>Sorumlu</th><th>SAT Tarihi</th><th>Tutar</th><th>Silinme</th><th></th></tr></thead><tbody>${trs}</tbody></table>` : `<p class="field-hint">Silinmiş kayıt yok.</p>`}</div>
+        <div class="modal-foot"><button class="btn" id="slKapat">Kapat</button></div>`;
+      showModal(modal, { disableBackdropClose: true });
+      $("#mClose").onclick = closeModal;
+      $("#slKapat").onclick = closeModal;
+      modal.querySelectorAll("[data-geri]").forEach((b) => {
+        b.onclick = async () => {
+          if (!confirm(`#${b.dataset.geri} numaralı kayıt geri alınsın mı?`)) return;
+          b.disabled = true;
+          try {
+            await call("satGeriAl", { id: +b.dataset.geri });
+            closeModal();
+            await load();
+            renderTable();
+            toast2("Kayıt geri alındı.", "ok");
+          } catch (e) { b.disabled = false; toast2(humanErr(e), "err"); }
+        };
+      });
+    }
+
     // ---------- sayfa ----------
     function html() {
       const w = yazabilir();
@@ -1024,7 +1053,7 @@
           <div class="toolbar-actions">
             <button class="btn btn-ghost" id="satExport">⬇ Excel'e Aktar</button>
             <button class="btn btn-ghost" id="satToggleFilters">🔎 Gelişmiş Filtre</button>
-            ${w ? `<button class="btn" id="satImport">İçe Aktar</button><button class="btn" id="satDup">Mükerrer SAT</button><button class="btn" id="satNameFix">İsimleri Düzelt</button><button class="btn" id="satManagePools">Havuzları Yönet</button><button class="btn btn-primary" id="satNew">+ Yeni Satın Alma</button>` : ""}
+            ${w ? `<button class="btn" id="satImport">İçe Aktar</button><button class="btn" id="satDup">Mükerrer SAT</button><button class="btn" id="satNameFix">İsimleri Düzelt</button><button class="btn" id="satSilinen">Silinenler</button><button class="btn" id="satManagePools">Havuzları Yönet</button><button class="btn btn-primary" id="satNew">+ Yeni Satın Alma</button>` : ""}
           </div>
         </div>
         <div class="filter-bar hidden" id="satFilterBar">
@@ -1060,6 +1089,7 @@
       on("satImport", "click", openImport);
       on("satDup", "click", openDupMerge);
       on("satNameFix", "click", openNameFix);
+      on("satSilinen", "click", openSilinenler);
       on("satExport", "click", exportExcel);
       on("satSearch", "input", (e) => { searchTerm = e.target.value.trim(); renderTable(); });
       on("satToggleFilters", "click", () => gid("satFilterBar").classList.toggle("hidden"));
