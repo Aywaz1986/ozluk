@@ -3,6 +3,10 @@
 Biçim: dilim bazlı, en yeni üstte. Sürüm numarası `0.1.<Actions çalışma no>`.
 
 ## [Yayınlanmadı]
+### Dilim 40 — Satın Almalar: Silinenler/geri al, sabit tablo başlığı, kılavuz görüntüleri
+- **Silinenler** (yalnız yönetici): silinmiş kayıtları (silen, zaman) listeler; **Geri al** kaydı listeye döndürür. Yeni SQL `028_satinalma_geri_al.sql` (`sp_sat_silinenler`, `sp_sat_geri_al`; sınanmadı, CI sql-test uygular), komutlar `satSilinenler`, `satGeriAl`. Test: `t_dilim40.py`.
+- Satın Almalar tablosu kendi içinde kayar; sütun başlıkları sabit kalır (`t_dilim38.py` genişletildi).
+- Kullanma kılavuzuna Satın Almalar ekran görüntüleri (`tools/kilavuz/ekran_goruntusu_sat.py`) ve 12A.4 bölümü.
 ### Dilim 38 — Satın Almalar: kaydırma düzeltmesi
 - Hata: Satın Almalar ekranı çok kayıtta aşağı/yukarı kaydırılamıyordu (pencere `overflow:hidden`, ekranın kendi kaydırma alanı yoktu). `.sat` artık kendi dikey kaydırma alanıdır. Test: `t_dilim38.py`.
 ### Dilim 37 — Telefon rehberi: bölüm bazlı ön ek (ağaç, devralma, tik)
