@@ -16,6 +16,12 @@ jobs:
       - name: Mimari kurallar
         run: python3 tools/mimari_kontrol.py
 
+      - name: Ölü kod taraması (bilgi amaçlı, derlemeyi durdurmaz)
+        continue-on-error: true
+        run: |
+          python3 tools/olu_kod_tara.py | tee /tmp/olu-kod.txt
+          { echo '### Ölü kod taraması'; echo '```'; grep -E '^## ' /tmp/olu-kod.txt; echo '```'; echo 'Ayrıntı: docs/OLU-KOD-RAPORU.md'; } >> "$GITHUB_STEP_SUMMARY"
+
       - name: "Arayüz (ESLint - kullanılmayan ve tanımsız ad)"
         run: |
           mkdir /tmp/lint && cd /tmp/lint

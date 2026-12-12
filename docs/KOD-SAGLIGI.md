@@ -41,3 +41,6 @@ Tüm sınama listeleri (`docs/test-dilim-*.md`) yeni exe ile baştan, iki bilgis
 
 ## Dilim 25 (14.11.2026)
 - Gerçek SQL Server testi CI'da (`sql-test.yml`), arayüz duman testi (`arayuz-test.yml`), uygulama içi "Sunucu denetimi". Kod/işlev hataları da bu testlerle yakalanır; yalnız harmanlama/derleme değil.
+
+## Ölü kod taraması (Dilim 39)
+`tools/olu_kod_tara.py` kod-sagligi iş akışında bilgi amaçlı çalışır (`continue-on-error`); bulgu sayıları iş özetinde görünür. Rapor: docs/OLU-KOD-RAPORU.md.
