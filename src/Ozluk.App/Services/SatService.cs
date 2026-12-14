@@ -56,6 +56,34 @@ public class SatService
         catch (SqlException e) when (KimlikService.Cevir(e) is { } oe) { throw oe; }
     }
 
+    /// <summary>Silinen kayıtlar (yalnız yönetici): {silinenler:[...]}</summary>
+    public async Task<JsonElement> SilinenlerAsync()
+    {
+        try
+        {
+            await using var cn = await _sql.OpenAsync();
+            await using var c = new SqlCommand("dbo.sp_sat_silinenler", cn) { CommandType = System.Data.CommandType.StoredProcedure };
+            await using var r = await c.ExecuteReaderAsync();
+            var sb = new StringBuilder();
+            while (await r.ReadAsync()) sb.Append(r.GetString(0));
+            return JsonDocument.Parse(sb.Length == 0 ? "{}" : sb.ToString()).RootElement.Clone();
+        }
+        catch (SqlException e) when (KimlikService.Cevir(e) is { } oe) { throw oe; }
+    }
+
+    public async Task<object> GeriAlAsync(int id)
+    {
+        try
+        {
+            await using var cn = await _sql.OpenAsync();
+            await using var c = new SqlCommand("dbo.sp_sat_geri_al", cn) { CommandType = System.Data.CommandType.StoredProcedure };
+            c.Parameters.AddWithValue("@id", id);
+            await c.ExecuteNonQueryAsync();
+            return new { tamam = true };
+        }
+        catch (SqlException e) when (KimlikService.Cevir(e) is { } oe) { throw oe; }
+    }
+
     public async Task<object> HavuzYazAsync(JsonElement ops)
     {
         if (ops.ValueKind != JsonValueKind.Array) throw new OzlukException("dogrulama", "İşlem listesi dizi olmalı.");

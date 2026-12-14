@@ -190,9 +190,11 @@ C.push(p("Yönetici sizden fotoğraf ya da belge istediyse karttaki ilgili talep
 
 C.push(h1("12A. Satın Almalar (yönetici ve İK)"));
 C.push(p("Satın alma kayıtları (SAT) soldaki **Satın Almalar** menüsündedir. Menüyü yalnız yönetici ve İK görür; **ekleme, düzenleme, kopyalama, silme ve havuz yönetimini yalnız yönetici** yapar, İK yalnız görür ve yazdırır."));
+C.push(...img("20_sat_liste","Satın Almalar: kayıt listesi, özet kartları ve yönetici düğmeleri."));
 C.push(b("**Liste:** üstteki kutu tüm sütunlarda arar (Türkçe harf duyarsız). **Gelişmiş Filtre** tarih aralığı, bölge, sorumlu personel, onaycı ve “SAT emri boş” süzgeçleri verir. Üstteki kartlar (kayıt, para birimi toplamları, SAT emri eksik, reddedilen) tıklanınca listeyi süzer. Sütun başlığına basınca sıralanır."));
 C.push(b("**Detay:** satıra basınca açılır; açıklama, tüm alanlar ve düzenleme geçmişi görünür. **Yazdır** çıktıya düzenleme geçmişini isteğe bağlı ekler."));
 C.push(h2("12A.1 Yeni satın alma, düzenleme, kopyalama"));
+C.push(...img("21_sat_form","Yeni satın alma formu."));
 C.push(n("**+ Yeni Satın Alma**’ya basın; Sorumlu Personel (Özlük personel listesinden) ve Firma zorunludur. Personel seçilince sicil, telefon, e-posta, masraf yeri ve ana hesap dolar.","n6"));
 C.push(n("Listede olmayan bölge, tür, şehir gibi değerler “+ Yeni ekle…” ile yazılır ve havuza eklenir.","n6"));
 C.push(n("Kaydı değiştirmek için satırdaki **✎**’ya basın; kaydederken isterseniz not yazın. Değişen her alan düzenleme geçmişine satır satır işlenir.","n6"));
@@ -207,6 +209,10 @@ C.push(b("**İçe Aktar (yönetici):** eski `satinalma.db` dosyasını (kayıtla
 C.push(b("**Mükerrer SAT (yönetici):** aynı SAT emri birden fazla kayıtta geçiyorsa gruplar. Her grupta ana kaydı ve farklı değerli alanlardan hangisinin kalacağını seçip **Birleştir** deyin; diğer kayıtlar silinir, elenen değerler düzenleme geçmişine yazılır."));
 C.push(b("**İsimleri Düzelt (yönetici):** Sorumlu Personel ve Onaycı adı personel listesindeki yazımdan yalnızca harf büyüklüğü/boşluk bakımından farklıysa (ör. `UMUT SEYHAN` → `Umut Seyhan`) kayıtları listeler. İşaretli kayıtlar **Uygula** ile personel yazımına çevrilir, her değişiklik Düzenleme Geçmişi’ne yazılır. Listede hiç bulunmayan adlara dokunulmaz."));
 
+C.push(h2("12A.4 Silinenler ve geri alma (yönetici)"));
+C.push(p("Silinen satın alma kayıtları veritabanından kalkmaz, listeden gizlenir. **Silinenler** düğmesi silinmiş kayıtları, silinme zamanı ve silen kişiyle birlikte gösterir; **Geri al** kaydı listeye döndürür. Her geri alma işlem günlüğüne yazılır."));
+C.push(...img("22_sat_silinenler","Silinen Satın Almalar penceresi."));
+C.push(b("**Tablo başlığı:** kayıt çoğaldığında liste kendi içinde kayar, sütun başlıkları üstte sabit kalır."));
 C.push(h1("13. Sık sorulan sorular"));
 C.push(tbl([3300,6060],[["Sorun","Çözüm"],["“Bağlantı ayarı yapılmamış”","Sunucu tanımı bu bilgisayarda yok; yöneticinize başvurun."],["Açıldı ama hiçbir kişi görünmüyor","Kullanıcılar listesinde kaydınız yok ya da kapsamınız dışındasınız. Yöneticiden kayıt isteyin."],["Personel hesabında düzenleme yok","Yönetici ilgili alanlara Onaylı/Onaysız hak vermemiş olabilir; Ayarlar › Özel alanlar."],["Kartta bir alan görünmüyor","Alanın görünürlüğü bu birim/duruma kapalı ya da personel hakkı Gizli olabilir."],["Ayar değişikliğim diğerlerinde yok","Diğer kullanıcılar yaklaşık 20 saniye içinde alır."],["Sonuç tablosunda kayıt eksik","Filtreler ve “ayrılan” dışlaması açık olabilir; filtreleri temizleyin."],["Outlook açılmıyor","Talep yine kaydolur; indirilen .eml/Excel ile elle gönderin."]]));
 

@@ -11,7 +11,9 @@ SAT='''
    let id=m.args.id;const a=Object.assign({},m.args.alanlar);if(id==null){id=++s.id;s.rows.push(Object.assign({id:id,created_at:"2026-12-06T10:00:00",updated_at:"2026-12-06T10:00:00",rv:"0x00000000000000A"+id},a))}
    else{const r=s.rows.find(x=>x.id===id);Object.assign(r,a,{rv:"0x00000000000000B"+id})}
    return R({id:id,rv:"0x0000000000000099"})}
- if(m.cmd==="satSil"){const s=window.__sat;s.rows=s.rows.filter(r=>r.id!==m.args.id);return R({tamam:true})}
+ if(m.cmd==="satSil"){const s=window.__sat;(s.del=s.del||[]).push(Object.assign({},s.rows.find(r=>r.id===m.args.id),{silindi_zaman:"2026-12-12T10:00:00",silen:"TEST\\Yonetici"}));s.rows=s.rows.filter(r=>r.id!==m.args.id);return R({tamam:true})}
+ if(m.cmd==="satSilinenler"){return R({silinenler:(window.__sat.del||[])})}
+ if(m.cmd==="satGeriAl"){const s=window.__sat;const d=(s.del||[]).find(r=>r.id===m.args.id);s.del=(s.del||[]).filter(r=>r.id!==m.args.id);if(d)s.rows.push(d);return R({tamam:true})}
  if(m.cmd==="satHavuzYaz"){const s=window.__sat;for(const o of m.args.ops){if(o.t==="e")s.havuz.push({kategori:o.kategori,deger:o.deger});else s.havuz=s.havuz.filter(h=>!(h.kategori===o.kategori&&h.deger===o.deger))}return R({tamam:true})}
  E("komut","bilinmiyor "+m.cmd)}}};})();'''
 import re as _re

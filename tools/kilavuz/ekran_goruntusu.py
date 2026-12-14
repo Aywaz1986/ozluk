@@ -43,3 +43,4 @@ for _id,_ad in (("gececami","18_tema_gece"),("gunbatimi","19_tema_gunbatimi")):
     if pt.query_selector('[data-th="sec:%s"]'%_id): pt.click('[data-th="sec:%s"]'%_id)
     pt.keyboard.press('Escape');pt.evaluate("document.querySelector('.modal,.mback')?.remove()");pt.evaluate("__ozlukApp.ctx.store.set({view:'liste'})");pt.wait_for_timeout(300)
     sh(pt,_ad)
+

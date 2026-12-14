@@ -54,6 +54,8 @@ Her yeni komut bu tabloya eklenir (dilim bitiş şartı).
 | `satYukle` | — | {satirlar[], havuz[], rol} | yönetici/İK (Satın Almalar, Dilim 34) | 34 |
 | `satKaydet` | id?, rv?, alanlar{} | {id, rv} | yalnız yönetici; `id` yoksa yeni; rv uyuşmazsa çakışma hatası; kullanılan havuz değerleri havuza eklenir | 34 |
 | `satSil` | id | {tamam} | yalnız yönetici; yumuşak silme | 34 |
+| `satSilinenler` | — | {silinenler[]: id, sat_firma, sorumlu_personel, sat_tarihi, sat_tutari, para_birimi, sat_aciklamasi, silindi_zaman, silen} | yalnız yönetici | 40 |
+| `satGeriAl` | id | {tamam} | yalnız yönetici; işlem günlüğüne yazar | 40 |
 | `satHavuzYaz` | ops[] (`t`: e/s, kategori, deger) | {tamam} | yalnız yönetici, en çok 500 işlem | 34 |
 | `satTopluEkle` | satirlar[] (≤1000), havuz[]?, kaynak? | {eklenen} | yalnız yönetici; içe aktarma, tek işlem | 35 |
 | `satBirlestir` | ops[] ({ana, sil[], alanlar{}, etiket}) | {grup, silinen} | yalnız yönetici; mükerrer SAT birleştirme, tek işlem | 35 |

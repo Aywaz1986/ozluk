@@ -4,6 +4,7 @@ using Xunit;
 
 namespace Ozluk.Tests;
 
+[Collection("PersonelKolonlar")] // PersonelService.Kolonlar statik: aynı koleksiyondaki sınıflar sırayla çalışır
 public class AlanTests
 {
     [Theory]
