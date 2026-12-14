@@ -3,6 +3,7 @@ using Xunit;
 
 namespace Ozluk.Tests;
 
+[Collection("PersonelKolonlar")]
 public class PersonelTests
 {
     [Fact]
