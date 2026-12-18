@@ -11,6 +11,7 @@ Proje: Özlük personel uygulamasının SQL Server'a doğrudan bağlanan tek dos
 - Belgeler (CLAUDE.md, README.md, docs/YETKI.md dahil) her zaman güncel olur: karar, yetki, komut veya durum değişince aynı dalda, aynı commit'te güncelle; kullanıcı bunu kalıcı kural olarak istedi (7.11.2026).
 - Dilim bitince güncelle: `docs/PLAN.md` durumu, `CHANGELOG.md`, `README.md` durum tablosu, yeni komutlar `docs/ARAYUZ.md`, mimari değişirse `docs/MIMARI.md`.
 - Word/artifact/rapor yalnızca istenirse. İSTİSNA: `docs/Kullanma-Kilavuzu.docx` (resimli kullanma kılavuzu) her zaman güncel tutulur (kullanıcı kalıcı kural olarak istedi, 11.11.2026): ekran, menü, komut, yetki veya akış değişen her dilimde aynı commit'te `tools/kilavuz/kilavuz.js` içindeki ilgili bölümü düzelt, gerekiyorsa `tools/kilavuz/ekran_goruntusu.py` ile görüntüleri yenile, `node kilavuz.js` ile docx'i üret (bkz. tools/kilavuz/README.md).
+- **CI bitmeden teslim yok (kullanıcı kalıcı kural koydu, 18.12.2026):** push sonrası `derle`, `arayuz`, `sql`, `gizli-bilgi`, `kontrol` çalışmalarının HEPSİ bitip yeşil olmadan dilimi/düzeltmeyi "hazır" diye bildirme; bitene kadar bekle (gh api .../check-runs ile sorgula), hata varsa önce düzelt, sonra yanıtla. Bekleme sürerken "derleniyor" demek teslim sayılmaz.
 - Dilim teslim mesajına sınama listesini (madde madde, kim/ne yapar/beklenen) sohbette yaz; kullanıcı birleştirmeden önce depodaki belgeleri göremiyor.
 
 ## Kararlar (değişmez, kullanıcı onayladı)
