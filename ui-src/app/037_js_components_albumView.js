@@ -24,7 +24,7 @@
   });
   var DEFAULT_ON = ["sicil_no", "unvan"];
   var ALB_FONT_KEY = "ozluk_album_fonts_v1";
-  var ALB_MERGE_KEY = "ozluk_album_merge_v1";
+  var ALB_MERGE_DEPO = "ozluk_album_merge_v1";
   var ALB_MERGE_MODE = "ozluk_album_merge_mode";
   var ALB_MERGE_SHARED = "album_birlestirme";
   var normKey = (s) => String(s || "").trim().toLocaleLowerCase("tr-TR").replace(/\s+/g, " ").replace(/\s*[-\/]\s*(hat|birim|grup|ekip)\s*[a-z0-9]?\s*$/i, "");
@@ -427,7 +427,7 @@
     }
     mergeStore(mode = this.remember) {
       try {
-        const raw = mode === "herkes" ? this.c.database.get("SELECT deger FROM ayarlar WHERE anahtar=?", [ALB_MERGE_SHARED])?.deger : localStorage.getItem(ALB_MERGE_KEY);
+        const raw = mode === "herkes" ? this.c.database.get("SELECT deger FROM ayarlar WHERE anahtar=?", [ALB_MERGE_SHARED])?.deger : localStorage.getItem(ALB_MERGE_DEPO);
         const x = JSON.parse(raw || "{}");
         return x && typeof x === "object" && !Array.isArray(x) ? x : {};
       } catch {
@@ -448,7 +448,7 @@
       try {
         const js = JSON.stringify(all);
         if (this.remember === "herkes") this.c.database.run("INSERT INTO ayarlar (anahtar,deger) VALUES (?,?) ON CONFLICT(anahtar) DO UPDATE SET deger=excluded.deger", [ALB_MERGE_SHARED, js]);
-        else localStorage.setItem(ALB_MERGE_KEY, js);
+        else localStorage.setItem(ALB_MERGE_DEPO, js);
       } catch (e) {
         console.error(e);
         toast("Birleştirmeler kaydedilemedi: " + (e.message || e), "err");
