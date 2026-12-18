@@ -105,6 +105,9 @@ C.push(p("Kartın altındaki **Yazdır / PDF** ve **Word’e aktar** düğmeleri
 C.push(h1("6. Personel albümü"));
 C.push(p("Fotoğraflı kart görünümüdür; sayfa başına 8, 12 gibi kart seçilir. Gruplama (ör. Bölüm), kapsam (aktif personel) ve kartta gösterilecek alanlar (Bölüm etiketi, Sicil no, Unvan, Dahili, GSM vb.) soldan seçilir. Albüm **PDF’e aktar** ya da **Yazdır** ile çıktı verir; çift taraflı yazdırmaya uygun seçenek de vardır."));
 C.push(...img("02_album","Personel albümü ve seçenekleri."));
+C.push(h2("6.1 Sol panel: Gruplar, Görünüm, Yazı & PDF"));
+C.push(p("Sol panel üç sekmedir. **Gruplar:** albümdeki grupların listesi; benzer adlı grupları **✨ Otomatik öner** ile bulup birleştirebilir, kutucuklarla birkaç grubu seçip hedef ad yazarak **Birleştir**, çift tıklayarak grup adını değiştirebilir, ↑/↓ ile sıra verebilir, **Albümden çıkar** ile bir grubu çıktıdan düşürebilirsiniz. **↶ Geri al** son işlemi, **Birleştirmeleri sıfırla** hepsini geri alır. **Görünüm:** kapsam, gruplama, sayfa başına kart, alanlar, kompakt satır, boş kart çerçevesi ve başlıkta alt birimleri gösterme. **Yazı & PDF:** yazı tipleri, çift taraflı, PDF ve Yazdır."));
+C.push(p("**Birleştirmeler hatırlansın mı?** “Yalnız bu bilgisayarda” seçilirse yalnız sizin bilgisayarınızda saklanır; “Tüm yöneticiler için” seçilirse ortak ayara yazılır ve diğer yöneticiler de aynı birleştirmeleri görür. Sağ üstteki **grup atlama** listesi, **− / + / Sığdır** ve **Paneli gizle** önizlemede gezinmeyi kolaylaştırır."));
 
 C.push(h1("7. Bilgi talepleri ve güncelleme"));
 C.push(p("Eksik bilgi için kişilerden bilgi istemek ve personelin gönderdiği güncelleme taleplerini onaylamak aynı ekrandadır."));

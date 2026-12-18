@@ -37,3 +37,4 @@ jobs:
           python t_dilim36.py
           python t_dilim38.py
           python t_dilim40.py
+          python t_dilim41.py
