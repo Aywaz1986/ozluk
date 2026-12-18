@@ -5,6 +5,14 @@ Biçim: dilim bazlı, en yeni üstte. Sürüm numarası `0.1.<Actions çalışma
 ## [Yayınlanmadı]
 ### Düzeltme — derleme testi kararsızlığı
 - `PersonelTests.Kolonlar_…` ile `AlanTests` aynı statik `PersonelService.Kolonlar` listesini paralel kullanıyordu; arada ek sütun eklenince derleme rastgele kırılıyordu (beklenen 38, gelen 40). İki sınıf aynı xUnit koleksiyonuna alındı, artık sırayla çalışır.
+### Dilim 41 — Personel albümü: 3 sekmeli panel, grup birleştirme (otomatik öner, çoklu seçim, geri al), hatırlama
+- Sol panel **Gruplar / Görünüm / Yazı & PDF** sekmelerine bölündü (Gruplar sekmesinde birleşik küme sayısı rozeti).
+- **Gruplar:** Küme ve Liste görünümü, arama, Tümü/Birleşikler/Tekliler süzgeci; **✨ Otomatik öner** (büyük/küçük harf, "Hat A/B", "Birim/Ekip" eki farkı; öneriler tek tek ya da toplu uygulanır, kendiliğinden uygulanmaz); kutucukla **çoklu seçip** hedef adla birleştirme; kümede ↑/↓ sıralama, çift tıkla yeniden adlandırma, Dağıt, alt birimi ayırma (×), **Albümden çıkar** / geri al.
+- **↶ Geri al** (40 adım) ve **Birleştirmeleri sıfırla** (onaylı).
+- **Birleştirmeler hatırlansın:** "Yalnız bu bilgisayarda" (localStorage `ozluk_album_merge_v1`) ya da "Tüm yöneticiler için" (ortak ayar `album_birlestirme`; yeni SQL yok). Kayıt gruplama türü başına ayrıdır; kapsam değişince silinmez.
+- Sağ üst: **grup atlama** listesi, yakınlaştır/uzaklaştır/Sığdır, **Paneli gizle** (önizleme tam genişlik).
+- Görünüm: yeni seçenekler **Kompakt satır düzeni**, **Boş kart çerçeveleri**, **Başlıkta birleşen alt birimleri göster**.
+- Test: `ui-src/tests/t_dilim41.py` (CI'de). Sınama listesi `docs/test-dilim-41.md`.
 ### Dilim 40 — Satın Almalar: Silinenler/geri al, sabit tablo başlığı, kılavuz görüntüleri
 - **Silinenler** (yalnız yönetici): silinmiş kayıtları (silen, zaman) listeler; **Geri al** kaydı listeye döndürür. Yeni SQL `028_satinalma_geri_al.sql` (`sp_sat_silinenler`, `sp_sat_geri_al`; sınanmadı, CI sql-test uygular), komutlar `satSilinenler`, `satGeriAl`. Test: `t_dilim40.py`.
 - Satın Almalar tablosu kendi içinde kayar; sütun başlıkları sabit kalır (`t_dilim38.py` genişletildi).
