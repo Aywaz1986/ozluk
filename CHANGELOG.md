@@ -5,6 +5,12 @@ Biçim: dilim bazlı, en yeni üstte. Sürüm numarası `0.1.<Actions çalışma
 ## [Yayınlanmadı]
 ### Düzeltme — derleme testi kararsızlığı
 - `PersonelTests.Kolonlar_…` ile `AlanTests` aynı statik `PersonelService.Kolonlar` listesini paralel kullanıyordu; arada ek sütun eklenince derleme rastgele kırılıyordu (beklenen 38, gelen 40). İki sınıf aynı xUnit koleksiyonuna alındı, artık sırayla çalışır.
+### Dilim 42 — Temizlik: ölü kod, rehber "Ayrılanları dahil et" ayarı, albüm çıktı testi
+- Ölü kod silindi (`docs/OLU-KOD-RAPORU.md`): CSS sınıfları `advmulti`, `bgchk`, `fest`, `k-amb`, `k-red`, `kalert` ve SAT'ta `narrow`, `pool-edit-*`, `pool-item-editing`, `two-col`, `log-filt-input`, `map-row`; JS yöntemleri `tabShown`, `haricAyar`, `setHaric`, `grupSection`, tema `varsayilanYap`; köprü komutları `personelFoto`, `varsayilanBaglantiDurum`. (`setTitle`, `setValue` genel bileşen API'si olarak ve `sp-logo` test kullandığı için bırakıldı.)
+- Telefon rehberi: **Ayrılanları dahil et** seçimi hatırlanır (bu bilgisayarda, `ozluk_rehber_ayrilan`).
+- Albüm: Dilim 41'in **Yazdır düzeltmesi** (gizli iframe) ve CLAUDE.md "CI bitmeden teslim yok" kuralı #109 birleştirildikten sonra push edildiği için `main`'e girmemişti; bu dilimle girer.
+- Albüm çıktı testi (`t_dilim42.py`): boş çerçeve + alt birim satırı + kompakt seçenekleriyle sayfalarda taşma yok, yakalama (PDF/Yazdır ortak yolu) görüntü üretir, Yazdır iframe ile çalışır, açılır pencere yok.
+- Kılavuz: albüm ekran görüntüsü yenilendi.
 ### Dilim 41 — Personel albümü: 3 sekmeli panel, grup birleştirme (otomatik öner, çoklu seçim, geri al), hatırlama
 - Sol panel **Gruplar / Görünüm / Yazı & PDF** sekmelerine bölündü (Gruplar sekmesinde birleşik küme sayısı rozeti).
 - **Gruplar:** Küme ve Liste görünümü, arama, Tümü/Birleşikler/Tekliler süzgeci; **✨ Otomatik öner** (büyük/küçük harf, "Hat A/B", "Birim/Ekip" eki farkı; öneriler tek tek ya da toplu uygulanır, kendiliğinden uygulanmaz); kutucukla **çoklu seçip** hedef adla birleştirme; kümede ↑/↓ sıralama, çift tıkla yeniden adlandırma, Dağıt, alt birimi ayırma (×), **Albümden çıkar** / geri al.

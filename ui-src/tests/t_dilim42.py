@@ -35,13 +35,12 @@ r=g("""async()=>{const a=window.__ozlukApp.album;const sh=[...a.stage.querySelec
  const im=await a.capture('t',sh);return im.map(x=>[typeof x,x.slice(0,22),x.length])}""")
 chk("yakalama 3 sayfa görüntü üretti", len(r)==3 and all(x[1].startswith('data:image') and x[2]>5000 for x in r), r)
 # yazdır: iframe oluşuyor, pencere açma yok
-g("window.__popups=0;window.open=()=>{window.__popups++;return null}")
-g("""()=>{const f=HTMLIFrameElement.prototype;}""")
+pg.evaluate("window.__popups=0;window.open=function(){window.__popups++;return null};0")
 pg.evaluate("document.createElement('iframe')")
 pg.click('.albtabbtn[data-tab=yazi]'); bekle(pg,150)
 pg.evaluate("window.__pr=0;const o=HTMLElement.prototype;")
-pg.evaluate("""()=>{const orig=Window.prototype.print;Window.prototype.print=function(){window.parent.__pr=(window.parent.__pr||0)+1}}""")
-pg.click('[data-a=print]'); bekle(pg,4500)
+pg.evaluate("""()=>{const o=document.body.appendChild;document.body.appendChild=function(n){const r=o.call(this,n);if(n.tagName==='IFRAME'){n.contentWindow.print=()=>{window.__pr=(window.__pr||0)+1}};return r}}""")
+pg.evaluate("[...document.querySelectorAll('.sheet')].slice(3).forEach(x=>x.remove())"); pg.click('[data-a=print]'); pg.wait_for_selector('#alPrintFrame',state='attached',timeout=60000); bekle(pg,1200)
 chk("yazdır: iframe + print çağrıldı, popup yok", g("!!document.getElementById('alPrintFrame')") and g("window.__pr")>=1 and g("window.__popups")==0, (g("window.__pr"),g("window.__popups")))
 # rehber: ayrılanları dahil et hatırlanır
 g("localStorage.setItem('ozluk_rehber_ayrilan','1')")
