@@ -12,3 +12,4 @@
 10. Sağ üst: **grup atlama** listesinden grup seç › önizleme o gruba kayar; **− / + / Sığdır** yakınlaştırır; **◄ Paneli gizle** önizlemeyi tam genişlik yapar.
 11. **Görünüm** sekmesi: Kompakt satır düzeni, Boş kart çerçeveleri (son sayfada kesikli boş kart), Başlıkta birleşen alt birimleri göster; her biri önizlemeyi ve **PDF/Yazdır** çıktısını etkiler.
 12. **Yazı & PDF** sekmesi: yazı tipleri, çift taraflı, PDF (tek / grup başına zip), Yazdır eskisi gibi çalışır.
+13. **Yazdır (tarayıcı):** açılır pencere uyarısı çıkmamalı; sistem yazdırma penceresi açılır, önizlemede her sayfa A4 tam sayfa görünür.

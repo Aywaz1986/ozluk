@@ -12,6 +12,7 @@ Biçim: dilim bazlı, en yeni üstte. Sürüm numarası `0.1.<Actions çalışma
 - **Birleştirmeler hatırlansın:** "Yalnız bu bilgisayarda" (localStorage `ozluk_album_merge_v1`) ya da "Tüm yöneticiler için" (ortak ayar `album_birlestirme`; yeni SQL yok). Kayıt gruplama türü başına ayrıdır; kapsam değişince silinmez.
 - Sağ üst: **grup atlama** listesi, yakınlaştır/uzaklaştır/Sığdır, **Paneli gizle** (önizleme tam genişlik).
 - Görünüm: yeni seçenekler **Kompakt satır düzeni**, **Boş kart çerçeveleri**, **Başlıkta birleşen alt birimleri göster**.
+- Düzeltme: albüm **Yazdır** "açılır pencere engelleyici" uyarısı veriyordu (uygulama yeni pencere açmayı engeller); artık gizli iframe ile aynı pencerede yazdırma penceresi açılır.
 - Test: `ui-src/tests/t_dilim41.py` (CI'de). Sınama listesi `docs/test-dilim-41.md`.
 ### Dilim 40 — Satın Almalar: Silinenler/geri al, sabit tablo başlığı, kılavuz görüntüleri
 - **Silinenler** (yalnız yönetici): silinmiş kayıtları (silen, zaman) listeler; **Geri al** kaydı listeye döndürür. Yeni SQL `028_satinalma_geri_al.sql` (`sp_sat_silinenler`, `sp_sat_geri_al`; sınanmadı, CI sql-test uygular), komutlar `satSilinenler`, `satGeriAl`. Test: `t_dilim40.py`.
