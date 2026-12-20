@@ -85,9 +85,6 @@ public static class SystemCommands
             catch (IOException ex) { throw new OzlukException("dosya", "Dosya yazılamadı: " + ex.Message); }
             return new { yol };
         });
-        r.Register("varsayilanBaglantiDurum", (st, a) =>
-            Task.FromResult<object?>(new { var = SharedConnection.Load() is not null, yol = SharedConnection.DefaultPath }));
-
         r.Register("clearConn", (st, a) =>
         {
             ConnectionStore.Clear();

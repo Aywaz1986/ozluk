@@ -59,6 +59,6 @@ public class SharedConnTests
         var r = new CommandRegistry();
         SystemCommands.Register(r);
         Assert.NotNull(r.Find("varsayilanBaglantiYaz"));
-        Assert.NotNull(r.Find("varsayilanBaglantiDurum"));
+        Assert.Null(r.Find("varsayilanBaglantiDurum"));
     }
 }

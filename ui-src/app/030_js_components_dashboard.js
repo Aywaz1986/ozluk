@@ -106,12 +106,6 @@
       this.active = false;
     }
     // Seçili düğümün altındaki dalların aktif personel dağılımı (alt dallar dahil), yol kırıntısı ve gezinme düğmeleri
-    // Ayarlar › Durum grupları: her grubun sayısı ve listede gösterme bağlantısı
-    grupSection() {
-      const sg = this.c.sgroups, list = (sg?.list() || []).filter((g) => g.units.length || g.persons.length);
-      if (!list.length) return "";
-      return `<section class="mt-5"><h3 class="ft-baslik sec">Durum grupları <span class="muted sm">(Ayarlar › Durum grupları)</span></h3><div class="kgrp">${list.map((g) => `<button class="kpi" type="button" data-go="${esc(JSON.stringify({ durum: "grp:" + g.id }))}"><span class="kn">${sg.count(g.id)}</span><span class="kl">${esc(g.ad)}</span></button>`).join("")}</div></section>`;
-    }
     orgSection() {
       const org = this.c.org;
       org.load();

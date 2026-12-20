@@ -163,7 +163,7 @@
           <label class="opt"><input type="checkbox" id="vcTel" checked> Telefonları +90 biçimine düzelt</label>
           <label class="opt"><input type="checkbox" id="vcOrgB" checked> Birim yolunu kurum;müdürlük;birim olarak yaz</label>
           <label class="opt"><input type="checkbox" id="vcFoto"> Fotoğrafları ekle (200×200)</label>
-          <label class="opt" title="İşaretli değilse işten ayrılmış personel rehbere eklenmez"><input type="checkbox" id="vcAyrilan"> Ayrılanları dahil et</label>
+          <label class="opt" title="İşaretli değilse işten ayrılmış personel rehbere eklenmez"><input type="checkbox" id="vcAyrilan" ${(() => { try { return localStorage.getItem("ozluk_rehber_ayrilan") === "1" ? "checked" : ""; } catch { return ""; } })()}> Ayrılanları dahil et</label>
           <label class="opt" title="${canBday ? "" : "Hassas alan görme yetkiniz yok"}"><input type="checkbox" id="vcBday" ${canBday ? "" : "disabled"}> Doğum tarihini ekle</label></fieldset></div>
       <div id="vcBolum" class="mt-2"></div>
       <div id="vcDenetim" class="mt-2"></div>
@@ -185,7 +185,7 @@
         else if (t.dataset.k) (this.oturum.kisi[t.dataset.id] = this.oturum.kisi[t.dataset.id] || {})[t.dataset.k] = t.value;
       });
       m.el.addEventListener("change", (e) => {
-        if (e.target.id === "vcAyrilan") { this.pg = 0; this.bolumPanel(m); ciz(); den(); return; }
+        if (e.target.id === "vcAyrilan") { try { localStorage.setItem("ozluk_rehber_ayrilan", e.target.checked ? "1" : "0"); } catch {} this.pg = 0; this.bolumPanel(m); ciz(); den(); return; }
         if (e.target.dataset.bolum !== undefined) { this.bolumKaydet(); const sm = m.el.querySelector("#vcBolum summary b + span"); if (sm) sm.textContent = this.bolumOzet(); this.bolumIpucu(m); ciz(); den(); return; }
         if (e.target.dataset.chk !== undefined) {
           const k = e.target.dataset.chk, ids = k === "none" ? ["none"] : this.c.org.subtreeIds(+k).map(String);

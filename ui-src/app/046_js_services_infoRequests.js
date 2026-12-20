@@ -65,18 +65,6 @@
       this.d.run("INSERT INTO ayarlar (anahtar,deger) VALUES ('bilgi_talebi',?) ON CONFLICT(anahtar) DO UPDATE SET deger=excluded.deger", [JSON.stringify(cur)]);
       this.c.audit.log("Ayar", "Bilgi talebi ayarları güncellendi");
     }
-    // sayaçtan hariç tutma (Ayarlar > Organizasyon ve sayaç)
-    haricAyar() {
-      try {
-        return !!JSON.parse(this.d.get("SELECT deger FROM ayarlar WHERE anahtar='bilgi_bekleyen_haric'")?.deger);
-      } catch {
-        return false;
-      }
-    }
-    setHaric(v) {
-      this.c.access?.require("admin");
-      this.d.run("INSERT INTO ayarlar (anahtar,deger) VALUES ('bilgi_bekleyen_haric',?) ON CONFLICT(anahtar) DO UPDATE SET deger=excluded.deger", [JSON.stringify(!!v)]);
-    }
     // ---- alan kümeleri ----
     // Yeni personel: kurumun doldurduğu alanlar dışındaki TÜM alanlar (özel alanlar dahil). Eksik/güncelleme: seçilebilen alanlar
     keysFor(tur) {
