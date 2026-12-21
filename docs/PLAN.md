@@ -79,6 +79,7 @@ SQL gerektirmeyen dilimler sunucudan bağımsız yazılır. Tahmin haftadır, te
 | 37 | Telefon rehberi: bölüm ağacı, devralan ön ek, tikle hariç tutma (ayar `rehber_bolum_onek`; yeni SQL yok) | kodlandı; docs/test-dilim-37.md |
 | 40 | Satın Almalar: Silinenler/geri al (SQL 028), sabit tablo başlığı, kılavuz görüntüleri | kodlandı; SQL sınanmadı; docs/test-dilim-40.md |
 | 41 | Personel albümü: 3 sekme, grup birleştirme (otomatik öner, çoklu seçim, geri al), hatırlama (ayar `album_birlestirme`; yeni SQL yok) | kodlandı; docs/test-dilim-41.md; PR bekliyor |
+| 42 | Temizlik: ölü kod silindi, rehber "Ayrılanları dahil et" hatırlanır, albüm çıktı testi, kılavuz albüm resmi (yeni SQL yok) | kodlandı; docs/test-dilim-42.md; PR bekliyor |
 | 34 | Satın Almalar sekmesi (SAT arayüzü; ekle/düzenle/kopyala/sil yalnız yönetici, İK görür; SQL 026) | kodlandı; SQL sınanmadı; docs/test-dilim-34.md |
 | 26 | Telefon rehberi: Dışa aktar › .vcf / Outlook CSV / Google CSV (sunucu verisi + elle alanlar) | sınandı (kullanıcı, 19.11.2026); docs/test-dilim-26.md |
 | 25 | Otomatik test: CI'da gerçek SQL Server testi, arayüz duman testi, uygulama içi "Sunucu denetimi" | sınandı (kullanıcı, 19.11.2026); docs/test-dilim-25.md |

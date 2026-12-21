@@ -120,9 +120,5 @@
       ctx.database.run("INSERT INTO ayarlar (anahtar,deger) VALUES ('temalar',?) ON CONFLICT(anahtar) DO UPDATE SET deger=excluded.deger", [JSON.stringify(t)]);
       ctx.audit.log("Ayarlar", "Temalar güncellendi");
       this.uygulaSecili(ctx.database);
-    },
-    varsayilanYap(ctx, id) {
-      if (!this.liste(ctx.database).some((x) => x.id === id)) throw new Error("Tema bulunamadı");
-      KurumVar.yaz(ctx, { tema: id });
     }
   };

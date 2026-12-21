@@ -68,10 +68,6 @@
       if (!r) return true;
       return this.orgOk(r.org, rec) && this.c.sgroups.matchTokens(r.durum, rec);
     }
-    // Sekme gösterilsin mi: kapsamdaysa veya (veri kaybolmasın diye) içinde dolu veri varsa
-    tabShown(tab, rec, hasData) {
-      return this.tabApplies(tab, rec) || !!hasData;
-    }
     _save(key, obj) {
       this.c.access.require("admin");
       this.c.database.run("INSERT INTO ayarlar (anahtar,deger) VALUES (?,?) ON CONFLICT(anahtar) DO UPDATE SET deger=excluded.deger", [key, JSON.stringify(obj)]);

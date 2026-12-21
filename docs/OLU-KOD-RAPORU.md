@@ -1,6 +1,8 @@
 # Ölü kod taraması (11.12.2026)
 Araç: `python3 tools/olu_kod_tara.py` (bilgi amaçlı; silmeden önce elle doğrula). Kapsam: köprü komutları, JS işlev/yöntem adları, HTML id ve data-*, CSS sınıfları, SQL yordamları.
 
+> **Durum (20.12.2026, Dilim 42):** aşağıdaki adayların çoğu silindi: CSS (sp-logo hariç), JS (setTitle ve setValue hariç) ve iki köprü komutu. Liste tarama günündeki halidir.
+
 ## Sonuç özeti
 | Denetim | Bulgu |
 |---|---|

@@ -953,19 +953,22 @@
       if (!sheets.length) return toast("Önce albümde kayıt olmalı", "err");
       this.busy(true);
       try {
-        const imgs = await this.capture("Yazdırmaya hazırlanıyor", sheets), w = window.open("", "_blank");
-        if (!w) return this.setStatus("Yazdırma penceresi açılamadı — açılır pencere engelleyiciyi kontrol edin.", true);
+        const imgs = await this.capture("Yazdırmaya hazırlanıyor", sheets);
+        // Uygulama (WebView2) yeni pencere açmayı engeller: gizli iframe ile aynı pencerede yazdır
+        document.getElementById("alPrintFrame")?.remove();
+        const fr = document.createElement("iframe");
+        fr.id = "alPrintFrame";
+        fr.style.cssText = "position:fixed;right:0;bottom:0;width:0;height:0;border:0;visibility:hidden";
+        document.body.appendChild(fr);
+        const w = fr.contentWindow;
         w.document.open();
-        w.document.write(`<!DOCTYPE html><html><head><title>Personel Albümü</title><style>*{margin:0;padding:0;box-sizing:border-box}@page{size:A4;margin:0}img{width:210mm;height:297mm;display:block;object-fit:contain;page-break-after:always}img:last-child{page-break-after:auto}</style></head><body>${imgs.map((s) => `<img src="${s}">`).join("")}</body></html>`);
+        w.document.write(`<!DOCTYPE html><html><head><title>Personel Albümü</title><style>*{margin:0;padding:0;box-sizing:border-box}@page{size:A4;margin:0}img{width:210mm;height:297mm;display:block;object-fit:contain;page-break-after:always}img:last-child{page-break-after:auto}</style></head><body>${imgs.map((x) => `<img src="${x}">`).join("")}</body></html>`);
         w.document.close();
-        this.setStatus(`Yazdırma penceresi hazır — ${imgs.length} sayfa.`);
-        setTimeout(() => {
-          try {
-            w.focus();
-            w.print();
-          } catch {
-          }
-        }, 450);
+        this.setStatus(`Yazdırma hazır — ${imgs.length} sayfa.`);
+        await new Promise((r) => setTimeout(r, 600));
+        w.focus();
+        w.print();
+        setTimeout(() => fr.remove(), 60000);
         this.c.audit.log("Dışa aktarma", `Personel albümü yazdırıldı: ${this.recs.length} kişi`);
       } catch (err) {
         console.error(err);

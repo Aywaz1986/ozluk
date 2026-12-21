@@ -94,6 +94,7 @@ if pg.evaluate("__ozlukApp.ctx.vcard.dahil().length")!=sayi0-1: sorun.append("ay
 if pg.is_checked("#vcAyrilan"): sorun.append("ayrılanları dahil et varsayılan işaretli olmamalı")
 pg.check("#vcAyrilan"); pg.dispatch_event("#vcAyrilan","change"); bekle(200)
 if pg.evaluate("__ozlukApp.ctx.vcard.dahil().length")!=sayi0: sorun.append("ayrılan dahil edilince sayı dönmedi")
+if pg.evaluate("localStorage.getItem('ozluk_rehber_ayrilan')")!="1": sorun.append("ayrılanları dahil et seçimi hatırlanmadı")
 pg.uncheck("#vcAyrilan"); pg.dispatch_event("#vcAyrilan","change"); bekle(100)
 pg.evaluate("__ozlukApp.ctx.vcard.rows[0].ayrildi=false")
 print("sorunlar:",sorun,"errs:",errs)

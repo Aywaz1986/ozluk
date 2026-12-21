@@ -54,7 +54,5 @@ public static class PersonelCommands
             string? deger = a.TryGetProperty("deger", out var d) && d.ValueKind == System.Text.Json.JsonValueKind.String ? d.GetString() : null;
             return await new AyarService(st.RequireSql).YazAsync(Args.S(a, "anahtar"), deger, Args.B(a, "kisisel"));
         });
-        r.Register("personelFoto", async (st, a) =>
-            new { foto = await new PersonelService(st.RequireSql).FotoAsync(Args.I(a, "id")) });
     }
 }

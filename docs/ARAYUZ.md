@@ -25,7 +25,6 @@ Her yeni komut bu tabloya eklenir (dilim bitiş şartı).
 | `kullaniciListe` | — | kullanıcı listesi | yönetici | 3 |
 | `kullaniciKaydet` | hesap, ad, rol, kapsamOrgId, aktif | true (ekler veya günceller; son etkin yönetici kaldırılamaz) | yönetici | 3 |
 | `varsayilanBaglantiYaz` | server, database, encrypt, trust | yol | yalnızca yönetici (bağlıyken) | 11d |
-| `varsayilanBaglantiDurum` | — | var, yol | herkes | 11d |
 | `outlookVar` | — | var (klasik Outlook kurulu mu) | herkes (SQL gerekmez) | 11b |
 | `outlookTaslak` | to, subject, body, kaydet, ek[{ad,veri(base64)}] | tamam. kaydet=false: Outlook penceresi açar; true: Taslaklar'a kaydeder. **Mail hiçbir koşulda otomatik gönderilmez** | herkes (arayüzde `edit` yetkisi gerekir) | 11b |
 | `asgariSurumOku` | — | asgari, uygulama (çalışan sürüm), sema | bağlanabilen kişi | 11 |
@@ -35,7 +34,6 @@ Her yeni komut bu tabloya eklenir (dilim bitiş şartı).
 | `personelYukle` | sonId, adet (varsayılan 1000, en çok 2000) | kolonlar, satirlar (diziler), son, bitti — yalnızca yetkili satırlar | grup üyesi (RLS) | 4 |
 | `organizasyonYukle` | — | [id, ad, ust_id, sira, ana_hesap, masraf_yeri] | bağlanabilen kişi | 4 |
 | `personelSurum` | — | sayi, enYuksekRv, orgSayi, orgHash, alanHash, belgeSayi, belgeHash (yenileme denetimi; belge değişimi dahil) | bağlanabilen kişi | 4 |
-| `personelFoto` | id | foto (base64 veya null) | grup üyesi (RLS) | 4 (arayüze Dilim 7'de bağlanır) |
 | `personelEkle` | alanlar {kolon:{v,l}}, foto (base64, ops.) | id, rv | yonetici / ik (RLS) | 5 |
 | `belgeAdlandir` | ops [{id, ad}] (en çok 500) | {degisen} | düzenleme yetkisi + kişi kapsamı; yalnızca dosya adı | 16 |
 | `dosyaTalepGonder` | alan (`foto` / `belge:<tür>`), ad, mime, veri (base64) | {id} | yalnızca personel rolü; hak `personel_belge_hak`; en çok 6 MB (foto 2 MB) | 14d |
